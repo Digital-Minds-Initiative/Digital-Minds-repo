@@ -91,7 +91,7 @@ export function useMembershipTypes(clubId: string) {
 
 /**
  * The club's membership-type history, newest first, as much of it as the person's scope holds: a
- * lead gets only their committees' members' type changes (docs/adr/0031-membership-type-history.md).
+ * lead gets only their committees' members' type changes (docs/adr/0035-membership-type-history.md).
  */
 export function useClubTypeHistory(clubId: string, page: number) {
   return useQuery({

@@ -578,7 +578,7 @@ async function renumber(
 }
 
 // ─── Membership-type history ─────────────────────────────────
-// docs/adr/0031-membership-type-history.md. This module owns `MembershipTypeChange`; the members
+// docs/adr/0035-membership-type-history.md. This module owns `MembershipTypeChange`; the members
 // module records a member's type change through `recordMemberTypeChanges`, inside its own
 // transaction, and never writes the table itself.
 

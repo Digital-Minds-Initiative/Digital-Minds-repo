@@ -140,7 +140,7 @@ describe('scopes', () => {
   });
 
   it("give the type history to officers whole and to leads only their members' type changes", () => {
-    // docs/adr/0031-membership-type-history.md: an officer reads all of their club's history...
+    // docs/adr/0035-membership-type-history.md: an officer reads all of their club's history...
     expect(membershipTypeChangesScope(officerA)).toEqual({ OR: [{ clubId: { in: [CLUB_A] } }] });
     // ...a lead only the member rows of members currently in a committee they lead — never a row
     // about the types themselves, and not their own club as a whole.

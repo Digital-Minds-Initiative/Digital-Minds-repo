@@ -25,7 +25,7 @@ import {
  *                                                        officers, full admins
  *   read a committee's view link ....................... the same three (to copy and share it)
  *   read the membership-type history ................... anyone who sees the club or the member,
- *                                                        each only their scope's part (ADR 0031)
+ *                                                        each only their scope's part (ADR 0035)
  *
  * Clubs and committees are never deleted — members and points history depend on them. They are
  * archived instead: hidden from lists by default, closed to new members, committee memberships
@@ -330,7 +330,7 @@ export const reorderMembershipTypesEndpoint = defineEndpoint({
 
 // ─── Membership-type history ─────────────────────────────────
 // Who added, renamed and deleted a club's types, and who changed whose type from what to what
-// (docs/adr/0031-membership-type-history.md). Append-only; type names are as they were at the
+// (docs/adr/0035-membership-type-history.md). Append-only; type names are as they were at the
 // time, since types are renamed and deleted. Reordering and a new member's first type are not
 // recorded, and neither is anything that changed nothing.
 //

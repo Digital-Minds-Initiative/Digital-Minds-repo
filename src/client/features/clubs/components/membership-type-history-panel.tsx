@@ -29,7 +29,7 @@ interface MembershipTypeHistoryPanelProps {
 
 /**
  * Who added, renamed and deleted the club's membership types, and who changed whose type from what
- * to what, newest first (docs/adr/0031-membership-type-history.md). The server sends only what the
+ * to what, newest first (docs/adr/0035-membership-type-history.md). The server sends only what the
  * person's scope holds: a committee lead sees their committees' members' type changes and nothing
  * about the types themselves, so the empty state and the note say which of the two this is.
  */

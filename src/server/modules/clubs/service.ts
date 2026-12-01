@@ -344,7 +344,7 @@ export async function reorderMembershipTypes(
 }
 
 // ─── Membership-type history ────────────────────────────────
-// docs/adr/0031-membership-type-history.md. Reading it is scope-only: whoever can see the club or
+// docs/adr/0035-membership-type-history.md. Reading it is scope-only: whoever can see the club or
 // the member gets the rows of it their scope holds — a lead only their committees' members' type
 // changes — so there is no role to assert and no 403.
 

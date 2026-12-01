@@ -38,7 +38,7 @@ import type { SharedAccount } from './policies';
 /**
  * A membership whose type a write changed, read inside that write's transaction. The type history
  * belongs to the clubs module, so the writes below hand these to a recorder the service builds
- * with that module's `recordMemberTypeChanges` (docs/adr/0031-membership-type-history.md); an
+ * with that module's `recordMemberTypeChanges` (docs/adr/0035-membership-type-history.md); an
  * entry whose type did not really change records nothing.
  */
 interface TypeChange {

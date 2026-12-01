@@ -3,6 +3,7 @@
 import { Crown, UsersRound } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+import { MyCards } from '@/client/features/wallet';
 import { EmptyState } from '@/components/patterns/empty-state';
 import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -29,12 +30,14 @@ export function MemberOverview({ me }: { me: Me }) {
         </div>
       </section>
 
+      <MyCards />
+
       {memberships.length === 0 ? (
         <EmptyState icon={UsersRound} title={t('noClub.title')} description={t('noClub.body')} />
       ) : (
         <section aria-label={t('clubs')} className="grid gap-3">
           <h2 className="text-base font-semibold">{t('clubs')}</h2>
-          <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(20rem,1fr))] items-start gap-3 p-0">
+          <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))] items-start gap-3 p-0">
             {memberships.map((membership) => (
               <li
                 key={membership.club.id}

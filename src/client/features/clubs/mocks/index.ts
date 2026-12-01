@@ -559,7 +559,7 @@ export const clubsHandlers = [
     return { items: typesOf(ctx.db, club.id).map((type) => toMembershipType(ctx.db, type)) };
   }),
 
-  // The membership-type history (docs/adr/0031-membership-type-history.md).
+  // The membership-type history (docs/adr/0035-membership-type-history.md).
   mockEndpoint(listClubMembershipTypeHistoryEndpoint, ({ cookies, params, query }) => {
     const ctx = context(cookies);
     if (isError(ctx)) return ctx;

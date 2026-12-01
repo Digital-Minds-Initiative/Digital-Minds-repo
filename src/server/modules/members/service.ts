@@ -466,7 +466,7 @@ export async function updateMember(
       // half-done (an unregistered person waiting on the name step holds a session too).
       alsoInTransaction:
         uniEmail !== undefined ? (tx) => endUserSessions(tx, row.user.id) : undefined,
-      // The type history is the clubs module's (docs/adr/0031-membership-type-history.md).
+      // The type history is the clubs module's (docs/adr/0035-membership-type-history.md).
       recordTypeChanges: typeChangeRecorder(actor, membersScope(actor), 'EDIT'),
     });
   }

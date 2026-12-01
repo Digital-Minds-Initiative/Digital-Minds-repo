@@ -113,6 +113,8 @@ export const deletionHandlers = [
       committees,
       membershipTypes,
       memberExports: 0,
+      customStickers: 0,
+      stickerClaims: 0,
       pointBatches: 0,
       membershipTypeChanges,
     };

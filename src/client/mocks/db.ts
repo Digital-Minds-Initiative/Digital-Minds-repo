@@ -116,7 +116,7 @@ interface MockRoleChange {
 }
 
 /**
- * One row of membership-type history (docs/adr/0031-membership-type-history.md), shaped like the
+ * One row of membership-type history (docs/adr/0035-membership-type-history.md), shaped like the
  * table: names as they were at the time, a membership only on a member row.
  */
 export interface MockMembershipTypeChange {

@@ -86,6 +86,8 @@ describe('deletion routes', () => {
         committees: 0,
         membershipTypes: 1,
         memberExports: 0,
+        customStickers: 0,
+        stickerClaims: 0,
         pointBatches: 0,
         membershipTypeChanges: 0,
       });

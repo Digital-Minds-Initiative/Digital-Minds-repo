@@ -78,7 +78,7 @@ export function useClubCommittees(clubId: string | undefined) {
 const TYPE_HISTORY_PAGE_SIZE = 10;
 
 /**
- * One member's membership-type changes, newest first (docs/adr/0031-membership-type-history.md).
+ * One member's membership-type changes, newest first (docs/adr/0035-membership-type-history.md).
  * Under the `members` key, so a change to the member — or a type deleted with its members moved,
  * which refreshes `members` too — reads it again.
  */

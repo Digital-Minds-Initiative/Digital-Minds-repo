@@ -40,6 +40,25 @@ enum GrantableRole {
   LEAD
 }
 
+/// Which badge a member chose for their card, when they chose one (null: the role decides).
+enum CardTone {
+  PAPER
+  MATTE
+}
+
+/// How rare a sticker is, as its designer calls it: shown on the sticker's page and in the album.
+enum StickerRarity {
+  COMMON
+  RARE
+  LEGENDARY
+}
+
+/// Who may give a custom sticker: any lead of a committee the member is in, or officers only.
+enum StickerAwardBy {
+  LEAD
+  OFFICER
+}
+
 enum PointTransactionStatus {
   ACTIVE
   CANCELLED
@@ -65,7 +84,7 @@ enum PointRevisionAction {
   CANCELLED
 }
 
-/// What a membership-type history row records (docs/adr/0031-membership-type-history.md).
+/// What a membership-type history row records (docs/adr/0035-membership-type-history.md).
 enum MembershipTypeChangeKind {
   /// A type was added to the club.
   TYPE_CREATED
@@ -119,6 +138,9 @@ model User {
   pointRevisions             PointTransactionRevision[]
   roleChangesMade            RoleChange[]
   membershipTypeChangesMade  MembershipTypeChange[]
+  badgesAwarded              BadgeAward[]               @relation("BadgeAwardedBy")
+  customStickersCreated      CustomSticker[]            @relation("CustomStickerCreatedBy")
+  stickerClaimsCreated       StickerClaim[]             @relation("StickerClaimCreatedBy")
   roleInvitationsSent        RoleInvitation[]
   memberExports              MemberExport[]
   deletionsMade              DeletionRecord[]
@@ -142,6 +164,8 @@ model Club {
   roleChanges     RoleChange[]
   roleInvitations RoleInvitation[]
   memberExports   MemberExport[]
+  customStickers  CustomSticker[]
+  stickerClaims   StickerClaim[]
 
   membershipTypeChanges MembershipTypeChange[]
 }
@@ -220,6 +244,8 @@ model Membership {
   roleChanges          RoleChange[]
   roleInvitations      RoleInvitation[]
   typeChanges          MembershipTypeChange[]
+  memberCard           MemberCard?
+  badgeAwards          BadgeAward[]
 
   @@unique([userId, clubId])
   @@unique([id, clubId])
@@ -360,7 +386,7 @@ model RoleChange {
   @@index([membershipId, createdAt])
 }
 
-/// Append-only history of a club's membership types (docs/adr/0031-membership-type-history.md):
+/// Append-only history of a club's membership types (docs/adr/0035-membership-type-history.md):
 /// types added, renamed and deleted, and each real change of a membership's type. Never updated,
 /// so it has createdAt and no updatedAt; only the full-admin deletes remove rows.
 ///
@@ -514,4 +540,141 @@ model RateLimitCounter {
 
   @@id([key, windowStart])
   @@index([expiresAt])
+}
+
+/// A member's card: their own choices about it, and the link its QR opens (docs/adr/0032-card-link-and-stickers.md).
+/// One per membership, made the first time the card is read.
+model MemberCard {
+  id                  String    @id @default(uuid(7)) @db.Uuid
+  membershipId        String    @unique @db.Uuid
+  clubId              String    @db.Uuid
+  /// The badge colour the member picked; null follows their role.
+  tone                CardTone?
+  /// Whether the QR opens a page at all. Off: the link answers the same 404 as an unknown one.
+  shareEnabled        Boolean   @default(true)
+  showPoints          Boolean   @default(true)
+  /// Off by default: the reasons behind points are the member's to show.
+  showActivity        Boolean   @default(false)
+  /// HMAC of the share token (what a request is looked up by) and its AES-GCM copy (so the QR can
+  /// be drawn again). Both are useless without the server's secret.
+  shareTokenHash      String    @unique
+  shareTokenCipher    Bytes
+  shareTokenCreatedAt DateTime
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  membership Membership       @relation(fields: [membershipId, clubId], references: [id, clubId], onDelete: Restrict)
+  placements BadgePlacement[]
+
+  @@unique([membershipId, clubId])
+}
+
+/// A sticker someone awarded to a member: star of the month, finished the hackathon.
+/// Stickers earned by a rule (a lead, a thousand points) are worked out, never stored here.
+model BadgeAward {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  membershipId String   @db.Uuid
+  clubId       String   @db.Uuid
+  /// One of the keys in src/shared/lib/stickers.ts.
+  badgeKey     String
+  awardedById  String   @db.Uuid
+  awardedAt    DateTime @default(now())
+  /// What it was given for, in the giver's words (CHECK: at most 120 characters). Optional.
+  reason       String?
+
+  membership Membership @relation(fields: [membershipId, clubId], references: [id, clubId], onDelete: Restrict)
+  awardedBy  User       @relation("BadgeAwardedBy", fields: [awardedById], references: [id], onDelete: Restrict)
+
+  @@unique([membershipId, badgeKey])
+  @@index([clubId])
+}
+
+/// Where a member stuck an earned sticker on the back of their card. `x` and `y` are the sticker's
+/// centre as a fraction of the card, so the layout survives any size of screen.
+model BadgePlacement {
+  id       String @id @default(uuid(7)) @db.Uuid
+  cardId   String @db.Uuid
+  badgeKey String
+  x        Float
+  y        Float
+  rotation Float
+  scale    Float
+  /// Stacking order: the higher one is on top.
+  z        Int
+
+  card MemberCard @relation(fields: [cardId], references: [id], onDelete: Restrict)
+
+  @@unique([cardId, badgeKey])
+}
+
+/// A sticker a club's leaders designed themselves (docs/adr/0033-custom-stickers.md). Its key on a
+/// card or an award is `custom:<id>`. Colours and the icon are names from fixed lists in
+/// src/shared/lib/stickers.ts, never free CSS. Archived stickers cannot be given any more, and stay
+/// on the cards that hold them.
+model CustomSticker {
+  id             String         @id @default(uuid(7)) @db.Uuid
+  clubId         String         @db.Uuid
+  name           String
+  /// How to get it, in words a member reads on the sticker's page.
+  howTo          String
+  /// The short text printed on the sticker itself.
+  label          String
+  icon           String
+  shape          String
+  background     String
+  ink            String
+  /// Hidden stickers are not listed to members until they hold one.
+  hidden         Boolean        @default(false)
+  awardableBy    StickerAwardBy @default(LEAD)
+  rarity         StickerRarity  @default(COMMON)
+  /// A seasonal sticker can only be given between these two moments (both null: always).
+  availableFrom  DateTime?
+  availableUntil DateTime?
+  /// How many members may hold it at most (null: no limit).
+  maxHolders     Int?
+  createdById    String         @db.Uuid
+  createdAt      DateTime       @default(now())
+  archivedAt     DateTime?
+
+  club      Club @relation(fields: [clubId], references: [id], onDelete: Restrict)
+  createdBy User @relation("CustomStickerCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([clubId])
+}
+
+/// A code a leader shows at an event: whoever scans it before it expires gets the sticker
+/// (docs/adr/0034-album-claims-and-seasons.md). The code on screen changes every minute and is an
+/// HMAC of this row's id and the minute, so nothing secret is stored. `committeeId` is a plain
+/// column, not a foreign key: a deleted committee just makes its codes refuse.
+model StickerClaim {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  clubId      String    @db.Uuid
+  /// Set when a lead made it: only active members of that committee may redeem it.
+  committeeId String?   @db.Uuid
+  /// A built-in awardable key or `custom:<id>`.
+  badgeKey    String
+  title       String
+  maxClaims   Int
+  expiresAt   DateTime
+  closedAt    DateTime?
+  createdById String    @db.Uuid
+  createdAt   DateTime  @default(now())
+
+  club        Club                     @relation(fields: [clubId], references: [id], onDelete: Restrict)
+  createdBy   User                     @relation("StickerClaimCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  redemptions StickerClaimRedemption[]
+
+  @@index([clubId])
+}
+
+/// One member redeeming one code, once. `membershipId` is a plain column; the person delete clears it.
+model StickerClaimRedemption {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  claimId      String   @db.Uuid
+  membershipId String   @db.Uuid
+  redeemedAt   DateTime @default(now())
+
+  claim StickerClaim @relation(fields: [claimId], references: [id], onDelete: Restrict)
+
+  @@unique([claimId, membershipId])
 }

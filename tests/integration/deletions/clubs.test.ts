@@ -138,8 +138,10 @@ describe('deleting a club', () => {
         committees: 2,
         membershipTypes: 2,
         memberExports: 1,
+        customStickers: 0,
+        stickerClaims: 0,
         pointBatches: 0,
-        // The second type was added through the service, which recorded it (ADR 0031).
+        // The second type was added through the service, which recorded it (ADR 0035).
         membershipTypeChanges: 1,
       });
 

@@ -27,7 +27,7 @@ import { expectNotFound } from '@tests/utils/assertions';
 import { importFile } from '@tests/utils/import-file';
 
 /*
- * The membership-type history (docs/adr/0031-membership-type-history.md): what each change
+ * The membership-type history (docs/adr/0035-membership-type-history.md): what each change
  * records, that nothing is recorded for a change that changed nothing, and who reads which part.
  */
 describe('membership-type history', () => {

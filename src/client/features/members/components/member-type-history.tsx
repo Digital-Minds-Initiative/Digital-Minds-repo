@@ -13,7 +13,7 @@ import { useMemberTypeHistory } from '../hooks/use-member-actions';
 /**
  * Every change of the member's type, newest first: from what to what, when and by whom — an edit,
  * a return to the club with another type, or a type deleted with its members moved
- * (docs/adr/0031-membership-type-history.md). Anyone who can open the member can read it.
+ * (docs/adr/0035-membership-type-history.md). Anyone who can open the member can read it.
  */
 export function MemberTypeHistory({ memberId }: { memberId: string }) {
   const t = useTranslations('members.sheet.typeHistory');

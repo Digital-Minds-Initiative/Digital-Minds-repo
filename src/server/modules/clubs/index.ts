@@ -48,6 +48,6 @@ export {
 } from './repository';
 /*
  * The type history is this module's table; the members module records the type changes its own
- * writes make through this, with its transaction client (docs/adr/0031-membership-type-history.md).
+ * writes make through this, with its transaction client (docs/adr/0035-membership-type-history.md).
  */
 export { recordMemberTypeChanges } from './repository';

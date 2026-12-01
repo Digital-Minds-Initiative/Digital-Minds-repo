@@ -45,9 +45,13 @@ export const clubDeletionCountsSchema = z.object({
   committees: count,
   membershipTypes: count,
   memberExports: count,
+  /** Stickers the club's leaders designed (docs/adr/0033-custom-stickers.md). */
+  customStickers: count,
+  /** Event codes for stickers, with their redemptions (docs/adr/0034-album-claims-and-seasons.md). */
+  stickerClaims: count,
   /** Empty bulk-points batches; a club without transactions should have none. */
   pointBatches: count,
-  /** The club's membership-type history (docs/adr/0031-membership-type-history.md). */
+  /** The club's membership-type history (docs/adr/0035-membership-type-history.md). */
   membershipTypeChanges: count,
 });
 export type ClubDeletionCounts = z.infer<typeof clubDeletionCountsSchema>;
@@ -137,7 +141,7 @@ export const personDeletionCountsSchema = z.object({
   pointBatches: count,
   roleChanges: count,
   roleInvitations: count,
-  /** Type history about their memberships; what they changed for others stays (ADR 0031). */
+  /** Type history about their memberships; what they changed for others stays (ADR 0035). */
   membershipTypeChanges: count,
   sessions: count,
 });
