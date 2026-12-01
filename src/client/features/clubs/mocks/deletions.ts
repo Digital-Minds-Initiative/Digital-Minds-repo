@@ -103,6 +103,10 @@ export const deletionHandlers = [
     }
     const committees = removeWhere(db.committees, (c) => c.clubId === params.clubId);
     const membershipTypes = removeWhere(db.membershipTypes, (t) => t.clubId === params.clubId);
+    const membershipTypeChanges = removeWhere(
+      db.membershipTypeChanges,
+      (c) => c.clubId === params.clubId,
+    );
     removeWhere(db.clubs, (club) => club.id === params.clubId);
     db.clubsById.delete(params.clubId);
     return {
@@ -112,6 +116,7 @@ export const deletionHandlers = [
       customStickers: 0,
       stickerClaims: 0,
       pointBatches: 0,
+      membershipTypeChanges,
     };
   }),
 
