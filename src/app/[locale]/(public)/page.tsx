@@ -354,7 +354,7 @@ export default async function LandingPage({ params }: PageProps<'/[locale]'>) {
             </Reveal>
           </div>
           <div data-drift="slow" className="order-1 lg:order-2">
-            <SpecLabel typed className="mb-4 block">
+            <SpecLabel typed className="mb-4 block text-end">
               {t('folders.sectionLabel')}
             </SpecLabel>
             <Reveal delay={DELAYS.sectionStep}>
@@ -404,7 +404,7 @@ export default async function LandingPage({ params }: PageProps<'/[locale]'>) {
             className="rounded-card"
             header={
               <>
-                <SpecLabel tone="on-hero" className="mb-2 block">
+                <SpecLabel tone="on-hero" className="mb-2 block text-end">
                   {t('features.sectionLabel')}
                 </SpecLabel>
                 <h2 className="font-serif text-3xl font-semibold">{t('features.title')}</h2>

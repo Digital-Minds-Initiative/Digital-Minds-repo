@@ -72,7 +72,7 @@ export interface PointsLedgerProps {
 }
 
 const ROW_COLUMNS =
-  'grid-cols-[1.25rem_4.75rem_1fr_3rem] gap-x-3 sm:grid-cols-[1.25rem_6rem_1fr_3.5rem] sm:gap-x-5';
+  'grid-cols-[1.25rem_5.25rem_minmax(0,1fr)_2.75rem] gap-x-2.5 sm:grid-cols-[1.25rem_6rem_1fr_3.5rem] sm:gap-x-5';
 
 export function PointsLedger({ rows, labels, state, className }: PointsLedgerProps) {
   const own = usePointsLedger(rows);
@@ -165,7 +165,7 @@ export function PointsLedger({ rows, labels, state, className }: PointsLedgerPro
                     />
                   </svg>
                 </span>
-                <span className="font-mono text-[13px] text-fg-muted [direction:ltr] [unicode-bidi:isolate]">
+                <span className="font-mono text-[12px] whitespace-nowrap text-fg-muted [direction:ltr] [unicode-bidi:isolate] sm:text-[13px]">
                   {row.date}
                 </span>
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-1">

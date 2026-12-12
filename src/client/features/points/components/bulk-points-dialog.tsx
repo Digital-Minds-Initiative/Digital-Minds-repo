@@ -14,6 +14,7 @@ import { FormField } from '@/components/patterns/form-field';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { DatePicker } from '@/components/ui/date-picker';
 import {
   Dialog,
   DialogContent,
@@ -284,7 +285,14 @@ function BulkForm({ onOpenChange, kind, name, groups, onSubmit }: BulkPointsDial
               description={tForm('fields.workDateHint')}
               required
               render={({ field, controlProps }) => (
-                <Input {...field} {...controlProps} type="date" max={today} dir="ltr" />
+                <DatePicker
+                  {...controlProps}
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  onBlur={field.onBlur}
+                  ref={field.ref}
+                  max={today}
+                />
               )}
             />
           </div>

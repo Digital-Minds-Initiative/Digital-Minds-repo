@@ -32,6 +32,7 @@
     "db:backup": "bash scripts/db-backup.sh",
     "db:restore": "bash scripts/db-restore.sh",
     "admin:grant": "tsx scripts/admin-grant.ts",
+    "wallet:apple": "tsx scripts/wallet-apple.ts",
     "measure:bulk": "tsx scripts/measure-bulk.ts",
     "storybook": "storybook dev -p 6006",
     "storybook:build": "storybook build --quiet",

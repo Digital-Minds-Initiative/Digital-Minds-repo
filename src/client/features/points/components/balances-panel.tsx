@@ -1,9 +1,10 @@
 'use client';
 
-import { Crown, History, Plus, SearchX, UsersRound, X } from 'lucide-react';
+import { Coins, Crown, History, Plus, SearchX, Trophy, UsersRound, X } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 
+import { cn } from '@/client/lib/utils';
 import { EmptyState } from '@/components/patterns/empty-state';
 import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -30,6 +31,8 @@ export interface BalanceMember {
   id: string;
   fullName: string;
   uniEmail: string;
+  /** The member's balance in the committee, when the row knows it. */
+  balance?: number;
 }
 
 interface BalancesPanelProps {
@@ -50,6 +53,15 @@ function balanceVariant(row: RosterRow): 'warning' | 'primary' | 'info' | 'dange
   if (row.balance > 0 && row.rank === 2) return 'primary';
   if (row.balance > 0 && row.rank === 3) return 'info';
   return 'outline';
+}
+
+/** The tile a balance sits in on a phone: the top three places and a negative balance have a tint. */
+function balanceTone(row: RosterRow): string {
+  if (row.balance < 0) return 'bg-danger-subtle text-danger-subtle-fg';
+  if (row.balance > 0 && row.rank === 1) return 'bg-warning-subtle text-warning-subtle-fg';
+  if (row.balance > 0 && row.rank === 2) return 'bg-primary-subtle text-primary-subtle-fg';
+  if (row.balance > 0 && row.rank === 3) return 'bg-info-subtle text-info-subtle-fg';
+  return 'bg-surface-2 text-fg';
 }
 
 /**
@@ -97,12 +109,109 @@ export function BalancesPanel({
 
   return (
     <section aria-label={t('label', { committee: committee.name })} className="grid gap-4">
-      <div className="overflow-x-auto rounded-card border border-border bg-surface-1">
+      {/* On a phone every member is a slip of their own: who they are, the balance as a tile, and
+          the two things to do with it under a dashed rule. */}
+      <ul className="m-0 grid list-none gap-3 p-0 sm:hidden">
+        {visible.map((row) => (
+          <li
+            key={row.id}
+            className="relative grid gap-3 rounded-xl border border-border bg-surface p-3"
+          >
+            <div className="flex items-start gap-3">
+              <Avatar name={row.fullName} />
+              <div className="grid min-w-0 flex-1 gap-0.5">
+                <button
+                  type="button"
+                  aria-label={t('open', { name: row.fullName })}
+                  onClick={() => onOpenMember(row)}
+                  className="w-fit max-w-full cursor-pointer truncate rounded-sm py-0.5 text-start text-sm font-semibold outline-none focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid"
+                >
+                  {row.fullName}
+                </button>
+                <span className="flex flex-wrap gap-x-2 text-xs text-fg-muted">
+                  <bdi dir="ltr" className="truncate">
+                    {row.uniEmail}
+                  </bdi>
+                  {phoneMatchesSearch(row.phone, search) ? <bdi dir="ltr">{row.phone}</bdi> : null}
+                </span>
+                {row.role === 'LEAD' ? (
+                  <Badge variant="info" className="mt-0.5 w-fit">
+                    <Crown aria-hidden />
+                    {t('roles.LEAD')}
+                  </Badge>
+                ) : (
+                  <span className="text-xs text-fg-muted">{t('roles.MEMBER')}</span>
+                )}
+              </div>
+              {row.balance > 0 && row.rank <= 3 ? (
+                <span
+                  role="img"
+                  aria-label={t('rankedBalance', {
+                    rank: row.rank,
+                    points: format.number(row.balance, 'integer'),
+                  })}
+                  className="grid shrink-0 justify-items-center gap-0.5 text-warning"
+                >
+                  <Trophy className="size-5" aria-hidden />
+                  <span className="font-mono text-[11px] leading-none font-bold">{row.rank}</span>
+                </span>
+              ) : null}
+            </div>
+            <div
+              className={cn(
+                'flex items-center justify-between gap-3 rounded-lg px-3 py-2.5',
+                balanceTone(row),
+              )}
+            >
+              <span className="flex items-center gap-1.5 text-xs">
+                <Coins className="size-3.5" aria-hidden />
+                {t('balance')}
+              </span>
+              <span className="font-mono text-xl leading-none font-bold [direction:ltr]">
+                {format.number(row.balance, 'integer')}
+              </span>
+            </div>
+            <div className="flex items-center gap-2 border-t border-dashed border-border pt-3">
+              {canWrite ? (
+                <Button
+                  className="flex-1"
+                  aria-label={t('add', { name: row.fullName })}
+                  onClick={() => setAdding(row)}
+                >
+                  <Plus aria-hidden />
+                  {t('addShort')}
+                </Button>
+              ) : null}
+              <Button
+                variant="outline"
+                className={canWrite ? undefined : 'flex-1'}
+                aria-label={t('details', { name: row.fullName })}
+                onClick={() => onOpenMember(row)}
+              >
+                <History aria-hidden />
+                {t('detailsShort')}
+              </Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <div className="hidden overflow-x-auto rounded-card border border-border bg-surface-1 sm:block">
         <Table className="min-w-[32rem]">
           <TableHeader>
             <TableRow className="hover:bg-transparent">
-              <TableHead>{t('member')}</TableHead>
-              <TableHead className="w-px text-end">{t('balance')}</TableHead>
+              <TableHead>
+                <span className="inline-flex items-center gap-1.5">
+                  <UsersRound className="size-3.5 text-fg-subtle" aria-hidden />
+                  {t('member')}
+                </span>
+              </TableHead>
+              <TableHead className="w-px text-end">
+                <span className="inline-flex items-center gap-1.5">
+                  <Coins className="size-3.5 text-fg-subtle" aria-hidden />
+                  {t('balance')}
+                </span>
+              </TableHead>
               <TableHead className="w-px">
                 <span className="sr-only">{t('actions')}</span>
               </TableHead>
@@ -226,6 +335,7 @@ function AddForMember({
         type: 'add',
         memberName: member.fullName,
         memberEmail: member.uniEmail,
+        ...(member.balance === undefined ? {} : { currentBalance: member.balance }),
         committees: [committee],
         onSubmit: async (committeeId, body) => {
           await add.mutateAsync({ committeeId, body });

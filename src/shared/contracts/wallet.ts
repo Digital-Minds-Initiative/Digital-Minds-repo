@@ -126,6 +126,49 @@ export const myCardsEndpoint = defineEndpoint({
   response: z.object({ cards: z.array(memberCardSchema) }),
 });
 
+/**
+ * The member's home: for each club they are in, how they are doing, worked out from their own
+ * points only (docs/adr/0035-member-home.md). Nobody else's data, so it is safe for every role.
+ */
+export const homeGoalSchema = z.object({
+  kind: z.enum(['first', 'stamp', 'thousand']),
+  current: z.number().int().min(0),
+  target: z.number().int().min(1),
+});
+
+export const homeClubSchema = z.object({
+  membershipId: idSchema,
+  club: clubRefSchema,
+  points: z.number().int(),
+  level: z.object({
+    number: z.number().int().min(1),
+    into: z.number().int().min(0),
+    size: z.number().int().min(1),
+  }),
+  streakWeeks: z.number().int().min(0),
+  activeThisWeek: z.boolean(),
+  /** The next thing worth reaching, or null when there is nothing left to chase. */
+  goal: homeGoalSchema.nullable(),
+  /** The latest active transactions, newest first. */
+  recent: z.array(
+    z.object({
+      workDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+      amount: z.number().int(),
+      reason: z.string(),
+    }),
+  ),
+});
+export type HomeClub = z.infer<typeof homeClubSchema>;
+
+export const HOME_RECENT_LIMIT = 5;
+
+export const myHomeEndpoint = defineEndpoint({
+  method: 'GET',
+  path: '/api/v1/me/home',
+  access: 'actor',
+  response: z.object({ clubs: z.array(homeClubSchema) }),
+});
+
 export const walletPassParams = z.object({ membershipId: idSchema });
 
 /**

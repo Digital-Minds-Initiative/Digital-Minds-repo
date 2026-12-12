@@ -102,7 +102,11 @@ export function listMemberFixtures(
     if (query.status === 'active' && membership.removedAt !== null) return false;
     if (query.status === 'removed' && membership.removedAt === null) return false;
     if (query.clubId && membership.clubId !== query.clubId) return false;
-    if (query.role && membership.role !== query.role) return false;
+    if (query.role === 'COMMITTEE_LEAD') {
+      if (!membership.committees.some((c) => !c.removed && c.role === 'LEAD')) return false;
+    } else if (query.role && membership.role !== query.role) {
+      return false;
+    }
     if (query.membershipTypeId?.length && !query.membershipTypeId.includes(membership.typeId)) {
       return false;
     }
@@ -150,6 +154,8 @@ export function listMemberFixtures(
         return direction * compare(a.joinedAt, b.joinedAt) || compare(a.id, b.id);
       case 'membershipType':
         return direction * (a.membershipType.order - b.membershipType.order) || byName(a, b);
+      case 'role':
+        return direction * (roleTier(a) - roleTier(b) || typeRank(a) - typeRank(b)) || byName(a, b);
       case 'points':
         return direction * (a.points - b.points) || byName(a, b);
     }
@@ -161,6 +167,16 @@ export function listMemberFixtures(
     ...pageMeta(members.length, query.page, query.pageSize),
     pointsBasis: toPointsBasisFixture(db, basis),
   };
+}
+
+/** Officers first, then committee leads, then everyone else. */
+function roleTier(member: Member): number {
+  if (member.role === 'CLUB_OFFICER') return 0;
+  return member.committees.some((committee) => committee.role === 'LEAD') ? 1 : 2;
+}
+
+function typeRank(member: Member): number {
+  return member.membershipType.order;
 }
 
 function compare(a: string, b: string): number {

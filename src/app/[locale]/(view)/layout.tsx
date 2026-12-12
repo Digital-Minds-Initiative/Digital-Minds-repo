@@ -24,7 +24,7 @@ function ViewShell({ children }: { children: ReactNode }) {
       >
         {t('skipToContent')}
       </a>
-      <header className="flex justify-center border-b border-border px-4 py-4">
+      <header className="flex justify-center border-b border-border px-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-4">
         <Logo />
       </header>
       <main id="main" className="flex-1">

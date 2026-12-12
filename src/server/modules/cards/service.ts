@@ -1,7 +1,13 @@
 import 'server-only';
 
 import walletPassAr from '@/i18n/messages/ar/walletPass.json';
-import { cardLinkMemberScope, membersScope, ownMembershipsScope, type Actor } from '@/server/authz';
+import {
+  cardLinkMemberScope,
+  membersScope,
+  ownMembershipsScope,
+  questRewardMemberScope,
+  type Actor,
+} from '@/server/authz';
 import {
   clubArchived,
   memberRemovedFromClub,
@@ -10,6 +16,7 @@ import {
   stickerArchived,
   ConflictError,
 } from '@/server/errors';
+import { notifyMemberships } from '@/server/modules/notifications';
 import { getPointsForCardLink } from '@/server/modules/points';
 import { consumeFixedWindow } from '@/server/modules/rate-limit';
 import type { PublicCard, UpdateMyCardBody } from '@/shared/contracts/cards';
@@ -408,9 +415,11 @@ export async function awardSticker(
 ) {
   const target = await loadAwardTarget(actor, membershipId);
   let cap: number | null = null;
+  let customName: string | null = null;
   if (isCustomStickerKey(key)) {
     const row = (await clubCustomStickers(target.clubId)).get(key);
     if (!row) throw new NotFoundError('Sticker');
+    customName = row.name;
     assertCanAwardCustom(actor, target, row.awardableBy);
     if (row.archivedAt !== null) throw stickerArchived();
     if (!isStickerOpen(now, row)) {
@@ -438,12 +447,67 @@ export async function awardSticker(
     throw new ConflictError('The sticker has no places left.', 'sticker_sold_out');
   }
   if (!award) throw new NotFoundError('Member');
+  await notifyMemberships([
+    {
+      membershipId,
+      kind: 'STICKER_AWARDED',
+      params: {
+        sticker: key,
+        ...(customName === null ? {} : { name: customName }),
+        ...(award.reason === null ? {} : { reason: award.reason }),
+      },
+    },
+  ]);
   return {
     key,
     awardedAt: award.awardedAt.toISOString(),
     reason: award.reason,
     revocable: true,
   };
+}
+
+/**
+ * Whether a quest may name this sticker as its reward: a built-in one members can be given, or a
+ * custom one of this club that is not archived (docs/adr/0037-quests.md).
+ */
+export async function isGivableRewardSticker(clubId: string, key: StickerRef): Promise<boolean> {
+  if (!isCustomStickerKey(key)) return STICKER_RULES[key].source === 'awarded';
+  const row = (await clubCustomStickers(clubId)).get(key);
+  return row !== undefined && row.archivedAt === null;
+}
+
+/**
+ * Gives a quest's sticker to the member who reached it, in the name of the officer who set the
+ * quest. No actor stands behind it, so the usual who-may-award checks do not apply: the officer
+ * chose the reward when they made the quest. A sticker that has since closed or sold out is simply
+ * not given, and a member who already holds it keeps it.
+ */
+export async function awardQuestSticker(
+  target: { membershipId: string; clubId: string },
+  key: StickerRef,
+  awardedById: string,
+  reason: string,
+  now: Date,
+): Promise<boolean> {
+  const scope = questRewardMemberScope(target.membershipId);
+  if (!isCustomStickerKey(key)) {
+    return (await createAward(scope, target, key, awardedById, now, reason)) !== null;
+  }
+  const row = (await clubCustomStickers(target.clubId)).get(key);
+  if (!row || row.archivedAt !== null || !isStickerOpen(now, row)) return false;
+  const award =
+    row.maxHolders === null
+      ? await createAward(scope, target, key, awardedById, now, reason)
+      : await createCappedAward(
+          scope,
+          target,
+          customStickerId(key as CustomStickerKey),
+          row.maxHolders,
+          awardedById,
+          now,
+          reason,
+        );
+  return award !== null && award !== 'full';
 }
 
 export async function revokeSticker(

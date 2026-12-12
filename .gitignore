@@ -81,3 +81,6 @@ digital-minds-backup.key*
 
 # Hand-run SQL with real data or connection details (e.g. a one-off purge) stays on this machine.
 *.local.sql
+
+# Apple Wallet signing key and request made by `pnpm wallet:apple csr`
+.wallet/

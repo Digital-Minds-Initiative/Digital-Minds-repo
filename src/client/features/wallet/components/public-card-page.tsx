@@ -181,8 +181,8 @@ export function PublicCardView({ card }: { card: PublicCard }) {
             transition: 'background-color 500ms ease, color 500ms ease',
           }}
         >
-          <div className="grid items-start gap-5 @xl:grid-cols-2 @xl:gap-8">
-            <div className="grid content-start gap-5">
+          <div className="grid grid-cols-1 items-start gap-5 @xl:grid-cols-2 @xl:gap-8">
+            <div className="grid min-w-0 grid-cols-1 content-start gap-5">
               <div className="flex items-center gap-3" dir="ltr">
                 <span className="flex items-center gap-2.5">
                   <span
@@ -257,7 +257,7 @@ export function PublicCardView({ card }: { card: PublicCard }) {
               )}
             </div>
 
-            <div className="grid content-start gap-5">
+            <div className="grid min-w-0 grid-cols-1 content-start gap-5">
               {card.stickers.length > 0 ? (
                 <section aria-label={t('stickers')} className="grid gap-3">
                   <div className="flex items-baseline justify-between">

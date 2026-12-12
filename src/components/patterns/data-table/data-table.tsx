@@ -34,14 +34,27 @@ const EMPTY_SELECTION: RowSelectionState = {};
 const EMPTY_VISIBILITY: ColumnVisibilityState = {};
 const SELECT_COLUMN_ID = '__select';
 
-/** A row on a phone: a card with the select box and the name on its first line. */
-const CARD_ROW =
-  'max-sm:relative max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:gap-x-3 max-sm:gap-y-2 max-sm:p-3';
+/**
+ * A row on a phone is a slip, not a table row: its own bordered card with the member's name on top
+ * (the select box and the actions sit in its corners), the chips under a dashed rule, and the
+ * numbers as small tiles in two columns. Rows are separated by space, never by a shared line.
+ */
+const CARD_ROW = [
+  'max-sm:relative max-sm:grid max-sm:grid-cols-2 max-sm:content-start max-sm:gap-2 max-sm:p-3',
+  'max-sm:rounded-xl max-sm:border! max-sm:border-border max-sm:bg-surface',
+  'max-sm:hover:bg-surface max-sm:data-[state=selected]:border-primary max-sm:data-[state=selected]:bg-primary-subtle',
+].join(' ');
 
-/** A cell on a phone: «label … value», the label drawn from the column's `meta.label`. */
-const CARD_CELL = [
-  'max-sm:col-span-2 max-sm:flex max-sm:items-center max-sm:justify-between max-sm:gap-3 max-sm:p-0',
-  'max-sm:data-[label]:before:shrink-0 max-sm:data-[label]:before:text-xs max-sm:data-[label]:before:text-fg-muted max-sm:data-[label]:before:content-[attr(data-label)]',
+/** Every cell on a phone spans the slip unless it says otherwise. */
+const CARD_CELL = 'max-sm:col-span-2 max-sm:min-w-0 max-sm:p-0';
+
+/** `chips`: the cell's own badges, no label, under the name. */
+const CARD_CHIPS = 'max-sm:order-1';
+
+/** `tile`: label above, value below, two to a line, on a sunken ground. */
+const CARD_TILE = [
+  'max-sm:order-2 max-sm:col-span-1 max-sm:flex max-sm:flex-col max-sm:items-start max-sm:justify-center max-sm:gap-1',
+  'max-sm:rounded-lg max-sm:bg-surface-2 max-sm:px-3 max-sm:py-2 max-sm:text-sm max-sm:font-semibold max-sm:break-words',
 ].join(' ');
 
 interface DataTableProps<TData extends RowData> {
@@ -119,22 +132,26 @@ export function DataTable<TData extends RowData>({
       enableSorting: false,
       enableHiding: false,
       meta: {
-        headerClassName: 'w-10',
-        cellClassName: 'w-10 max-sm:col-span-1 max-sm:w-auto',
+        headerClassName: 'w-10 max-sm:w-auto',
+        // On a phone the box sits in the slip's start corner, level with the avatar.
+        cellClassName: 'w-10 max-sm:absolute max-sm:start-3 max-sm:top-5 max-sm:w-auto',
         plain: true,
       },
       header: ({ table }) => (
-        <Checkbox
-          aria-label={t('selectAll')}
-          checked={
-            table.getIsAllPageRowsSelected()
-              ? true
-              : table.getIsSomePageRowsSelected()
-                ? 'indeterminate'
-                : false
-          }
-          onCheckedChange={(value) => table.toggleAllPageRowsSelected(value === true)}
-        />
+        <label className="flex items-center gap-2">
+          <Checkbox
+            aria-label={t('selectAll')}
+            checked={
+              table.getIsAllPageRowsSelected()
+                ? true
+                : table.getIsSomePageRowsSelected()
+                  ? 'indeterminate'
+                  : false
+            }
+            onCheckedChange={(value) => table.toggleAllPageRowsSelected(value === true)}
+          />
+          <span className="text-xs font-medium text-fg-muted sm:hidden">{t('selectAllShort')}</span>
+        </label>
       ),
       cell: ({ row }) => (
         <Checkbox
@@ -212,10 +229,10 @@ export function DataTable<TData extends RowData>({
         </div>
       ) : null}
 
-      <div className="overflow-hidden rounded-xl border border-border bg-surface-1">
+      <div className="overflow-hidden rounded-xl border border-border bg-surface-1 max-sm:overflow-visible max-sm:border-0 max-sm:bg-transparent">
         {/*
-          Below the `sm` breakpoint the table is drawn as a list of cards: every row is a card,
-          every cell a «label: value» line (the label comes from the column's `meta.label`), and
+          Below the `sm` breakpoint the table is drawn as a list of slips: every row is a card, its
+          cells either chips or labelled tiles (the label comes from the column's `meta.label`), and
           the header row becomes the sort chips. From `sm` up it is the ordinary table.
         */}
         <Table
@@ -223,11 +240,11 @@ export function DataTable<TData extends RowData>({
           aria-busy={isLoading || isFetching || undefined}
           className="max-sm:block"
         >
-          <TableHeader className="max-sm:block">
+          <TableHeader className="max-sm:mb-3 max-sm:block max-sm:rounded-xl max-sm:border max-sm:border-border max-sm:bg-surface">
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow
                 key={headerGroup.id}
-                className="hover:bg-transparent max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-1 max-sm:px-3 max-sm:py-2"
+                className="hover:bg-transparent max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-2 max-sm:border-0 max-sm:px-3 max-sm:py-2.5"
               >
                 {headerGroup.headers.map((header) => {
                   const meta = header.column.columnDef.meta;
@@ -262,6 +279,9 @@ export function DataTable<TData extends RowData>({
                             sorted && 'text-fg',
                           )}
                         >
+                          {meta?.icon ? (
+                            <meta.icon className="size-3.5 shrink-0 text-fg-subtle" aria-hidden />
+                          ) : null}
                           <table.FlexRender header={header} />
                           {sorted === 'asc' ? (
                             <ArrowUp className="size-3.5" aria-hidden />
@@ -272,7 +292,12 @@ export function DataTable<TData extends RowData>({
                           )}
                         </button>
                       ) : (
-                        <table.FlexRender header={header} />
+                        <span className="inline-flex items-center gap-1.5">
+                          {meta?.icon ? (
+                            <meta.icon className="size-3.5 shrink-0 text-fg-subtle" aria-hidden />
+                          ) : null}
+                          <table.FlexRender header={header} />
+                        </span>
                       )}
                     </TableHead>
                   );
@@ -282,7 +307,7 @@ export function DataTable<TData extends RowData>({
           </TableHeader>
           <TableBody
             className={cn(
-              'max-sm:block',
+              'max-sm:grid max-sm:gap-3',
               isFetching && !isLoading && 'opacity-60 transition-opacity',
             )}
           >
@@ -300,7 +325,7 @@ export function DataTable<TData extends RowData>({
                 </TableRow>
               ))
             ) : rows.length === 0 ? (
-              <TableRow className="hover:bg-transparent max-sm:block">
+              <TableRow className="hover:bg-transparent max-sm:block max-sm:rounded-xl max-sm:border max-sm:border-border max-sm:bg-surface">
                 <TableCell
                   colSpan={visibleColumnCount}
                   className="py-10 text-center text-fg-muted max-sm:block"
@@ -315,19 +340,30 @@ export function DataTable<TData extends RowData>({
                   data-state={row.getIsSelected() ? 'selected' : undefined}
                   className={CARD_ROW}
                 >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell
-                      key={cell.id}
-                      data-label={
-                        cell.column.columnDef.meta?.plain
-                          ? undefined
-                          : cell.column.columnDef.meta?.label
-                      }
-                      className={cn(CARD_CELL, cell.column.columnDef.meta?.cellClassName)}
-                    >
-                      <table.FlexRender cell={cell} />
-                    </TableCell>
-                  ))}
+                  {row.getVisibleCells().map((cell) => {
+                    const meta = cell.column.columnDef.meta;
+                    const role = meta?.plain ? 'plain' : (meta?.mobile ?? 'tile');
+                    const Icon = meta?.icon;
+                    return (
+                      <TableCell
+                        key={cell.id}
+                        className={cn(
+                          CARD_CELL,
+                          role === 'chips' && CARD_CHIPS,
+                          role === 'tile' && CARD_TILE,
+                          meta?.cellClassName,
+                        )}
+                      >
+                        {role === 'tile' && meta?.label ? (
+                          <span className="flex items-center gap-1.5 text-[11px] font-normal text-fg-muted sm:hidden">
+                            {Icon ? <Icon className="size-3.5 shrink-0" aria-hidden /> : null}
+                            {meta.label}
+                          </span>
+                        ) : null}
+                        <table.FlexRender cell={cell} />
+                      </TableCell>
+                    );
+                  })}
                 </TableRow>
               ))
             )}

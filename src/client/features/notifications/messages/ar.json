@@ -1,0 +1,21 @@
+{
+  "bell": {
+    "label": "الإشعارات",
+    "labelUnread": "الإشعارات، {count} غير مقروء",
+    "title": "الإشعارات",
+    "markAll": "تعليم الكل كمقروء",
+    "empty": "لا إشعارات بعد. سنخبرك هنا حين تُضاف نقاط أو تُمنح ملصقاً.",
+    "loading": "جارٍ التحميل…",
+    "error": "تعذّر تحميل الإشعارات."
+  },
+  "kind": {
+    "POINTS_ADDED": "أُضيفت لك {amount} نقطة في {club}: {reason}",
+    "POINTS_DEDUCTED": "خُصمت منك {amount} نقطة في {club}: {reason}",
+    "POINTS_CANCELLED": "أُلغيت عملية نقاط ({amount}) في {club}: {reason}",
+    "STICKER_AWARDED": "حصلت على ملصق «{sticker}» في {club}",
+    "STICKER_AWARDED_REASON": "حصلت على ملصق «{sticker}» في {club}: {reason}",
+    "QUEST_COMPLETED": "أنجزت مهمة «{quest}» في {club}",
+    "UNKNOWN": "إشعار جديد في {club}"
+  },
+  "unread": "غير مقروء"
+}

@@ -130,3 +130,21 @@ without one it stays name ascending. An explicit `sort` or `order` is never over
 - The CSV export can reuse the filter parsing and the resolver as they are. Sorting or filtering
   by points in a _database_ query — if a report ever needs it — runs into the same scope problem
   recorded above.
+
+## Amendment: sorting and filtering by role
+
+People asked to sort the list by what someone _is_ in the club, not only by membership type, and
+to include committee leads, who have no club role. Two changes:
+
+- `role` accepts `COMMITTEE_LEAD` as well as the club roles (`memberRoleFilterSchema`). It matches
+  members with an active lead membership in a committee inside the actor's committee scope, so a
+  filter can still only narrow what the actor sees.
+- `sort=role` is a fourth sort field. Like points it is a pure function over every matching member
+  (`rankByRole`, fed by `findMemberRoleKeys`), because the list's `where` is a branded scope and
+  the club's type order is data, not a column: officers first, then committee leads, then the rest,
+  each tier ordered by the membership type's position, then the folded name, then the id. `desc`
+  reverses the role part only; ties keep ascending names, as with points. A role or type created
+  later needs no change here.
+
+The table shows one "الدور" column (officer badge, lead badge, membership type) that sorts by
+`role`; the export still has separate `membershipType` and `role` columns.

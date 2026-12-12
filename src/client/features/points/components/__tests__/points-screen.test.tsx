@@ -229,7 +229,7 @@ describe('PointsScreen — finding a member by email or phone', { timeout: 30_00
     const expected = committeeMembersSeenBy(LEAD, 'لجنة البرمجة');
     expect(rowsOf()).toHaveLength(expected.length);
     for (const member of expected) {
-      expect(screen.getByText(member.user.uniEmail)).toBeTruthy();
+      expect(within(screen.getByRole('table')).getByText(member.user.uniEmail)).toBeTruthy();
       if (member.profile.phone) expect(screen.queryByText(member.profile.phone)).toBeNull();
     }
   });

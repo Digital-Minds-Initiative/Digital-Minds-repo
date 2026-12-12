@@ -47,7 +47,7 @@ export function DialogContent({
         data-slot="dialog-content"
         className={cn(
           // Centred with inset-x-0 + mx-auto, which works the same in RTL and LTR.
-          'fixed inset-x-0 top-1/2 z-50 mx-auto grid w-[calc(100%-2rem)] max-w-lg -translate-y-1/2 gap-4 rounded-xl border border-border bg-overlay p-6 text-fg shadow-lg',
+          'fixed inset-x-0 top-1/2 z-50 mx-auto grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-y-1/2 gap-4 overflow-y-auto rounded-xl border border-border bg-overlay p-6 text-fg shadow-lg',
           'data-[state=closed]:animate-pop-out data-[state=open]:animate-pop-in',
           'focus-visible:outline-none',
           className,
@@ -58,7 +58,7 @@ export function DialogContent({
         {hideCloseButton ? null : (
           <DialogPrimitive.Close
             className={cn(
-              'absolute end-4 top-4 rounded-md p-1 text-fg-muted transition-colors hover:bg-surface-3 hover:text-fg',
+              'absolute end-4 top-4 rounded-md p-1 text-fg-muted transition-colors hover:bg-surface-3 hover:text-fg pointer-coarse:end-2 pointer-coarse:top-2 pointer-coarse:p-3',
               'outline-none focus-visible:outline-2 focus-visible:outline-ring',
             )}
           >

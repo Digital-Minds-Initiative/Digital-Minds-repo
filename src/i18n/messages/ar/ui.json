@@ -6,12 +6,21 @@
     "close": "إغلاق الإشعار",
     "region": "الإشعارات"
   },
+  "datePicker": {
+    "placeholder": "اختر التاريخ",
+    "calendar": "التقويم",
+    "previousMonth": "الشهر السابق",
+    "nextMonth": "الشهر التالي",
+    "today": "اليوم",
+    "clear": "مسح"
+  },
   "confirmDialog": {
     "confirm": "تأكيد",
     "cancel": "إلغاء"
   },
   "dataTable": {
     "selectAll": "تحديد كل صفوف هذه الصفحة",
+    "selectAllShort": "تحديد الكل",
     "selectRow": "تحديد الصف",
     "columns": "الأعمدة",
     "toggleColumns": "الأعمدة الظاهرة",

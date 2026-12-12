@@ -3,6 +3,7 @@
 import { Coins, Trophy, UsersRound, type LucideIcon } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 
+import { cn } from '@/client/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
 
 import type { RosterRow } from '../lib/roster';
@@ -63,7 +64,11 @@ export function KpiCards({ rows }: KpiCardsProps) {
       {cards.map((card) => (
         <li
           key={card.key}
-          className="grid gap-1 rounded-card border border-border bg-surface-1 p-4"
+          className={cn(
+            'grid content-start gap-1 rounded-card border border-border bg-surface-1 p-3 sm:p-4',
+            // Two numbers share the first row on a phone; the third (with a name) takes a full row.
+            card.key === 'top' && 'col-span-2 lg:col-span-1',
+          )}
         >
           <span className="flex items-center justify-between gap-2 text-sm text-fg-muted">
             {card.label}
@@ -79,7 +84,9 @@ export function KpiCards({ rows }: KpiCardsProps) {
               {card.value}
             </span>
           )}
-          <span className="min-h-4 truncate text-xs text-fg-subtle">{card.hint ?? ''}</span>
+          <span className="truncate text-xs text-fg-subtle empty:hidden lg:min-h-4 lg:empty:block">
+            {card.hint ?? ''}
+          </span>
         </li>
       ))}
     </ul>

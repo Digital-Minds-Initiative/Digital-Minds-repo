@@ -20,6 +20,7 @@ import type {
   CommitteeRole,
   CreateMemberBody,
   MemberGenderFilter,
+  MemberRoleFilter,
   MemberSortField,
   MemberStatus,
   UpdateMemberBody,
@@ -71,7 +72,7 @@ export interface MemberFilters {
    * which transactions count, not which members are listed. */
   committeeId?: string;
   membershipTypeIds?: string[];
-  role?: ClubRole;
+  role?: MemberRoleFilter;
   registered?: boolean;
   /** A recorded gender, or `UNSPECIFIED` for none. */
   gender?: MemberGenderFilter;
@@ -104,7 +105,14 @@ function memberWhere(
     conditions.push({ membershipTypeId: { in: filters.membershipTypeIds } });
   }
   if (filters.memberIds) conditions.push({ id: { in: filters.memberIds } });
-  if (filters.role) conditions.push({ role: filters.role });
+  if (filters.role === 'COMMITTEE_LEAD') {
+    // Through the nested scope too, so a lead cannot learn who leads committees they cannot see.
+    conditions.push({
+      committeeMemberships: { some: { AND: [nested, { role: 'LEAD', removedAt: null }] } },
+    });
+  } else if (filters.role) {
+    conditions.push({ role: filters.role });
+  }
   if (filters.registered !== undefined) {
     conditions.push({ user: { registeredAt: filters.registered ? { not: null } : null } });
   }
@@ -129,10 +137,11 @@ function memberWhere(
  * collation nor the ICU Arabic ones manage (docs/adr/0020-members-list-filtering.md). Every
  * order ends with the id, so a member can never repeat or vanish between pages.
  *
- * `points` is not here: it is not a column, so it is sorted in the service.
+ * `points` and `role` are not here: neither is a single column (one is an aggregate, the other
+ * needs the committee roles), so they are sorted in the service.
  */
 function memberOrderBy(
-  sort: Exclude<MemberSortField, 'points'>,
+  sort: Exclude<MemberSortField, 'points' | 'role'>,
   order: 'asc' | 'desc',
 ): Prisma.MembershipOrderByWithRelationInput[] {
   switch (sort) {
@@ -149,7 +158,7 @@ export async function findMembersPage(
   scope: MemberScope,
   nested: CommitteeMembershipScope,
   filters: MemberFilters,
-  order: { sort: Exclude<MemberSortField, 'points'>; order: 'asc' | 'desc' },
+  order: { sort: Exclude<MemberSortField, 'points' | 'role'>; order: 'asc' | 'desc' },
   page: { skip: number; take: number },
 ): Promise<{ rows: MemberRow[]; total: number }> {
   const where = memberWhere(scope, nested, filters);
@@ -184,6 +193,46 @@ export async function findMemberSortKeys(
     select: { id: true, user: { select: { searchName: true } } },
   });
   return rows.map((row) => ({ id: row.id, searchName: row.user.searchName }));
+}
+
+/**
+ * Every member matching the filters with what ranks a role: the club role, whether they lead a
+ * committee (one the actor can see), and their membership type's place on the club's ladder.
+ */
+export async function findMemberRoleKeys(
+  scope: MemberScope,
+  nested: CommitteeMembershipScope,
+  filters: MemberFilters,
+): Promise<
+  Array<{
+    id: string;
+    searchName: string;
+    isOfficer: boolean;
+    isLead: boolean;
+    typeOrder: number;
+  }>
+> {
+  const rows = await db.membership.findMany({
+    where: memberWhere(scope, nested, filters),
+    select: {
+      id: true,
+      role: true,
+      user: { select: { searchName: true } },
+      membershipType: { select: { order: true } },
+      committeeMemberships: {
+        where: { AND: [nested, { role: 'LEAD', removedAt: null }] },
+        select: { id: true },
+        take: 1,
+      },
+    },
+  });
+  return rows.map((row) => ({
+    id: row.id,
+    searchName: row.user.searchName,
+    isOfficer: row.role === 'CLUB_OFFICER',
+    isLead: row.committeeMemberships.length > 0,
+    typeOrder: row.membershipType.order,
+  }));
 }
 
 /** How many members match, without reading them — the export's row limit is checked on this. */

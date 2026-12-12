@@ -64,15 +64,18 @@ async function renderPage(email: string) {
 
 const balances = () => screen.getByRole('region', { name: /^أرصدة أعضاء / });
 
+/** The table: a phone shows the same members as slips, and jsdom shows both. */
+const table = () => within(balances()).getByRole('table');
+
 /** The names in the committee's table, in the order shown. */
 const memberNames = () =>
-  within(balances())
+  within(table())
     .getAllByRole('button', { name: /^سجل / })
     .map((button) => button.textContent ?? '');
 
 /** The balance in a member's row ("75 نقطة" → 75). */
 function balanceOf(name: string): number {
-  const row = within(balances())
+  const row = within(table())
     .getByRole('button', { name: `سجل ${name}` })
     .closest('tr');
   if (!row) throw new Error(`no row for ${name}`);

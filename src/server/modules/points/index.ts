@@ -5,6 +5,7 @@ export {
   createPointTransaction,
   getActivePointsByMember,
   getMemberPoints,
+  getOwnPointActivity,
   getOwnPointFacts,
   getPointsForCardLink,
   listPointTransactionRevisions,

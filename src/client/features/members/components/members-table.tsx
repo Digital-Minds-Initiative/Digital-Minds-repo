@@ -50,6 +50,9 @@ const DEFAULT_COLUMN_VISIBILITY: ColumnVisibilityState = {
 
 const getRowId = (member: Member) => member.id;
 
+/** The id of the column that sorts by `role`. */
+const ROLE_COLUMN = 'membershipType';
+
 /** The largest page the API serves: selecting everyone takes the fewest requests. */
 const SELECT_ALL_PAGE_SIZE = 100;
 
@@ -124,7 +127,10 @@ export function MembersTable({ openId: controlledOpenId, onOpenIdChange }: Membe
   }
 
   const pagination: PaginationState = { pageIndex: query.page - 1, pageSize: query.pageSize };
-  const sorting: SortingState = [{ id: query.sort, desc: query.order === 'desc' }];
+  // The role-and-type column is the one called `membershipType` in the table and `role` in the API.
+  const sorting: SortingState = [
+    { id: query.sort === 'role' ? ROLE_COLUMN : query.sort, desc: query.order === 'desc' },
+  ];
 
   const onPaginationChange: OnChangeFn<PaginationState> = (updater) => {
     const next = functionalUpdate(updater, pagination);
@@ -134,9 +140,10 @@ export function MembersTable({ openId: controlledOpenId, onOpenIdChange }: Membe
 
   const onSortingChange: OnChangeFn<SortingState> = (updater) => {
     const [next] = functionalUpdate(updater, sorting);
+    const field = next?.id === ROLE_COLUMN ? 'role' : next?.id;
     setQuery(
-      next && isSortField(next.id)
-        ? { sort: next.id, order: next.desc ? 'desc' : 'asc' }
+      next && field !== undefined && isSortField(field)
+        ? { sort: field, order: next.desc ? 'desc' : 'asc' }
         : impliedOrder(query),
     );
   };

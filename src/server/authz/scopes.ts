@@ -24,6 +24,9 @@ export type CommitteeMembershipScope = Scope<Prisma.CommitteeMembershipWhereInpu
 export type PointTransactionScope = Scope<Prisma.PointTransactionWhereInput>;
 export type RoleChangeScope = Scope<Prisma.RoleChangeWhereInput>;
 export type RoleInvitationScope = Scope<Prisma.RoleInvitationWhereInput>;
+export type NotificationScope = Scope<Prisma.NotificationWhereInput>;
+export type QuestScope = Scope<Prisma.QuestWhereInput>;
+export type QuestCompletionScope = Scope<Prisma.QuestCompletionWhereInput>;
 
 declare const admissionBrand: unique symbol;
 
@@ -194,6 +197,46 @@ export function ownPointTransactionsScope(actor: Actor): PointTransactionScope {
   return scope(ids.length > 0 ? { committeeMembership: { membershipId: { in: ids } } } : noRows());
 }
 
+/** Quests the actor sets and archives: their clubs' for officers, every club's for full admins. */
+export function questsScope(actor: Actor): QuestScope {
+  if (actor.isFullAdmin) return scope({});
+  const clubIds = officerClubIds(actor);
+  return scope(clubIds.length > 0 ? { clubId: { in: clubIds } } : noRows());
+}
+
+/** Quests of the clubs the actor is an active member of: what they may take part in. */
+export function ownClubQuestsScope(actor: Actor): QuestScope {
+  const clubIds = [...new Set(actor.memberships.map((membership) => membership.clubId))];
+  return scope(clubIds.length > 0 ? { clubId: { in: clubIds } } : noRows());
+}
+
+/** The quests the actor's own memberships have reached. */
+export function ownQuestCompletionsScope(actor: Actor): QuestCompletionScope {
+  const ids = actor.memberships.map((membership) => membership.membershipId);
+  return scope(ids.length > 0 ? { membershipId: { in: ids } } : noRows());
+}
+
+/**
+ * The points on some memberships, to measure a quest by. The caller is the points service that has
+ * just written for those memberships, or a member reading their own quests: like the card-link
+ * scopes it takes ids and trusts the caller to have proved them (docs/adr/0037-quests.md).
+ */
+export function questProgressScope(membershipIds: readonly string[]): PointTransactionScope {
+  return scope(
+    membershipIds.length > 0
+      ? { committeeMembership: { membershipId: { in: [...membershipIds] } } }
+      : noRows(),
+  );
+}
+
+/**
+ * The actor's own notifications and nobody else's, whatever roles they hold
+ * (docs/adr/0036-notifications.md).
+ */
+export function ownNotificationsScope(actor: Actor): NotificationScope {
+  return scope({ userId: actor.userId });
+}
+
 /**
  * The membership a card link opens, and the points recorded on it: what the page behind a
  * member's QR may read (docs/adr/0032-card-link-and-stickers.md). Holding the link is the whole
@@ -201,6 +244,14 @@ export function ownPointTransactionsScope(actor: Actor): PointTransactionScope {
  * proved the token. A membership that was removed is out of scope: its card goes quiet.
  */
 export function cardLinkMemberScope(membershipId: string): MemberScope {
+  return scope({ id: membershipId, removedAt: null });
+}
+
+/**
+ * The membership a quest's sticker goes to: the member the points service just wrote for, found by
+ * id. Like the card-link scope it trusts its caller, the quests module (docs/adr/0037-quests.md).
+ */
+export function questRewardMemberScope(membershipId: string): MemberScope {
   return scope({ id: membershipId, removedAt: null });
 }
 

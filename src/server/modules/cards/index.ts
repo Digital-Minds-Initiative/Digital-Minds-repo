@@ -1,7 +1,9 @@
 import 'server-only';
 
 export {
+  awardQuestSticker,
   awardSticker,
+  isGivableRewardSticker,
   getMyCardExtras,
   getPublicCard,
   listMemberStickers,

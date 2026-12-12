@@ -1,8 +1,11 @@
 import { authHandlers } from '@/client/features/auth/mocks';
 import { clubsHandlers } from '@/client/features/clubs/mocks';
+import { insightsHandlers } from '@/client/features/insights/mocks';
 import { membersHandlers } from '@/client/features/members/mocks';
+import { notificationsHandlers } from '@/client/features/notifications/mocks';
 import { permissionsHandlers } from '@/client/features/permissions/mocks';
 import { pointsHandlers } from '@/client/features/points/mocks';
+import { questsHandlers } from '@/client/features/quests/mocks';
 import { systemHandlers } from '@/client/features/system/mocks';
 import { walletHandlers } from '@/client/features/wallet/mocks';
 
@@ -15,4 +18,7 @@ export const handlers = [
   ...clubsHandlers,
   ...permissionsHandlers,
   ...walletHandlers,
+  ...notificationsHandlers,
+  ...questsHandlers,
+  ...insightsHandlers,
 ];

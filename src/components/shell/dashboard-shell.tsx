@@ -7,6 +7,7 @@ import { Dialog as DialogPrimitive } from 'radix-ui';
 import { useState, useSyncExternalStore, type ReactNode } from 'react';
 
 import { useMe, UserMenu } from '@/client/features/auth';
+import { NotificationBell } from '@/client/features/notifications';
 import { ApiError } from '@/client/lib/api-client';
 import { cn } from '@/client/lib/utils';
 import { EmptyState } from '@/components/patterns/empty-state';
@@ -120,7 +121,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-surface-1/90 px-3 backdrop-blur-sm sm:px-4 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center gap-2 border-b border-border bg-surface-1/90 px-3 pt-[env(safe-area-inset-top)] backdrop-blur-sm sm:px-4 lg:px-8">
           <DialogPrimitive.Root open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
             <DialogPrimitive.Trigger asChild>
               <Button
@@ -134,7 +135,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             </DialogPrimitive.Trigger>
             <DialogPrimitive.Portal>
               <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-backdrop data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in lg:hidden" />
-              <DialogPrimitive.Content className="fixed inset-y-0 start-0 z-50 flex w-72 flex-col gap-6 border-e border-border bg-surface-2 p-4 shadow-lg data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in lg:hidden">
+              <DialogPrimitive.Content className="fixed inset-y-0 start-0 z-50 flex w-72 max-w-[85vw] flex-col gap-6 overflow-y-auto border-e border-border bg-surface-2 px-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-lg data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in lg:hidden">
                 <DialogPrimitive.Title className="sr-only">{t('nav.label')}</DialogPrimitive.Title>
                 <Logo />
                 <DashboardNav onNavigate={() => setMobileNavOpen(false)} />
@@ -145,12 +146,16 @@ export function DashboardShell({ children }: { children: ReactNode }) {
 
           <div className="ms-auto flex min-w-0 items-center gap-1">
             <DevActorSwitcher />
+            <NotificationBell />
             <ThemeToggle />
             <UserMenu />
           </div>
         </header>
 
-        <main id="main" className="flex-1 px-4 py-6 lg:px-8">
+        <main
+          id="main"
+          className="flex-1 px-4 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] lg:px-8"
+        >
           <ActorGate>{children}</ActorGate>
         </main>
       </div>

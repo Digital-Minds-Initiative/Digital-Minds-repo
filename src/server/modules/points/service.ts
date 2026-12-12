@@ -17,6 +17,8 @@ import {
   memberRemovedFromClub,
   NotFoundError,
 } from '@/server/errors';
+import { notifyMemberships } from '@/server/modules/notifications';
+import { evaluateQuests } from '@/server/modules/quests';
 import { pageMeta, pageOffset } from '@/shared/contracts/core';
 import type {
   CancelPointTransactionBody,
@@ -96,6 +98,32 @@ export async function getOwnPointFacts(
         countActiveTransactions(scope, membership.membershipId),
       ]);
       return [membership.membershipId, { balance, transactions }] as const;
+    }),
+  );
+  return new Map(entries);
+}
+
+/**
+ * The caller's own active transactions since a date, newest first, for each of their memberships:
+ * what the member home draws its streak and latest activity from. Through the actor's own
+ * transactions only, like `getOwnPointFacts`.
+ */
+export async function getOwnPointActivity(
+  actor: Actor,
+  since: string,
+): Promise<Map<string, Array<{ workDate: string; amount: number; reason: string }>>> {
+  const scope = ownPointTransactionsScope(actor);
+  const entries = await Promise.all(
+    actor.memberships.map(async (membership) => {
+      const rows = await findActiveTransactionsSince(scope, membership.membershipId, since);
+      return [
+        membership.membershipId,
+        rows.map((row) => ({
+          workDate: dateToDateOnly(row.workDate),
+          amount: row.amount,
+          reason: row.reason,
+        })),
+      ] as const;
     }),
   );
   return new Map(entries);
@@ -216,6 +244,14 @@ export async function createPointTransaction(
     workDate: body.workDate,
     createdById: actor.userId,
   });
+  await notifyMemberships([
+    {
+      membershipId: memberId,
+      kind: row.amount > 0 ? 'POINTS_ADDED' : 'POINTS_DEDUCTED',
+      params: { amount: Math.abs(row.amount), reason: row.reason },
+    },
+  ]);
+  if (row.amount > 0) await evaluateQuests([memberId]);
   return toPointTransaction(row);
 }
 
@@ -273,10 +309,20 @@ export async function cancelPointTransaction(
   // and the look back it does when nothing matches — the same path that makes two simultaneous
   // cancellations leave one revision. Checking here as well would be a branch no answer could
   // tell apart (docs/adr/0019-points-rules.md).
-  const { row } = await cancelTransactionWithRevision(scope, current, {
+  const { row, recorded } = await cancelTransactionWithRevision(scope, current, {
     reason: collapseWhitespace(body.reason),
     cancelledById: actor.userId,
   });
+  // Only the request that did the cancelling tells the member; a repeat is a quiet no-op.
+  if (recorded) {
+    await notifyMemberships([
+      {
+        membershipId: row.committeeMembership.membership.id,
+        kind: 'POINTS_CANCELLED',
+        params: { amount: row.amount, reason: row.reason },
+      },
+    ]);
+  }
   return toPointTransaction(row);
 }
 

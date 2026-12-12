@@ -15,6 +15,8 @@ import {
   NotFoundError,
   ValidationError,
 } from '@/server/errors';
+import { notifyMemberships } from '@/server/modules/notifications';
+import { evaluateQuests } from '@/server/modules/quests';
 import type { ValidationIssue } from '@/shared/contracts/core';
 import {
   POINTS_BULK_MAX_ISSUES,
@@ -185,6 +187,15 @@ async function addPointsBatch(
     return replay(actor, batch, body.batchId, requestHash);
   }
 
+  // Each member hears once, from the request that wrote the batch; a replay writes nothing new.
+  await notifyMemberships(
+    entries.map((entry) => ({
+      membershipId: entry.memberId,
+      kind: body.amount > 0 ? ('POINTS_ADDED' as const) : ('POINTS_DEDUCTED' as const),
+      params: { amount: Math.abs(body.amount), reason },
+    })),
+  );
+  if (body.amount > 0) await evaluateQuests(entries.map((entry) => entry.memberId));
   return { data: await describeBatch(actor, body.batchId, rows), replayed: false };
 }
 

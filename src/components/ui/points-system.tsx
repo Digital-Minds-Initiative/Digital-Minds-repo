@@ -55,7 +55,7 @@ export function PointsSystem({ ledger, board }: PointsSystemProps) {
             <PointsLedger rows={ledger.rows} labels={ledger.labels} state={state} />
           </Reveal>
           <div className="order-1 min-w-0 lg:order-2">
-            <SpecLabel typed className="mb-4 block">
+            <SpecLabel typed className="mb-4 block text-end">
               {ledger.sectionLabel}
             </SpecLabel>
             <Reveal delay={DELAYS.sectionStep}>
@@ -68,7 +68,7 @@ export function PointsSystem({ ledger, board }: PointsSystemProps) {
       <section className="px-4 py-12 sm:py-16 lg:py-24">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <div>
-            <SpecLabel typed className="mb-4 block">
+            <SpecLabel typed className="mb-4 block text-end">
               {board.sectionLabel}
             </SpecLabel>
             <Reveal delay={DELAYS.sectionStep}>

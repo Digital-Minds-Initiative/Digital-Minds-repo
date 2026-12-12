@@ -28,11 +28,14 @@ export function PublicHeader({ logo, actions }: { logo: ReactNode; actions: Reac
   return (
     <>
       <div ref={marker} aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-2" />
-      <div aria-hidden className="h-16 sm:h-20 lg:h-[88px]" />
+      <div
+        aria-hidden
+        className="box-content h-16 pt-[env(safe-area-inset-top)] sm:h-20 lg:h-[88px]"
+      />
       <header
         data-scrolled={scrolled || undefined}
         className={cn(
-          'group fixed inset-x-0 top-0 z-50 h-16 bg-surface-1 sm:h-20 lg:h-[88px]',
+          'group fixed inset-x-0 top-0 z-50 box-content h-16 bg-surface-1 pt-[env(safe-area-inset-top)] sm:h-20 lg:h-[88px]',
           'transition-[height,background-color,backdrop-filter] duration-200 ease-out motion-reduce:transition-none',
           'data-[scrolled]:h-14 data-[scrolled]:bg-surface-1/80 data-[scrolled]:backdrop-blur-md sm:data-[scrolled]:h-16 lg:data-[scrolled]:h-[68px]',
           'motion-safe:animate-[header-drop_0.5s_ease-out_both]',

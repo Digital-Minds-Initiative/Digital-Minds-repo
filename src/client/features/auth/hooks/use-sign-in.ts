@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { apiClient } from '@/client/lib/api-client';
 import { forgetPreviousPage } from '@/client/lib/navigation-history';
+import { clearOfflineCards } from '@/client/lib/offline-card';
 import { useRouter } from '@/i18n/navigation';
 import {
   completeNameEndpoint,
@@ -54,6 +55,7 @@ export function useLogout() {
     mutationFn: () => apiClient.request(logoutEndpoint, {}),
     onSettled: () => {
       queryClient.clear();
+      clearOfflineCards();
       forgetPreviousPage();
       router.replace('/login');
     },

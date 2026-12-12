@@ -249,6 +249,7 @@ Restart `pnpm dev` after changing it. Pick an account from **«حساب التج
 | `pnpm db:backup`        | Encrypted `pg_dump` of a hosted database ([§12.9](#129-backups)).                                                                    |
 | `pnpm db:restore`       | Restores such a backup into a database, after you type its host ([§12.9](#129-backups)).                                             |
 | `pnpm admin:grant`      | Makes a university address a full admin, creating the account if needed ([§12.6](#126-first-deploy)).                                |
+| `pnpm wallet:apple`     | `csr` makes the key and request for an Apple Pass Type ID; `env <pass.cer>` writes the `WALLET_*` values to `.env.local` (ADR 0035). |
 | `pnpm measure:bulk`     | Times concurrent full-size bulk-points batches against dev, before raising the limit ([§12.10](#1210-measuring-bulk-points-on-dev)). |
 | `pnpm storybook`        | Design system and components at http://localhost:6006. `pnpm storybook:build` builds it statically.                                  |
 
