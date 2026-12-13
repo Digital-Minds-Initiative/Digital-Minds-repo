@@ -345,8 +345,11 @@ describe('ClubsScreen — the membership-type history', { timeout: 30_000 }, () 
     const confirm = await screen.findByRole('dialog');
     await user.click(within(confirm).getByRole('button', { name: 'حذف النوع' }));
     await waitFor(() => expect(screen.queryByText('زائر')).toBeNull());
+    // While the confirm dialog is still closing the rest of the page is hidden from the
+    // accessibility tree, so the tab cannot be found yet.
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
-    await user.click(screen.getByRole('tab', { name: 'سجل التغييرات' }));
+    await user.click(await screen.findByRole('tab', { name: 'سجل التغييرات' }));
     const log = await screen.findByRole('region', { name: 'سجل تغييرات أنواع العضوية' });
     const rows = within(log)
       .getAllByRole('row')
