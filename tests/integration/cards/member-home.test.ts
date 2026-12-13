@@ -8,7 +8,7 @@ import { addDays, todayInAppTimeZone } from '@/shared/lib/dates';
 import { actorFor, buildScenario, type Scenario } from '@tests/factories/scenario';
 
 /*
- * The member home (docs/adr/0035-member-home.md): each person gets their own level, streak, goal
+ * The member home (docs/adr/0036-phone-access-and-member-home.md): each person gets their own level, streak, goal
  * and latest points — worked out from their own ledger only, never from anyone else's.
  */
 describe('the member home', () => {

@@ -2,7 +2,7 @@
  * Apple Wallet setup, the part a machine can do: `pnpm wallet:apple csr` and `pnpm wallet:apple env`.
  *
  * Apple only signs a Pass Type ID certificate for a paid Developer account, so two steps stay with the
- * account holder in developer.apple.com (docs/adr/0035-phone-access.md has the whole walk-through):
+ * account holder in developer.apple.com (docs/adr/0036-phone-access-and-member-home.md has the whole walk-through):
  *
  *   1. `pnpm wallet:apple csr`            makes the private key and the certificate request (`.wallet/`).
  *      Upload `.wallet/pass.csr` when Apple asks for it, download the `pass.cer` it gives back.

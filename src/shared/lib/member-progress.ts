@@ -1,6 +1,6 @@
 /**
  * What a member's progress is, worked out from their points, shared by the API, the browser mocks
- * and the home page so all three agree (docs/adr/0035-member-home.md). Nothing here is stored: a
+ * and the home page so all three agree (docs/adr/0036-phone-access-and-member-home.md). Nothing here is stored: a
  * level, a streak and the next goal are always derived from the ledger, so they can never drift.
  */
 import { addDays, todayInAppTimeZone } from './dates';

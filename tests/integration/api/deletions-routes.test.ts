@@ -89,6 +89,7 @@ describe('deletion routes', () => {
         customStickers: 0,
         stickerClaims: 0,
         pointBatches: 0,
+        membershipTypeChanges: 0,
       });
     });
   });

@@ -11,7 +11,7 @@ import { actorFor, buildScenario, today, type Scenario } from '@tests/factories/
 import { expectForbidden, expectNotFound } from '@tests/utils/assertions';
 
 /*
- * Club insights (ADR 0038): officers and full admins read how their club is doing; nobody else
+ * Club insights (ADR 0039): officers and full admins read how their club is doing; nobody else
  * does, and nothing of another club leaks in.
  */
 describe('club insights', () => {

@@ -1,4 +1,4 @@
-# 0036. In-app notifications
+# 0037. In-app notifications
 
 - Status: Proposed
 - Date: 2026-12-11

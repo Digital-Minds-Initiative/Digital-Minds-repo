@@ -19,7 +19,7 @@ import {
 } from './repository';
 
 /*
- * In-app notifications (docs/adr/0036-notifications.md). A person reads and marks only their own,
+ * In-app notifications (docs/adr/0037-notifications.md). A person reads and marks only their own,
  * through `ownNotificationsScope`, whatever roles they hold. Other modules write them with
  * `notifyMemberships`, after their own work is done: a notification tells people what happened, it
  * is never the reason something fails.

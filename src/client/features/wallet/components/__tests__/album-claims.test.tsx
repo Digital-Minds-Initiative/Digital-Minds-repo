@@ -74,7 +74,17 @@ const design = (over: Partial<CustomStickerFields> = {}): CustomStickerFields =>
   ...over,
 });
 
-beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
+beforeAll(() => {
+  server.listen({ onUnhandledFrame: 'bypass' });
+  // Radix measures its popper content; jsdom has no ResizeObserver or pointer capture.
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+  Element.prototype.hasPointerCapture ??= () => false;
+  Element.prototype.scrollIntoView ??= () => {};
+});
 beforeEach(() => {
   resetMockDb();
   search.value = '';
@@ -140,7 +150,8 @@ describe('event codes', () => {
     expect(await screen.findByText(/ما عملتوا رموز للحين/)).toBeTruthy();
     await user.click(screen.getByRole('button', { name: /رمز جديد/ }));
     const form = await screen.findByRole('form', { name: 'رمز جديد' });
-    await user.selectOptions(within(form).getByLabelText('الملصق'), made.key);
+    await user.click(within(form).getByRole('combobox', { name: 'الملصق' }));
+    await user.click(await screen.findByRole('option', { name: made.name }));
     await user.type(within(form).getByLabelText('اسم الفعالية'), 'ورشة الأربعاء');
     await user.click(within(form).getByRole('button', { name: 'إنشاء الرمز' }));
 

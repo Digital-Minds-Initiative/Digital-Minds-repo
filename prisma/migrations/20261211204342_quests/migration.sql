@@ -46,7 +46,7 @@ ALTER TABLE "Quest" ADD CONSTRAINT "Quest_createdById_fkey" FOREIGN KEY ("create
 -- AddForeignKey
 ALTER TABLE "QuestCompletion" ADD CONSTRAINT "QuestCompletion_questId_fkey" FOREIGN KEY ("questId") REFERENCES "Quest"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
--- Hand-written constraints (docs/adr/0037-quests.md).
+-- Hand-written constraints (docs/adr/0038-quests.md).
 ALTER TABLE "Quest" ADD CONSTRAINT "Quest_target_check" CHECK ("target" BETWEEN 1 AND 100000);
 ALTER TABLE "Quest" ADD CONSTRAINT "Quest_window_check" CHECK ("endsOn" >= "startsOn");
 ALTER TABLE "Quest" ADD CONSTRAINT "Quest_title_check" CHECK (btrim("title") <> '');

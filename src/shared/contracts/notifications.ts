@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { defineEndpoint, idSchema, isoDateTimeSchema } from '@/shared/contracts/core';
 
 /**
- * The person's own notifications (docs/adr/0036-notifications.md). A notification is a kind plus
+ * The person's own notifications (docs/adr/0037-notifications.md). A notification is a kind plus
  * the few facts its sentence needs; the words are the client's, so they can be translated.
  */
 export const NOTIFICATION_KINDS = [

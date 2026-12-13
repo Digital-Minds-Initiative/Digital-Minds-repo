@@ -4,7 +4,7 @@ import type { MemberCard } from '@/shared/contracts/wallet';
 
 /**
  * The member's cards, saved on their own phone so `public/offline.html` can show them when there is
- * no connection (docs/adr/0035-phone-access.md). Only what the card itself prints: name, club, role,
+ * no connection (docs/adr/0036-phone-access-and-member-home.md). Only what the card itself prints: name, club, role,
  * points, the member code and the QR. Never an email, phone or id. It is wiped at sign-out.
  */
 const KEY = 'dm-offline-card';

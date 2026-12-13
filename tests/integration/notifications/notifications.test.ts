@@ -17,7 +17,7 @@ import {
 import { actorFor, buildScenario, today, type Scenario } from '@tests/factories/scenario';
 
 /*
- * Notifications (ADR 0036): a member hears about what happens to their points and stickers, only
+ * Notifications (ADR 0037): a member hears about what happens to their points and stickers, only
  * ever their own, and a person who is deleted takes theirs with them.
  */
 describe('notifications', () => {

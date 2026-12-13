@@ -1,8 +1,8 @@
-# 0037. Quests
+# 0038. Quests
 
 - Status: Proposed
 - Date: 2026-12-11
-- Extends: 0004 (points ledger), 0033 (custom stickers), 0036 (notifications)
+- Extends: 0004 (points ledger), 0033 (custom stickers), 0037 (notifications)
 
 ## Context
 

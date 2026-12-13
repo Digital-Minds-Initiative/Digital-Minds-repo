@@ -1,4 +1,4 @@
-# 0038. Club insights
+# 0039. Club insights
 
 - Status: Proposed
 - Date: 2026-12-11

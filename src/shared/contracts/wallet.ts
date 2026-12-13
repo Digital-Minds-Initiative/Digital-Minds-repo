@@ -128,7 +128,7 @@ export const myCardsEndpoint = defineEndpoint({
 
 /**
  * The member's home: for each club they are in, how they are doing, worked out from their own
- * points only (docs/adr/0035-member-home.md). Nobody else's data, so it is safe for every role.
+ * points only (docs/adr/0036-phone-access-and-member-home.md). Nobody else's data, so it is safe for every role.
  */
 export const homeGoalSchema = z.object({
   kind: z.enum(['first', 'stamp', 'thousand']),

@@ -41,7 +41,7 @@ import {
 } from './repository';
 
 /*
- * Quests (docs/adr/0037-quests.md). Officers and full admins set them for a club; every active
+ * Quests (docs/adr/0038-quests.md). Officers and full admins set them for a club; every active
  * member of the club takes part. Progress is read off the points ledger when it is asked for —
  * never stored — and reaching the goal is recorded once, for good.
  */

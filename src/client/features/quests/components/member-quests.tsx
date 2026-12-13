@@ -68,7 +68,7 @@ function Quest({ quest }: { quest: MyQuest }) {
   );
 }
 
-/** «المهام»: the goals of the member's clubs and how far they are (docs/adr/0037-quests.md). */
+/** «المهام»: the goals of the member's clubs and how far they are (docs/adr/0038-quests.md). */
 export function MemberQuests() {
   const t = useTranslations('quests.mine');
   const { data, isPending, isError } = useMyQuests();

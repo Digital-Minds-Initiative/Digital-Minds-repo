@@ -228,7 +228,7 @@ function NewQuestDialog({ clubId, onClose }: { clubId: string; onClose: () => vo
   );
 }
 
-/** Where an officer sets a club's quests and archives the ones that are over (ADR 0037). */
+/** Where an officer sets a club's quests and archives the ones that are over (ADR 0038). */
 export function QuestsManager() {
   const t = useTranslations('quests.manage');
   const tMine = useTranslations('quests.mine');

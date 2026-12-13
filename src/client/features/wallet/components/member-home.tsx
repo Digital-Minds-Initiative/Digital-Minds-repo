@@ -125,7 +125,7 @@ function ClubProgress({ club }: { club: HomeClub }) {
 
 /**
  * «تقدّمك»: the member's own level, streak, next goal and latest points for each club they belong
- * to (docs/adr/0035-member-home.md). It reads `/me/home`, which is the caller's own data only.
+ * to (docs/adr/0036-phone-access-and-member-home.md). It reads `/me/home`, which is the caller's own data only.
  */
 export function MemberHome() {
   const t = useTranslations('wallet.home');

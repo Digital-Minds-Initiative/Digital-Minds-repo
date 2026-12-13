@@ -468,7 +468,7 @@ export async function awardSticker(
 
 /**
  * Whether a quest may name this sticker as its reward: a built-in one members can be given, or a
- * custom one of this club that is not archived (docs/adr/0037-quests.md).
+ * custom one of this club that is not archived (docs/adr/0038-quests.md).
  */
 export async function isGivableRewardSticker(clubId: string, key: StickerRef): Promise<boolean> {
   if (!isCustomStickerKey(key)) return STICKER_RULES[key].source === 'awarded';

@@ -77,7 +77,7 @@ function WeekBars({
   );
 }
 
-/** «نظرة على النادي» (docs/adr/0038-club-insights.md): the club's weeks, committees and quiet members. */
+/** «نظرة على النادي» (docs/adr/0039-club-insights.md): the club's weeks, committees and quiet members. */
 export function ClubInsights() {
   const t = useTranslations('insights');
   const format = useFormatter();

@@ -15,7 +15,7 @@ import { findCardRows } from './repository';
 
 /**
  * The member home: for each of the caller's own club memberships, the level, streak, next goal and
- * latest activity, all worked out from their own points (docs/adr/0035-member-home.md). Like the
+ * latest activity, all worked out from their own points (docs/adr/0036-phone-access-and-member-home.md). Like the
  * cards, it reads through the caller's own memberships and transactions only, so a plain member,
  * a lead and a full admin all get exactly their own.
  */

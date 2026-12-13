@@ -27,6 +27,7 @@ export type RoleInvitationScope = Scope<Prisma.RoleInvitationWhereInput>;
 export type NotificationScope = Scope<Prisma.NotificationWhereInput>;
 export type QuestScope = Scope<Prisma.QuestWhereInput>;
 export type QuestCompletionScope = Scope<Prisma.QuestCompletionWhereInput>;
+export type MembershipTypeChangeScope = Scope<Prisma.MembershipTypeChangeWhereInput>;
 
 declare const admissionBrand: unique symbol;
 
@@ -170,6 +171,31 @@ export function roleInvitationsScope(actor: Actor): RoleInvitationScope {
   return scope(clubIds.length > 0 ? { clubId: { in: clubIds } } : noRows());
 }
 
+/**
+ * Membership-type history the actor may read (docs/adr/0035-membership-type-history.md): full
+ * admins everywhere, officers every row of their clubs, and a lead only the type changes of
+ * members currently in a committee they lead — the members `membersScope` gives them. A lead never
+ * matches a row about the types themselves (added, renamed, deleted), which are the officers'.
+ */
+export function membershipTypeChangesScope(actor: Actor): MembershipTypeChangeScope {
+  if (actor.isFullAdmin) return scope({});
+  const conditions: Prisma.MembershipTypeChangeWhereInput[] = [];
+  const clubIds = officerClubIds(actor);
+  if (clubIds.length > 0) conditions.push({ clubId: { in: clubIds } });
+  const committeeIds = ledCommitteeIds(actor);
+  if (committeeIds.length > 0) {
+    conditions.push({
+      kind: 'MEMBER_TYPE_CHANGED',
+      membership: {
+        is: {
+          committeeMemberships: { some: { committeeId: { in: committeeIds }, removedAt: null } },
+        },
+      },
+    });
+  }
+  return scope(conditions.length > 0 ? { OR: conditions } : noRows());
+}
+
 /** Point transactions the actor may read and manage (uses the denormalised club/committee ids). */
 export function pointTransactionsScope(actor: Actor): PointTransactionScope {
   if (actor.isFullAdmin) return scope({});
@@ -219,7 +245,7 @@ export function ownQuestCompletionsScope(actor: Actor): QuestCompletionScope {
 /**
  * The points on some memberships, to measure a quest by. The caller is the points service that has
  * just written for those memberships, or a member reading their own quests: like the card-link
- * scopes it takes ids and trusts the caller to have proved them (docs/adr/0037-quests.md).
+ * scopes it takes ids and trusts the caller to have proved them (docs/adr/0038-quests.md).
  */
 export function questProgressScope(membershipIds: readonly string[]): PointTransactionScope {
   return scope(
@@ -231,7 +257,7 @@ export function questProgressScope(membershipIds: readonly string[]): PointTrans
 
 /**
  * The actor's own notifications and nobody else's, whatever roles they hold
- * (docs/adr/0036-notifications.md).
+ * (docs/adr/0037-notifications.md).
  */
 export function ownNotificationsScope(actor: Actor): NotificationScope {
   return scope({ userId: actor.userId });
@@ -249,7 +275,7 @@ export function cardLinkMemberScope(membershipId: string): MemberScope {
 
 /**
  * The membership a quest's sticker goes to: the member the points service just wrote for, found by
- * id. Like the card-link scope it trusts its caller, the quests module (docs/adr/0037-quests.md).
+ * id. Like the card-link scope it trusts its caller, the quests module (docs/adr/0038-quests.md).
  */
 export function questRewardMemberScope(membershipId: string): MemberScope {
   return scope({ id: membershipId, removedAt: null });

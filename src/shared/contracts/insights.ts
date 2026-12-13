@@ -4,7 +4,7 @@ import { defineEndpoint, idSchema, isoDateSchema } from './core';
 
 /*
  * What an officer wants to know about their club without opening a spreadsheet
- * (docs/adr/0038-club-insights.md): how the weeks went, which committees carry the work, who is
+ * (docs/adr/0039-club-insights.md): how the weeks went, which committees carry the work, who is
  * new and who has gone quiet. Read-only, built from the points ledger and the member list.
  */
 

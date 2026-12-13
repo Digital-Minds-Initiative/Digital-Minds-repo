@@ -6,7 +6,7 @@ import { awardableStickerSchema } from './cards';
 import { defineEndpoint, idSchema, isoDateSchema, isoDateTimeSchema } from './core';
 
 /*
- * Quests (docs/adr/0037-quests.md): a goal an officer sets for a club's members over a window of
+ * Quests (docs/adr/0038-quests.md): a goal an officer sets for a club's members over a window of
  * work dates. Progress is derived from the points ledger, never stored; reaching the goal is
  * recorded once, awards the quest's sticker if it has one and tells the member.
  */

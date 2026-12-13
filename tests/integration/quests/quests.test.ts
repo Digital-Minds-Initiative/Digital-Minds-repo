@@ -18,7 +18,7 @@ import { actorFor, buildScenario, today, type Scenario } from '@tests/factories/
 import { expectConflict, expectForbidden, expectNotFound } from '@tests/utils/assertions';
 
 /*
- * Quests (ADR 0037): officers set them for their club, members reach them through the points
+ * Quests (ADR 0038): officers set them for their club, members reach them through the points
  * ledger, and reaching one is recorded once, gives its sticker and tells the member.
  */
 describe('quests', () => {
