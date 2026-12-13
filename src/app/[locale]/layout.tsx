@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { cookies, headers } from 'next/headers';
 import { NextIntlClientProvider } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
@@ -15,12 +15,17 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
+/** The colour the phone paints its status bar with, and iOS «Add to Home Screen» opens full screen. */
+export const viewport: Viewport = { themeColor: '#14112b', viewportFit: 'cover' };
+
 export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Promise<Metadata> {
   const locale = await resolveLocale(params);
   const t = await getTranslations({ locale, namespace: 'common' });
   return {
     title: { default: t('appName'), template: `%s · ${t('appName')}` },
     description: t('university'),
+    // iPhone: opened from the home-screen icon it runs full screen, named like the site.
+    appleWebApp: { capable: true, title: t('appName'), statusBarStyle: 'black-translucent' },
   };
 }
 

@@ -9,6 +9,7 @@ import {
   type ColumnDef,
   type RowData,
 } from '@tanstack/react-table';
+import type { LucideIcon } from 'lucide-react';
 
 /** Extra per-column settings understood by DataTable. */
 interface DataTableColumnMeta {
@@ -17,10 +18,17 @@ interface DataTableColumnMeta {
   headerClassName?: string;
   cellClassName?: string;
   /**
-   * On a phone each row is a card and each cell a «label: value» line. A `plain` cell (the row's
-   * name, its actions) is drawn without its label.
+   * On a phone each row is a slip. A `plain` cell (the row's name, its actions) is drawn without
+   * its label and is placed by its own classes.
    */
   plain?: boolean;
+  /**
+   * How a cell is drawn on a phone when it is not `plain`: `tile` (the default) is a small
+   * labelled box, two to a line; `chips` is the cell's own badges, with no label, under the name.
+   */
+  mobile?: 'chips' | 'tile';
+  /** A small icon beside the column's header and, on a phone, beside the label of its tile. */
+  icon?: LucideIcon;
 }
 
 /**

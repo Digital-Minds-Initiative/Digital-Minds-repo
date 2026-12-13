@@ -59,7 +59,7 @@ function BadgeText({ addTo, name }: { addTo: string; name: string }) {
       <span className="text-[11px] font-medium opacity-80">{addTo}</span>
       <span
         dir="ltr"
-        className="w-fit max-w-full truncate text-[19px] font-semibold tracking-[-0.01em]"
+        className="w-fit max-w-full truncate text-[19px] leading-[1.3] font-semibold tracking-[-0.01em]"
       >
         {name}
       </span>

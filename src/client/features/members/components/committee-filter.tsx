@@ -1,6 +1,5 @@
 'use client';
 
-import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { cn } from '@/client/lib/utils';
@@ -13,6 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { SelectChevron } from '@/components/ui/select';
 
 /** The radio value that stands for "no committee filter" (an empty value is not allowed). */
 const ALL = 'all';
@@ -39,13 +39,13 @@ export function CommitteeFilter({ committees, selected, onChange }: CommitteeFil
           type="button"
           aria-label={t('committee')}
           className={cn(
-            'flex h-11 w-[calc(50%-0.25rem)] items-center justify-between gap-2 rounded-md border border-input bg-surface-1 px-3 py-1 text-sm text-fg shadow-sm sm:h-9 sm:w-auto',
+            'group flex h-11 w-[calc(50%-0.25rem)] items-center justify-between gap-2 rounded-md border border-input bg-surface-1 py-1 ps-3 pe-1.5 text-sm text-fg shadow-sm sm:h-9 sm:w-auto',
             'transition-colors outline-none focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-ring/30 focus-visible:outline-solid',
             chosen && 'border-primary/50 bg-primary-subtle font-medium text-primary-subtle-fg',
           )}
         >
           <span className="truncate">{chosen?.name ?? t('allCommittees')}</span>
-          <ChevronDown className="size-4 shrink-0 text-fg-muted" aria-hidden />
+          <SelectChevron />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="min-w-56">

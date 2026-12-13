@@ -1,8 +1,11 @@
 import authAr from '@/client/features/auth/messages/ar.json';
 import clubsAr from '@/client/features/clubs/messages/ar.json';
+import insightsAr from '@/client/features/insights/messages/ar.json';
 import membersAr from '@/client/features/members/messages/ar.json';
+import notificationsAr from '@/client/features/notifications/messages/ar.json';
 import permissionsAr from '@/client/features/permissions/messages/ar.json';
 import pointsAr from '@/client/features/points/messages/ar.json';
+import questsAr from '@/client/features/quests/messages/ar.json';
 import walletAr from '@/client/features/wallet/messages/ar.json';
 
 import commonAr from './messages/ar/common.json';
@@ -32,6 +35,9 @@ export const messages = {
     points: pointsAr,
     permissions: permissionsAr,
     wallet: walletAr,
+    insights: insightsAr,
+    notifications: notificationsAr,
+    quests: questsAr,
     walletPass: walletPassAr,
   },
 };

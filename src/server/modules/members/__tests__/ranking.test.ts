@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { rankByPoints, type RankedMember } from '../ranking';
+import { rankByPoints, rankByRole, type RankedMember, type RoleRankedMember } from '../ranking';
 
 /*
  * Every case feeds the rows in the *opposite* order to the answer, because the order they arrive
@@ -91,5 +91,61 @@ describe('rankByPoints', () => {
     const members = [member('b', 'بدر', 1), member('a', 'احمد', 2)];
     rankByPoints(members, 'desc');
     expect(ids(members)).toEqual(['b', 'a']);
+  });
+});
+
+describe('rankByRole', () => {
+  const person = (
+    id: string,
+    searchName: string,
+    tier: 'officer' | 'lead' | 'member',
+    typeOrder = 0,
+  ): RoleRankedMember => ({
+    id,
+    searchName,
+    isOfficer: tier === 'officer',
+    isLead: tier === 'lead',
+    typeOrder,
+  });
+  const order = (members: RoleRankedMember[]) => members.map((row) => row.id);
+
+  it('puts officers, then leads, then members', () => {
+    const ranked = rankByRole(
+      [person('m', 'احمد', 'member'), person('l', 'بدر', 'lead'), person('o', 'خالد', 'officer')],
+      'asc',
+    );
+    expect(order(ranked)).toEqual(['o', 'l', 'm']);
+  });
+
+  it('an officer who also leads is an officer', () => {
+    const both: RoleRankedMember = { ...person('b', 'احمد', 'officer'), isLead: true };
+    expect(order(rankByRole([person('l', 'بدر', 'lead'), both], 'asc'))).toEqual(['b', 'l']);
+  });
+
+  it('orders inside a group by the club’s own type ladder, so a new type sorts into place', () => {
+    const ranked = rankByRole(
+      [
+        person('c', 'احمد', 'member', 2),
+        person('a', 'بدر', 'member', 0),
+        person('b', 'خالد', 'member', 1),
+        // A type added later and put at the top of the ladder.
+        person('n', 'زياد', 'member', -1),
+      ],
+      'asc',
+    );
+    expect(order(ranked)).toEqual(['n', 'a', 'b', 'c']);
+  });
+
+  it('breaks ties by the folded name, then the id, and desc reverses only the roles', () => {
+    const rows = [
+      person('2', 'بدر', 'member'),
+      person('1', 'بدر', 'member'),
+      person('3', 'احمد', 'member'),
+    ];
+    expect(order(rankByRole(rows, 'asc'))).toEqual(['3', '1', '2']);
+    // Names stay in alphabetical order inside a tie, as in the points ranking.
+    expect(order(rankByRole(rows, 'desc'))).toEqual(['3', '1', '2']);
+    const mixed = [person('m', 'احمد', 'member'), person('o', 'بدر', 'officer')];
+    expect(order(rankByRole(mixed, 'desc'))).toEqual(['m', 'o']);
   });
 });

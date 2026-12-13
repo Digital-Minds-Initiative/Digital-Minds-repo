@@ -28,7 +28,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
       >
         {t('skipToContent')}
       </a>
-      <header className="relative z-10 mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-2 px-4">
+      <header className="relative z-10 mx-auto flex h-[calc(4rem+env(safe-area-inset-top))] w-full max-w-6xl items-center justify-between gap-2 px-4 pt-[env(safe-area-inset-top)]">
         <Link
           href="/"
           className="rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"

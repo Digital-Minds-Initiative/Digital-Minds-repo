@@ -19,7 +19,7 @@ const contentClasses = cn(
 );
 
 const itemClasses = cn(
-  'relative flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none select-none',
+  'relative flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none select-none pointer-coarse:min-h-11',
   'focus:bg-surface-3 data-disabled:pointer-events-none data-disabled:opacity-50',
   '[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-4',
 );

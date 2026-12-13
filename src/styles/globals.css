@@ -5,6 +5,30 @@
 @source '../../.storybook';
 
 /*
+ * Touch screens (unlayered, so it wins over utilities such as `text-sm`): iOS Safari zooms the page
+ * when a field under 16px takes focus, and never zooms back out. Fields keep 16px on touch only.
+ * `touch-action: manipulation` drops the double-tap-to-zoom delay on controls.
+ */
+@media (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  a,
+  button,
+  select,
+  summary,
+  [role='button'],
+  [role='tab'],
+  [role='menuitem'] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/*
  * `dark:` follows our theme attribute, not the OS setting (the theme script already resolves
  * "system" to light or dark). Prefer semantic tokens over `dark:` — they switch automatically.
  */

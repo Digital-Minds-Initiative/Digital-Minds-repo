@@ -12,7 +12,16 @@ import { Link, usePathname } from '@/i18n/navigation';
 import type { Me } from '@/shared/contracts/auth';
 
 interface NavItem {
-  key: 'dashboard' | 'profile' | 'members' | 'points' | 'stickers' | 'clubs' | 'permissions';
+  key:
+    | 'dashboard'
+    | 'profile'
+    | 'members'
+    | 'points'
+    | 'stickers'
+    | 'quests'
+    | 'insights'
+    | 'clubs'
+    | 'permissions';
   icon: PixelIconName;
   /** Omitted for sections that are not built yet. */
   href?: string;
@@ -25,6 +34,8 @@ const NAV_ITEMS: readonly NavItem[] = [
   { key: 'members', icon: 'people', href: '/dashboard/members' },
   { key: 'points', icon: 'trophy', href: '/dashboard/points' },
   { key: 'stickers', icon: 'plus', href: '/dashboard/stickers' },
+  { key: 'quests', icon: 'flag', href: '/dashboard/quests' },
+  { key: 'insights', icon: 'search', href: '/dashboard/insights' },
   { key: 'clubs', icon: 'building', href: '/dashboard/clubs' },
   { key: 'permissions', icon: 'shield', href: '/dashboard/permissions' },
 ];
@@ -51,7 +62,9 @@ function visibleItems(me: Me | undefined): readonly NavItem[] {
       membership.committees.some((committee) => committee.role === 'LEAD'),
     );
   return NAV_ITEMS.filter((item) => {
-    if (item.key === 'permissions') return managesAClub;
+    if (item.key === 'permissions' || item.key === 'quests' || item.key === 'insights') {
+      return managesAClub;
+    }
     if (item.key === 'stickers') return designsStickers;
     return true;
   });

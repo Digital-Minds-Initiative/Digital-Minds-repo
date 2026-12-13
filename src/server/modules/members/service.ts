@@ -50,7 +50,7 @@ import {
   assertCanRemoveFromClub,
   assertCanRemoveFromCommittee,
 } from './policies';
-import { rankByPoints } from './ranking';
+import { rankByPoints, rankByRole } from './ranking';
 import {
   addToCommittee,
   alreadyInClub,
@@ -62,6 +62,7 @@ import {
   findFilterMembershipTypes,
   findManageableCommittees,
   findMember,
+  findMemberRoleKeys,
   findMemberSortKeys,
   findMembershipTypesInClub,
   findMembersByIds,
@@ -143,7 +144,9 @@ export async function findListedMembers(
   const { rows, total } =
     order.sort === 'points'
       ? await pageByPoints(actor, filters, period, pointsIn, { ...page, order: order.order })
-      : await pageByColumn(actor, filters, { sort: order.sort, order: order.order }, page);
+      : order.sort === 'role'
+        ? await pageByRole(actor, filters, { ...page, order: order.order })
+        : await pageByColumn(actor, filters, { sort: order.sort, order: order.order }, page);
 
   // Two queries for the whole page, whatever its size (docs/adr/0019-points-rules.md).
   const balances = await getActivePointsByMember(
@@ -158,7 +161,10 @@ export async function findListedMembers(
 async function pageByColumn(
   actor: Actor,
   filters: MemberFilters,
-  order: { sort: Exclude<ListMembersQuery['sort'], 'points'>; order: 'asc' | 'desc' },
+  order: {
+    sort: Exclude<ListMembersQuery['sort'], 'points' | 'role'>;
+    order: 'asc' | 'desc';
+  },
   page: { page: number; pageSize: number },
 ): Promise<{ rows: MemberRow[]; total: number }> {
   return findMembersPage(
@@ -206,6 +212,29 @@ async function pageByPoints(
     page.order,
   );
 
+  const { skip, take } = pageOffset(page.page, page.pageSize);
+  const pageIds = ranked.slice(skip, skip + take).map((candidate) => candidate.id);
+  const rows = await findMembersByIds(scope, nested, pageIds);
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  return {
+    rows: pageIds.map((id) => byId.get(id)).filter((row): row is MemberRow => row !== undefined),
+    total: ranked.length,
+  };
+}
+
+/**
+ * Sorting by role: officers, then committee leads, then the rest, each group in the order of the
+ * club's own membership types. Leading a committee is a role held in another table, so — like
+ * points — it is ranked here over every match and the one page is fetched by id.
+ */
+async function pageByRole(
+  actor: Actor,
+  filters: MemberFilters,
+  page: { page: number; pageSize: number; order: 'asc' | 'desc' },
+): Promise<{ rows: MemberRow[]; total: number }> {
+  const scope = membersScope(actor);
+  const nested = committeeMembershipsScope(actor);
+  const ranked = rankByRole(await findMemberRoleKeys(scope, nested, filters), page.order);
   const { skip, take } = pageOffset(page.page, page.pageSize);
   const pageIds = ranked.slice(skip, skip + take).map((candidate) => candidate.id);
   const rows = await findMembersByIds(scope, nested, pageIds);

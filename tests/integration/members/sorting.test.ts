@@ -241,4 +241,71 @@ describe('sorting the members list', () => {
       expect(removed.items.every((item) => item.removedAt !== null)).toBe(true);
     });
   });
+  describe('by role', () => {
+    const clubA = () => ({ clubId: s.clubA.id });
+
+    beforeAll(async () => {
+      // A type further down the club's ladder, so the order inside the last group is visible.
+      await db.membership.update({
+        where: { id: s.memberships.memberA2 },
+        data: { membershipTypeId: s.types.a2 },
+      });
+    });
+
+    it('lists officers first, then committee leads, then everyone else by the club’s own types', async () => {
+      const page = await listMembers(officerA, membersQuery({ ...clubA(), sort: 'role' }));
+      const ids = page.items.map((item) => item.id);
+
+      expect(ids.slice(0, 2).sort()).toEqual([s.memberships.officerA, s.memberships.mixedA].sort());
+      expect(ids.slice(2, 4).sort()).toEqual([s.memberships.leadA1, s.memberships.coLeadA1].sort());
+      // The member on the lower rung of the ladder comes last of all.
+      expect(ids.at(-1)).toBe(s.memberships.memberA2);
+      // A lead who was removed from the committee is an ordinary member again.
+      expect(ids.indexOf(s.memberships.staleLead)).toBeGreaterThan(3);
+    });
+
+    it('reverses with order=desc', async () => {
+      const page = await listMembers(
+        officerA,
+        membersQuery({ ...clubA(), sort: 'role', order: 'desc' }),
+      );
+      expect(page.items[0]).toMatchObject({ id: s.memberships.memberA2 });
+      const last = page.items.slice(-2).map((item) => item.id);
+      expect(last.sort()).toEqual([s.memberships.officerA, s.memberships.mixedA].sort());
+    });
+
+    it('never repeats or skips a member across pages', async () => {
+      const seen: string[] = [];
+      for (let pageNumber = 1; pageNumber <= 20; pageNumber += 1) {
+        const page = await listMembers(
+          officerA,
+          membersQuery({ ...clubA(), sort: 'role', pageSize: 3, page: pageNumber }),
+        );
+        seen.push(...page.items.map((item) => item.id));
+        if (pageNumber >= page.pageCount) break;
+      }
+      const whole = await listMembers(officerA, membersQuery({ ...clubA(), sort: 'role' }));
+      expect(seen).toEqual(whole.items.map((item) => item.id));
+      expect(new Set(seen).size).toBe(seen.length);
+    });
+
+    it('filters to the people who lead a committee, and not to a removed lead', async () => {
+      const page = await listMembers(
+        officerA,
+        membersQuery({ ...clubA(), role: 'COMMITTEE_LEAD' }),
+      );
+      expect(page.items.map((item) => item.id).sort()).toEqual(
+        [s.memberships.leadA1, s.memberships.coLeadA1].sort(),
+      );
+    });
+
+    it('does not show a lead a committee they cannot see when filtering by lead', async () => {
+      const lead = await actorFor(s.users.leadA1.id);
+      const page = await listMembers(lead, membersQuery({ role: 'COMMITTEE_LEAD' }));
+      // A lead sees only the committees they lead, so only the leads of those.
+      expect(page.items.map((item) => item.id).sort()).toEqual(
+        [s.memberships.leadA1, s.memberships.coLeadA1].sort(),
+      );
+    });
+  });
 });

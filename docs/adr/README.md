@@ -39,6 +39,10 @@ Short records of decisions that shape the codebase: the context, what we decided
 | [0033](0033-custom-stickers.md)                   | Custom stickers, hidden stickers, award reasons and half stamps                     | Proposed (extends 0032)                |
 | [0034](0034-album-claims-and-seasons.md)          | The sticker album, event codes, seasons and the studio's numbers                    | Proposed (extends 0033)                |
 | [0035](0035-membership-type-history.md)           | Membership-type history: who changed which type, scoped per reader                  | Accepted (amends 0016, 0026)           |
+| [0036](0036-phone-access-and-member-home.md)      | Cards on the phone (Apple Wallet setup, PWA, offline card) and the member home      | Proposed (extends 0031, 0032)          |
+| [0037](0037-notifications.md)                     | In-app notifications for points, stickers and quests                                | Proposed (extends 0004, 0033)          |
+| [0038](0038-quests.md)                            | Quests: goals set per club, measured from the ledger                                | Proposed (extends 0004, 0033, 0037)    |
+| [0039](0039-club-insights.md)                     | Club insights for officers: weeks, committees, quiet members                        | Proposed (extends 0020, 0004)          |
 
 ## Writing a new ADR
 

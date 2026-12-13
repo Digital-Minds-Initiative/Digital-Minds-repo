@@ -40,6 +40,7 @@ import {
   lockCommitteeMemberships,
   lockPerson,
 } from '@/server/modules/members';
+import { deleteNotificationsOfUser } from '@/server/modules/notifications';
 import { deleteRoleChanges, deleteRoleInvitations } from '@/server/modules/permissions';
 import {
   countTransactions,
@@ -47,6 +48,7 @@ import {
   deleteTransactions,
   lockTransactions,
 } from '@/server/modules/points';
+import { deleteClubQuests, deletePersonQuestCompletions } from '@/server/modules/quests';
 import type {
   ClubDeletionCounts,
   ClubDeletionPreview,
@@ -125,6 +127,8 @@ export async function deleteClub(actor: Actor, clubId: string): Promise<ClubDele
       const memberExports = await deleteClubMemberExports(tx, clubsScope(actor), club.id);
       const pointBatches = await deleteClubPointBatches(tx, clubsScope(actor), club.id);
       const stickerClaims = await deleteClubClaims(tx, clubsScope(actor), club.id);
+      // A club with no membership ever has no completions; its quests go (counted in the log by none).
+      await deleteClubQuests(tx, clubsScope(actor), club.id);
       const customStickers = await deleteClubCustomStickers(tx, clubsScope(actor), club.id);
       const tree = await deleteClubTree(
         tx,
@@ -269,6 +273,8 @@ export async function deletePerson(
         userId,
       });
       await deletePersonCardData(tx, membersScope(actor), userId);
+      await deleteNotificationsOfUser(tx, userId);
+      await deletePersonQuestCompletions(tx, userId);
       const memberships = await deletePersonMemberships(
         tx,
         { members: membersScope(actor), committeeMemberships: committeeMembershipsScope(actor) },

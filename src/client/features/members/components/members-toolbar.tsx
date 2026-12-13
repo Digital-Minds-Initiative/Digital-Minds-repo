@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/select';
 import type { Me } from '@/shared/contracts/auth';
 import {
-  clubRoleSchema,
+  memberRoleFilterSchema,
   memberGenderFilterSchema,
   memberStatusSchema,
   type ListMembersQuery,
@@ -163,7 +163,7 @@ export function MembersToolbar({ query, onChange, access }: MembersToolbarProps)
       <Select
         value={query.role ?? ALL}
         onValueChange={(value) =>
-          onChange({ role: value === ALL ? undefined : clubRoleSchema.parse(value) })
+          onChange({ role: value === ALL ? undefined : memberRoleFilterSchema.parse(value) })
         }
       >
         <SelectTrigger className={filterClass(Boolean(query.role))} aria-label={t('role')}>
@@ -172,6 +172,7 @@ export function MembersToolbar({ query, onChange, access }: MembersToolbarProps)
         <SelectContent>
           <SelectItem value={ALL}>{t('allRoles')}</SelectItem>
           <SelectItem value="CLUB_OFFICER">{t('roleOfficer')}</SelectItem>
+          <SelectItem value="COMMITTEE_LEAD">{t('roleLead')}</SelectItem>
           <SelectItem value="MEMBER">{t('roleMember')}</SelectItem>
         </SelectContent>
       </Select>

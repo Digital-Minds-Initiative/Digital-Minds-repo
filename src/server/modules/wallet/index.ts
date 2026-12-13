@@ -1,5 +1,6 @@
 import 'server-only';
 
+export { getMyHome } from './home';
 export {
   getMyAlbum,
   getMyGoogleWalletUrl,

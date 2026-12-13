@@ -75,11 +75,31 @@
     "submitEdit": "حفظ التعديل",
     "cancel": "إلغاء",
     "toasts": {
-      "added": "سُجلت الحركة",
+      "added": "سُجلت الحركة وأُرسل إشعار للعضو",
       "edited": "حُفظ التعديل",
       "cancelled": "أُلغيت الحركة"
     },
-    "noChanges": "لم يتغير شيء."
+    "noChanges": "لم يتغير شيء.",
+    "stepUp": "زيادة واحد",
+    "stepDown": "إنقاص واحد",
+    "quickAmounts": "أعداد سريعة",
+    "quickReasons": "أسباب سريعة",
+    "reasonChips": {
+      "attendance": "حضور فعالية",
+      "workshop": "المشاركة في ورشة",
+      "task": "إنجاز مهمة",
+      "organising": "تنظيم فعالية",
+      "initiative": "مبادرة وتميّز"
+    },
+    "hero": {
+      "committee": "اللجنة"
+    },
+    "notify": {
+      "title": "سيصل {name} إشعار فوري",
+      "idle": "اكتب عدد النقاط ليظهر لك شكل الإشعار",
+      "added": "أُضيفت لك {amount} نقطة",
+      "deducted": "خُصمت منك {amount} نقطة"
+    }
   },
   "cancelDialog": {
     "title": "إلغاء هذه الحركة؟",

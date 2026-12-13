@@ -1,6 +1,22 @@
 'use client';
 
-import { Copy, Crown, MoreVertical, ShieldCheck } from 'lucide-react';
+import {
+  Award,
+  BookOpen,
+  Building2,
+  CalendarDays,
+  Copy,
+  Crown,
+  GraduationCap,
+  Layers,
+  Mail,
+  MoreVertical,
+  Phone,
+  ShieldCheck,
+  Trophy,
+  UserRound,
+  UsersRound,
+} from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useCallback, useMemo } from 'react';
 
@@ -97,11 +113,11 @@ export function useMemberColumns({
         header: t('columns.member'),
         enableSorting: true,
         enableHiding: false,
-        // On a phone the name is the card's first line (beside the select box), with no label.
+        // On a phone the name is the slip's first line, between the select box and the menu.
         meta: {
           label: t('columns.member'),
           plain: true,
-          cellClassName: 'max-sm:col-span-1 max-sm:pe-10',
+          cellClassName: 'max-sm:ps-8 max-sm:pe-9',
         },
         cell: ({ row }) => (
           <div className="flex min-w-0 items-center gap-3 sm:min-w-56">
@@ -147,13 +163,23 @@ export function useMemberColumns({
       column.accessor((member) => member.club.name, {
         id: 'club',
         header: t('columns.club'),
-        meta: { label: t('columns.club') },
+        // A club's name is long, so its tile takes the whole line and the figures pair up under it.
+        meta: { label: t('columns.club'), icon: Building2, cellClassName: 'max-sm:col-span-2' },
       }),
       column.accessor((member) => member.membershipType.name, {
         id: 'membershipType',
-        header: t('columns.membershipType'),
+        // One column for everything that says what someone is in the club: the management role,
+        // a committee lead's badge and the membership type. It sorts by `role` (officers, then
+        // leads, then the club's own types in their order), so a type added later sorts into place.
+        header: t('columns.roleAndType'),
         enableSorting: true,
-        meta: { label: t('columns.membershipType') },
+        // The first chips line sits under a dashed rule, which closes the name block.
+        meta: {
+          label: t('columns.roleAndType'),
+          icon: ShieldCheck,
+          mobile: 'chips',
+          cellClassName: 'max-sm:border-t max-sm:border-dashed max-sm:border-border max-sm:pt-2.5',
+        },
         cell: ({ row }) => {
           const style = typeBadge(
             row.original.membershipType.order,
@@ -162,13 +188,20 @@ export function useMemberColumns({
           return (
             <span className="flex flex-wrap items-center gap-1.5">
               <Badge variant={style.variant} className={style.className}>
+                <Award aria-hidden />
                 {row.original.membershipType.name}
               </Badge>
-              {/* The management role sits beside the type, so it needs no column of its own. */}
+              {/* The management roles sit beside the type, so they need no column of their own. */}
               {row.original.role === 'CLUB_OFFICER' ? (
                 <Badge variant="primary">
                   <ShieldCheck aria-hidden />
                   {tRoles('clubOfficer')}
+                </Badge>
+              ) : null}
+              {row.original.committees.some((committee) => committee.role === 'LEAD') ? (
+                <Badge variant="info">
+                  <Crown aria-hidden />
+                  {tRoles('committeeLead')}
                 </Badge>
               ) : null}
             </span>
@@ -178,12 +211,12 @@ export function useMemberColumns({
       column.display({
         id: 'committees',
         header: t('columns.committees'),
-        meta: { label: t('columns.committees') },
+        meta: { label: t('columns.committees'), icon: UsersRound, mobile: 'chips' },
         cell: ({ row }) =>
           row.original.committees.length === 0 ? (
             <span className="text-fg-subtle">{t('none')}</span>
           ) : (
-            <ul className="flex max-w-80 min-w-44 flex-wrap gap-1.5">
+            <ul className="flex max-w-80 min-w-44 flex-wrap gap-1.5 max-sm:max-w-none max-sm:min-w-0">
               {row.original.committees.map((committee) => (
                 <li key={committee.id} className="max-w-full">
                   <Badge
@@ -217,7 +250,12 @@ export function useMemberColumns({
           </span>
         ),
         enableSorting: true,
-        meta: { label: t('columns.points') },
+        // The figure the list is about, so its tile is the one with colour.
+        meta: {
+          label: t('columns.points'),
+          icon: Trophy,
+          cellClassName: 'max-sm:bg-primary-subtle',
+        },
         cell: ({ getValue }) => {
           const points = getValue();
           return (
@@ -238,7 +276,7 @@ export function useMemberColumns({
       column.accessor((member) => member.profile.phone, {
         id: 'phone',
         header: t('columns.phone'),
-        meta: { label: t('columns.phone') },
+        meta: { label: t('columns.phone'), icon: Phone },
         cell: ({ getValue }) => {
           const phone = getValue();
           return phone ? (
@@ -251,7 +289,7 @@ export function useMemberColumns({
       column.accessor((member) => member.profile.personalEmail, {
         id: 'personalEmail',
         header: t('columns.personalEmail'),
-        meta: { label: t('columns.personalEmail') },
+        meta: { label: t('columns.personalEmail'), icon: Mail },
         cell: ({ getValue }) => {
           const email = getValue();
           return email ? (
@@ -264,19 +302,19 @@ export function useMemberColumns({
       column.accessor((member) => member.profile.college, {
         id: 'college',
         header: t('columns.college'),
-        meta: { label: t('columns.college') },
+        meta: { label: t('columns.college'), icon: GraduationCap },
         cell: ({ getValue }) => getValue() ?? t('none'),
       }),
       column.accessor((member) => member.profile.major, {
         id: 'major',
         header: t('columns.major'),
-        meta: { label: t('columns.major') },
+        meta: { label: t('columns.major'), icon: BookOpen },
         cell: ({ getValue }) => getValue() ?? t('none'),
       }),
       column.accessor((member) => member.profile.level, {
         id: 'level',
         header: t('columns.level'),
-        meta: { label: t('columns.level') },
+        meta: { label: t('columns.level'), icon: Layers },
         cell: ({ getValue }) => {
           const level = getValue();
           return level === null ? t('none') : t('levelValue', { level });
@@ -285,7 +323,7 @@ export function useMemberColumns({
       column.accessor((member) => member.profile.gender, {
         id: 'gender',
         header: t('columns.gender'),
-        meta: { label: t('columns.gender') },
+        meta: { label: t('columns.gender'), icon: UserRound },
         cell: ({ getValue }) => {
           const gender = getValue();
           if (gender === null) return t('none');
@@ -295,7 +333,11 @@ export function useMemberColumns({
       column.accessor('joinedAt', {
         header: t('columns.joinedAt'),
         enableSorting: true,
-        meta: { label: t('columns.joinedAt'), cellClassName: 'whitespace-nowrap' },
+        meta: {
+          label: t('columns.joinedAt'),
+          icon: CalendarDays,
+          cellClassName: 'whitespace-nowrap',
+        },
         cell: ({ getValue }) => format.dateTime(new Date(getValue()), 'dateShort'),
       }),
       column.display({

@@ -28,6 +28,13 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import type { StudioSticker } from '@/shared/contracts/stickers';
@@ -455,7 +462,7 @@ function StickerEditor({
           title={t(`colors.${color}`)}
           onClick={() => set(field, color)}
           className={cn(
-            'size-9 cursor-pointer rounded-full border border-border-strong transition-transform duration-150 outline-none',
+            'size-11 cursor-pointer rounded-full border border-border-strong transition-transform duration-150 outline-none sm:size-9',
             'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-90 motion-reduce:transition-none',
             draft[field] === color && 'ring-2 ring-primary ring-offset-2 ring-offset-surface-1',
           )}
@@ -786,20 +793,24 @@ export function StickerStudio() {
         {clubs.length > 1 ? (
           <label className="grid gap-1 text-sm font-semibold">
             {t('club')}
-            <select
+            <Select
               value={clubId}
-              onChange={(event) => {
-                setChosenClub(event.target.value);
+              onValueChange={(value) => {
+                setChosenClub(value);
                 setEditing(null);
               }}
-              className="h-11 rounded-md border border-input bg-surface-1 px-3 text-sm font-normal text-fg outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
-              {clubs.map((club) => (
-                <option key={club.id} value={club.id}>
-                  {club.name}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger className="min-w-48 font-normal">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {clubs.map((club) => (
+                  <SelectItem key={club.id} value={club.id}>
+                    {club.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </label>
         ) : (
           <p className="m-0 text-sm font-semibold text-fg-muted">{clubs[0]?.name}</p>

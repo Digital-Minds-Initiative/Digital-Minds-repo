@@ -14,7 +14,8 @@
     "tests/setup/empty-module.ts",
   ],
   // knip lists the Prisma schema as a project file; it is read by the Prisma CLI, not imported.
-  "ignore": ["prisma/schema.prisma"],
+  // public/sw.js is the service worker, registered by URL from src/components/providers/pwa-register.tsx.
+  "ignore": ["prisma/schema.prisma", "public/sw.js"],
   // Imported by the generated Prisma client (src/server/db/generated), which knip ignores.
   "ignoreDependencies": ["@prisma/client"],
   // The wallet pass test signs a throwaway pass with the system's openssl, and skips itself without it.

@@ -28,18 +28,24 @@ export function QrPageSection({ cards }: { cards: readonly MemberCard[] }) {
   if (cards.length === 0) return null;
 
   return (
-    <section aria-labelledby="qr-page-title" className="grid gap-4">
+    <section
+      aria-labelledby="qr-page-title"
+      className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4"
+    >
       <div className="grid gap-1">
         <h2 id="qr-page-title" className="text-base font-semibold">
           {t('title')}
         </h2>
         <p className="text-sm text-fg-muted">{t('subtitle')}</p>
       </div>
-      <div className="grid items-start gap-y-12">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-y-12">
         {cards.map((card) => {
           const token = card.share.enabled && card.share.url ? tokenOf(card.share.url) : null;
           return (
-            <div key={card.membershipId} className="grid w-full justify-items-center gap-3">
+            <div
+              key={card.membershipId}
+              className="grid w-full grid-cols-[minmax(0,1fr)] justify-items-center gap-3"
+            >
               <h3 className="m-0 text-sm font-semibold text-fg-muted">
                 {t('forClub', { club: card.club.name })}
               </h3>

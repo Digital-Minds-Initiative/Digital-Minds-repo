@@ -7,6 +7,7 @@ import { useState, type ReactNode } from 'react';
 import { createQueryClient } from '@/client/lib/query-client';
 import { MockGate } from '@/client/mocks/mock-gate';
 import { NavigationTracker } from '@/components/providers/navigation-tracker';
+import { PwaRegister } from '@/components/providers/pwa-register';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 
@@ -28,6 +29,7 @@ export function AppProviders({
         <Direction.Provider dir={direction}>
           <TooltipProvider delayDuration={300}>
             <NavigationTracker />
+            <PwaRegister />
             {children}
             <Toaster />
           </TooltipProvider>

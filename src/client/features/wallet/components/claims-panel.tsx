@@ -16,6 +16,13 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   CLAIM_LIMITS,
@@ -31,6 +38,9 @@ import { useClaimActions, useClaimCode, useClaims } from '../hooks/use-custom-st
 import { useStickerText } from '../hooks/use-sticker-text';
 
 const DURATIONS = [30, 60, 120, 240, 1440] as const;
+
+/** Radix Select cannot hold an empty value, so «the whole club» travels as this word. */
+const WHOLE_CLUB = 'club';
 
 /** Seconds left until `iso`, never below zero; ticks once a second while it matters. */
 function useSecondsLeft(iso: string, running: boolean): number {
@@ -211,17 +221,18 @@ export function ClaimsPanel({
         >
           <label className="grid gap-1.5 text-sm font-semibold">
             {t('fields.sticker')}
-            <select
-              value={key}
-              onChange={(event) => setKey(event.target.value as StickerRef)}
-              className="h-11 rounded-md border border-input bg-surface-1 px-3 text-sm font-normal text-fg outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              {options.map((option) => (
-                <option key={option} value={option}>
-                  {nameOf(option)}
-                </option>
-              ))}
-            </select>
+            <Select value={key} onValueChange={(value) => setKey(value as StickerRef)}>
+              <SelectTrigger className="font-normal">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {options.map((option) => (
+                  <SelectItem key={option} value={option}>
+                    {nameOf(option)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </label>
           <label className="grid gap-1.5 text-sm font-semibold">
             {t('fields.title')}
@@ -246,32 +257,37 @@ export function ClaimsPanel({
           </label>
           <label className="grid gap-1.5 text-sm font-semibold">
             {t('fields.minutes')}
-            <select
-              value={minutes}
-              onChange={(event) => setMinutes(Number(event.target.value))}
-              className="h-11 rounded-md border border-input bg-surface-1 px-3 text-sm font-normal text-fg outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              {DURATIONS.map((value) => (
-                <option key={value} value={value}>
-                  {t(`durations.${value}`)}
-                </option>
-              ))}
-            </select>
+            <Select value={String(minutes)} onValueChange={(value) => setMinutes(Number(value))}>
+              <SelectTrigger className="font-normal">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {DURATIONS.map((value) => (
+                  <SelectItem key={value} value={String(value)}>
+                    {t(`durations.${value}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </label>
           <label className="grid gap-1.5 text-sm font-semibold sm:col-span-2">
             {t('fields.committee')}
-            <select
-              value={committeeId}
-              onChange={(event) => setCommitteeId(event.target.value)}
-              className="h-11 rounded-md border border-input bg-surface-1 px-3 text-sm font-normal text-fg outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            <Select
+              value={committeeId === '' ? WHOLE_CLUB : committeeId}
+              onValueChange={(value) => setCommitteeId(value === WHOLE_CLUB ? '' : value)}
             >
-              {isOfficer ? <option value="">{t('allClub')}</option> : <option value="">—</option>}
-              {committees.map((committee) => (
-                <option key={committee.id} value={committee.id}>
-                  {committee.name}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger className="font-normal">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={WHOLE_CLUB}>{isOfficer ? t('allClub') : '—'}</SelectItem>
+                {committees.map((committee) => (
+                  <SelectItem key={committee.id} value={committee.id}>
+                    {committee.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             <span className="text-xs font-normal text-fg-muted">
               {isOfficer ? t('hints.committeeOfficer') : t('hints.committeeLead')}
             </span>

@@ -37,11 +37,14 @@ import {
 } from '@/shared/contracts/stickers';
 import {
   googleWalletEndpoint,
+  HOME_RECENT_LIMIT,
   myCardsEndpoint,
+  myHomeEndpoint,
   walletPassEndpoint,
+  type HomeClub,
   type MemberCard,
 } from '@/shared/contracts/wallet';
-import { todayInAppTimeZone } from '@/shared/lib/dates';
+import { addDays, todayInAppTimeZone } from '@/shared/lib/dates';
 import {
   CARD_STAMPS_TOTAL,
   cardMoodForClub,
@@ -52,6 +55,12 @@ import {
   stampIsHalf,
   stampsForPoints,
 } from '@/shared/lib/member-card';
+import {
+  HOME_ACTIVITY_DAYS,
+  levelForPoints,
+  nextGoal,
+  streakOf,
+} from '@/shared/lib/member-progress';
 import {
   AWARDABLE_STICKER_KEYS,
   BUILTIN_RARITY,
@@ -397,7 +406,43 @@ function studioOf(db: MockDb, actor: MockActor, custom: MockCustomSticker): Stud
   };
 }
 
+function buildHome(db: MockDb, membership: MockMembership): HomeClub {
+  const club = must(db.clubsById.get(membership.clubId), 'club');
+  const facts = factsOf(db, membership);
+  const now = new Date();
+  const since = addDays(todayInAppTimeZone(now), -HOME_ACTIVITY_DAYS);
+  const recent = facts.active
+    .filter((tx) => tx.workDate >= since)
+    .sort((a, b) => b.workDate.localeCompare(a.workDate) || b.createdAt.localeCompare(a.createdAt));
+  const streak = streakOf(
+    recent.filter((tx) => tx.amount > 0).map((tx) => tx.workDate),
+    now,
+  );
+  return {
+    membershipId: membership.id,
+    club: { id: club.id, name: club.name, slug: club.slug },
+    points: facts.points,
+    level: levelForPoints(facts.points),
+    streakWeeks: streak.weeks,
+    activeThisWeek: streak.activeThisWeek,
+    goal: nextGoal(facts.points, facts.transactions),
+    recent: recent
+      .slice(0, HOME_RECENT_LIMIT)
+      .map((tx) => ({ workDate: tx.workDate, amount: tx.amount, reason: tx.reason })),
+  };
+}
+
 export const walletHandlers = [
+  mockEndpoint(myHomeEndpoint, ({ cookies }) => {
+    const { db, actor } = actorOf(cookies);
+    if (!actor) return mockError('UNAUTHENTICATED');
+    const clubs = db.memberships
+      .filter((membership) => membership.userId === actor.user.id && membership.removedAt === null)
+      .map((membership) => buildHome(db, membership))
+      .sort((a, b) => a.club.name.localeCompare(b.club.name, 'ar'));
+    return { clubs };
+  }),
+
   mockEndpoint(myCardsEndpoint, ({ cookies }) => {
     const { db, actor } = actorOf(cookies);
     if (!actor) return mockError('UNAUTHENTICATED');

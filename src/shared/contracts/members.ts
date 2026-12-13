@@ -47,6 +47,14 @@ import {
 export const clubRoleSchema = z.enum(['MEMBER', 'CLUB_OFFICER']);
 export type ClubRole = z.infer<typeof clubRoleSchema>;
 
+/**
+ * The list's role filter: the two club roles, plus «leads a committee», which is not a column on
+ * the membership but a role held in a committee. Membership types are the club's own ladder and
+ * have their own filter (`membershipTypeId`), which lists whatever types the club has made.
+ */
+export const memberRoleFilterSchema = z.enum([...clubRoleSchema.options, 'COMMITTEE_LEAD']);
+export type MemberRoleFilter = z.infer<typeof memberRoleFilterSchema>;
+
 export const committeeRoleSchema = z.enum(['MEMBER', 'LEAD']);
 export type CommitteeRole = z.infer<typeof committeeRoleSchema>;
 
@@ -115,9 +123,17 @@ export type MemberGenderFilter = z.infer<typeof memberGenderFilterSchema>;
 /**
  * `fullName` sorts on the Arabic-folded `searchName`, so names that differ only in أ/إ/آ or
  * ة/ه sit together (docs/adr/0020-members-list-filtering.md). `points` sorts by the figure the
- * list is showing — with a period filter, that period's points.
+ * list is showing — with a period filter, that period's points. `role` ranks officers first, then
+ * committee leads, then everyone else, and inside each group by the club's own membership-type
+ * order, so a type the club adds later sorts into place without any change here.
  */
-export const memberSortFields = ['fullName', 'joinedAt', 'membershipType', 'points'] as const;
+export const memberSortFields = [
+  'fullName',
+  'joinedAt',
+  'membershipType',
+  'role',
+  'points',
+] as const;
 export type MemberSortField = (typeof memberSortFields)[number];
 
 /**
@@ -142,7 +158,7 @@ export const memberListFiltersShape = {
   /** One committee: members currently in it, and its points in the column. */
   committeeId: idSchema.optional(),
   membershipTypeId: queryArray(idSchema).optional(),
-  role: clubRoleSchema.optional(),
+  role: memberRoleFilterSchema.optional(),
   registered: queryBoolean().optional(),
   /** A recorded gender, or `UNSPECIFIED` for members whose club recorded none. */
   gender: memberGenderFilterSchema.optional(),

@@ -42,3 +42,38 @@ export function rankByPoints<T extends RankedMember>(
 function compare(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
+
+export interface RoleRankedMember {
+  id: string;
+  searchName: string;
+  /** The club role: an officer outranks everyone. */
+  isOfficer: boolean;
+  /** Leads at least one committee, active. */
+  isLead: boolean;
+  /** The membership type's position on the club's own ladder: 0 is the top. */
+  typeOrder: number;
+}
+
+/** 0 for an officer, 1 for a committee lead, 2 for everyone else. */
+function roleTier(member: RoleRankedMember): number {
+  return member.isOfficer ? 0 : member.isLead ? 1 : 2;
+}
+
+/**
+ * Sorts by role: officers, then committee leads, then the rest; inside a tier by the membership
+ * type's place on the club's ladder (so a type added tomorrow sorts into place on its own), then
+ * by the folded name, then by the id — a total order, like the points ranking. `asc` puts the
+ * highest roles first.
+ */
+export function rankByRole<T extends RoleRankedMember>(
+  members: readonly T[],
+  order: 'asc' | 'desc',
+): T[] {
+  const direction = order === 'asc' ? 1 : -1;
+  return [...members].sort(
+    (a, b) =>
+      direction * (roleTier(a) - roleTier(b) || a.typeOrder - b.typeOrder) ||
+      compare(a.searchName, b.searchName) ||
+      compare(a.id, b.id),
+  );
+}
