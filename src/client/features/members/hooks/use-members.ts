@@ -11,11 +11,15 @@ const membersKeys = {
   list: (query: ListMembersQuery) => [...membersKeys.all, 'list', query] as const,
 };
 
-/** One page of members for the current query; keeps the previous page visible while loading. */
-export function useMembers(query: ListMembersQuery) {
+/**
+ * One page of members for the current query; keeps the previous page visible while loading.
+ * With `enabled: false` nothing is requested.
+ */
+export function useMembers(query: ListMembersQuery, { enabled = true } = {}) {
   return useQuery({
     queryKey: membersKeys.list(query),
     queryFn: ({ signal }) => apiClient.request(listMembersEndpoint, { query }, { signal }),
     placeholderData: keepPreviousData,
+    enabled,
   });
 }

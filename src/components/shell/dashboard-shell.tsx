@@ -8,6 +8,7 @@ import { useState, useSyncExternalStore, type ReactNode } from 'react';
 
 import { useMe, UserMenu } from '@/client/features/auth';
 import { NotificationBell } from '@/client/features/notifications';
+import { GlobalSearch } from '@/client/features/search';
 import { ApiError } from '@/client/lib/api-client';
 import { usePageTransition } from '@/client/lib/page-transition';
 import { cn } from '@/client/lib/utils';
@@ -145,6 +146,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             </DialogPrimitive.Portal>
           </DialogPrimitive.Root>
           <Logo showName={false} className="lg:hidden" />
+          <GlobalSearch />
 
           <div className="ms-auto flex min-w-0 items-center gap-1">
             <DevActorSwitcher />

@@ -47,6 +47,16 @@ export function MembersToolbar({ query, onChange, access }: MembersToolbarProps)
   const t = useTranslations('members.filters');
   const tCommon = useTranslations('common.actions');
   const [search, setSearch] = useState(query.q ?? '');
+  const [addressQ, setAddressQ] = useState(query.q);
+
+  // The address changed: the field follows it (a link from the global search, the back button)
+  // unless it holds text that has not reached the address yet — that is someone typing, and it
+  // also covers this field's own earlier push arriving while they went on.
+  if (query.q !== addressQ) {
+    setAddressQ(query.q);
+    const typing = (search.trim() || undefined) !== addressQ;
+    if (!typing) setSearch(query.q ?? '');
+  }
 
   // Push the search to the URL once typing pauses.
   useEffect(() => {

@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type * as ApiClientModule from '@/client/lib/api-client';
 import { getMockDb, resetMockDb } from '@/client/mocks/db';
 import { server } from '@/client/mocks/node';
-import { listMembersQuerySchema } from '@/shared/contracts/members';
+import { listMembersQuerySchema, type ListMembersQuery } from '@/shared/contracts/members';
 import { renderWithProviders } from '@tests/utils/render';
 
 import { MembersToolbar } from '../members-toolbar';
@@ -120,5 +120,82 @@ describe('MembersToolbar — a period already in the address', { timeout: 20_000
     expect(onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ from: undefined, to: undefined, gender: undefined }),
     );
+  });
+});
+
+describe('MembersToolbar — the search field and the address', { timeout: 20_000 }, () => {
+  const pause = () => act(() => new Promise((resolve) => setTimeout(resolve, 450)));
+
+  /** The page around the toolbar: `q` lives in the address, which can also change from outside. */
+  function renderWithAddress(initial: string | undefined, { slow = false } = {}) {
+    actor.email = OFFICER;
+    const pushed: (string | undefined)[] = [];
+    const address: { set: (q: string | undefined) => void; q: string | undefined } = {
+      set: () => {},
+      q: initial,
+    };
+    function Page() {
+      const [q, setQ] = useState(initial);
+      useEffect(() => {
+        address.set = setQ;
+        address.q = q;
+      }, [q]);
+      const onChange = useCallback((patch: Partial<ListMembersQuery>) => {
+        pushed.push(patch.q);
+        // A slow navigation: the address answers later, when the test says so.
+        if (!slow) setQ(patch.q);
+      }, []);
+      return (
+        <MembersToolbar
+          query={listMembersQuerySchema.parse(q === undefined ? {} : { q })}
+          onChange={onChange}
+          access={undefined}
+        />
+      );
+    }
+    renderWithProviders(<Page />);
+    return { address, pushed, user: userEvent.setup() };
+  }
+  const box = () => screen.getByRole<HTMLInputElement>('searchbox');
+
+  it('follows the address when it changes from outside, and does not undo it', async () => {
+    const { address, pushed } = renderWithAddress('أحمد');
+    expect(box().value).toBe('أحمد');
+    act(() => {
+      address.set('سارة القحطاني');
+    });
+    expect(box().value).toBe('سارة القحطاني');
+    await pause();
+    expect(address.q).toBe('سارة القحطاني');
+    expect(pushed).toEqual([]);
+
+    act(() => {
+      address.set(undefined);
+    });
+    expect(box().value).toBe('');
+  });
+
+  it('never overwrites what is being typed, even when an earlier part of it arrives late', async () => {
+    const { address, pushed, user } = renderWithAddress(undefined, { slow: true });
+    await user.type(box(), 'سار');
+    await pause();
+    expect(pushed).toEqual(['سار']);
+    await user.type(box(), 'ة');
+    act(() => {
+      address.set('سار');
+    });
+    expect(box().value).toBe('سارة');
+    await pause();
+    expect(pushed.at(-1)).toBe('سارة');
+
+    // Something else changes the address in the middle of typing: the typing stays.
+    act(() => {
+      address.set('سارة');
+    });
+    await user.type(box(), ' ا');
+    act(() => {
+      address.set('خالد');
+    });
+    expect(box().value).toBe('سارة ا');
   });
 });
