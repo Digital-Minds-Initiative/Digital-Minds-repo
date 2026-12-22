@@ -453,7 +453,7 @@ Example: an `events` module that lists a club's events. Backend steps (1–7) an
 8. **Mocks** — `src/client/features/events/mocks/index.ts` with `mockEndpoint(listEventsEndpoint, …)`, then add the handlers to `src/client/mocks/handlers.ts`.
 9. **UI** — `src/client/features/events/hooks/use-events.ts` (TanStack Query + `apiClient`), `components/events-table.tsx` (DataTable), exported from `src/client/features/events/index.ts`; a page in `src/app/[locale]/(dashboard)/dashboard/events/page.tsx`.
 10. **Strings** — `src/client/features/events/messages/ar.json`, registered in `src/i18n/messages.ts`.
-11. **Navigation** — add the item to `src/components/shell/dashboard-nav.tsx`.
+11. **Navigation** — add the section, and who can open it, to `src/client/lib/dashboard-sections.ts` (the sidebar and the home page's shortcuts both read it), with its labels in `src/i18n/messages/ar/shell.json` (`nav`) and `src/client/features/auth/messages/ar.json` (`overview`).
 12. **Check** — `pnpm typecheck && pnpm lint && pnpm test && pnpm test:integration`, and look at it in light/dark at mobile width.
 
 ## Adding an endpoint to an existing module
