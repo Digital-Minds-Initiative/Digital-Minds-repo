@@ -51,7 +51,7 @@ export const AWARDABLE_STICKER_KEYS = STICKER_KEYS.filter(
   (key) => STICKER_RULES[key].source === 'awarded',
 ) as readonly Extract<StickerKey, 'star' | 'hack' | 'founder' | 'workshop' | 'kind' | 'legend'>[];
 
-/** Points at which «١٠٠٠ نقطة» is earned. */
+/** Points at which «1000 نقطة» is earned. */
 export const THOUSAND_POINTS = 1000;
 
 /** The most stickers that fit on one card, so a card stays a card. */

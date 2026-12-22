@@ -2,18 +2,11 @@
 
 import {
   ArrowRight,
-  BookOpen,
-  CalendarDays,
-  Code,
   Info,
   Link2,
-  Lightbulb,
   Lock,
-  Megaphone,
   MoreVertical,
-  Palette,
   Plus,
-  Rocket,
   RotateCw,
   Users,
   UsersRound,
@@ -50,24 +43,13 @@ import {
   useUpdateCommittee,
 } from '../hooks/use-clubs';
 import type { ClubAccess } from '../lib/access';
+import { committeeIcon } from '../lib/committee-icon';
 
 interface CommitteesPanelProps {
   club: Club;
   access: ClubAccess;
   includeArchived: boolean;
 }
-
-/** Decorative: committees have no icon of their own, so each card takes the next one in turn. */
-const ICONS: readonly LucideIcon[] = [
-  Users,
-  Code,
-  Palette,
-  CalendarDays,
-  Megaphone,
-  Rocket,
-  Lightbulb,
-  BookOpen,
-];
 
 /**
  * A club's committees. Only full admins create, rename and archive them (the server answers 403
@@ -131,11 +113,11 @@ export function CommitteesPanel({ club, access, includeArchived }: CommitteesPan
         />
       ) : (
         <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
-          {items.map((committee, index) => (
+          {items.map((committee) => (
             <CommitteeCard
               key={committee.id}
               committee={committee}
-              icon={ICONS[index % ICONS.length] ?? Users}
+              icon={committeeIcon(committee.name)}
               clubArchived={clubArchived}
               canManage={access.canManageStructure}
               canDelete={access.canDelete}

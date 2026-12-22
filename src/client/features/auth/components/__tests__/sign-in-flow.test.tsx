@@ -69,7 +69,7 @@ describe('SignInFlow (against the MSW mocks)', () => {
     await user.click(screen.getByRole('button', { name: 'تأكيد' }));
     expect(await screen.findByText('الرمز غير صحيح')).toBeTruthy();
     expect(replace).not.toHaveBeenCalled();
-    await user.click(screen.getByRole('button', { name: 'حاول مرة ثانية' }));
+    await user.click(screen.getByRole('button', { name: 'حاول مرة أخرى' }));
     expect(await screen.findByLabelText(/رمز التأكيد/)).toBeTruthy();
   });
 

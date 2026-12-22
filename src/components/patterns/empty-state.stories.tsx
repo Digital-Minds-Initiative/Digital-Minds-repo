@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { UsersRound } from 'lucide-react';
+import { IdCard, UsersRound } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
@@ -20,6 +20,15 @@ type Story = StoryObj<typeof meta>;
 
 export const Framed: Story = {
   args: { action: <Button variant="outline">مسح عوامل التصفية</Button> },
+};
+
+/** The profile page of someone who is in no club yet. */
+export const NoCard: Story = {
+  args: {
+    icon: IdCard,
+    title: 'لا توجد لديك بطاقة بعد',
+    description: 'ستظهر بطاقتك هنا بعد انضمامك إلى أحد الأندية.',
+  },
 };
 
 export const Plain: Story = { args: { variant: 'plain' } };

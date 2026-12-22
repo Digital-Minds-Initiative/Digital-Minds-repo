@@ -140,9 +140,7 @@ describe('WalletActions', () => {
     const user = userEvent.setup();
     renderWithProviders(<WalletActions card={card} navigate={navigate} />);
     await user.click(screen.getByRole('button', { name: 'إضافة إلى Google Wallet' }));
-    expect((await screen.findByRole('alert')).textContent).toContain(
-      'ما قدرنا نجهّز البطاقة للمحفظة',
-    );
+    expect((await screen.findByRole('alert')).textContent).toContain('تعذّر تجهيز البطاقة للمحفظة');
     expect(navigate).not.toHaveBeenCalled();
     expect(
       (screen.getByRole('button', { name: 'إضافة إلى Google Wallet' }) as HTMLButtonElement)

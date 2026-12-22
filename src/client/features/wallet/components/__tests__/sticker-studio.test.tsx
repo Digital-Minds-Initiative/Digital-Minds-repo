@@ -46,7 +46,7 @@ describe('the sticker studio', () => {
     viewer.email = email('sara');
     const user = userEvent.setup();
     renderWithProviders(<StickerStudio />);
-    expect(await screen.findByText('ما صمّمتوا ملصقات للحين')).toBeTruthy();
+    expect(await screen.findByText('لم تصمّموا ملصقات بعد')).toBeTruthy();
 
     await user.click(screen.getByRole('button', { name: /ملصق جديد/ }));
     const form = await screen.findByRole('region', { name: 'ملصق جديد' });
@@ -70,7 +70,7 @@ describe('the sticker studio', () => {
 
     const list = await screen.findByRole('list', { name: 'ملصقات النادي' });
     expect(within(list).getByText('بطل الهاكاثون')).toBeTruthy();
-    expect(within(list).getByText('عند 0 عضو')).toBeTruthy();
+    expect(within(list).getByText('لدى 0 عضو')).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'ملصق جديد' })).toBeNull();
   }, 45_000);
 

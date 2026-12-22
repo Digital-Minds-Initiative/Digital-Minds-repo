@@ -47,7 +47,7 @@ describe('awarding from a member’s file', () => {
     viewer.email = email('sara');
     const user = userEvent.setup();
     renderWithProviders(<MemberStickersSection memberId={await membershipOf('lama')} />);
-    expect(await screen.findByText('ما عنده ملصقات ممنوحة للحين.')).toBeTruthy();
+    expect(await screen.findByText('ليست لديه ملصقات ممنوحة بعد.')).toBeTruthy();
     for (const name of ['نجم الشهر', 'أنهيت الهاكاثون', 'عضو مؤسس', 'قدّمت ورشة', 'روح الفريق']) {
       expect(screen.getByRole('button', { name: `امنح «${name}»` })).toBeTruthy();
     }
@@ -101,7 +101,7 @@ describe('awarding from a member’s file', () => {
   it('offers nothing to a member looking at their own file, and says so', async () => {
     viewer.email = email('sara');
     renderWithProviders(<MemberStickersSection memberId={await membershipOf('sara')} />);
-    expect(await screen.findByText('ما عندك ملصقات تقدر تمنحها لهذا العضو.')).toBeTruthy();
+    expect(await screen.findByText('ليست لديك ملصقات يمكنك منحها لهذا العضو.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^امنح/ })).toBeNull();
   });
 

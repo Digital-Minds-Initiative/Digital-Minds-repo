@@ -18,7 +18,7 @@ export const Default: Story = {
   render: () => (
     <div className="flex min-h-[480px] items-center justify-center bg-canvas p-8">
       <PaperFrame>
-        <h1 className="mb-8 text-center font-serif text-4xl font-semibold">أهلاً فيك</h1>
+        <h1 className="mb-8 text-center font-serif text-4xl font-semibold">أهلاً بك</h1>
         <div className="grid gap-2">
           <Label htmlFor="story-email">البريد الجامعي</Label>
           <Input id="story-email" dir="ltr" defaultValue="name@uqu.edu.sa" />
