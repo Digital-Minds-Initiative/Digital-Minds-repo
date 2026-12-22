@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -24,7 +24,13 @@ vi.mock('@/client/lib/api-client', async (importOriginal) => {
 vi.mock('@/i18n/navigation', () => ({
   useRouter: () => ({ replace: vi.fn(), push: vi.fn(), back: vi.fn() }),
   usePathname: () => route.pathname,
-  Link: (props: ComponentProps<'a'>) => <a {...props} />,
+  Link: ({
+    prefetch,
+    onNavigate: _onNavigate,
+    ...props
+  }: ComponentProps<'a'> & { prefetch?: boolean; onNavigate?: () => void }) => (
+    <a data-prefetch={prefetch} {...props} />
+  ),
 }));
 
 const CLUB = { id: '0192d000-0000-7000-8000-00000000000a', name: 'نادي أ', slug: 'a' };
@@ -128,6 +134,21 @@ describe('DashboardNav — only the sections a person can open', () => {
   it('lists every section until /me has loaded', () => {
     renderWithProviders(<DashboardNav />);
     expect(listed()).toEqual(EVERY_SECTION);
+  });
+});
+
+describe('DashboardNav — pages fetched ahead', () => {
+  const ahead = () =>
+    screen
+      .getAllByRole('link')
+      .filter((link) => link.dataset['prefetch'] === 'true')
+      .map((link) => link.textContent);
+
+  it('are none until /me says which ones the person can open, then exactly those', async () => {
+    const { queryClient } = renderWithProviders(<DashboardNav />);
+    expect(ahead()).toEqual([]);
+    act(() => void queryClient.setQueryData(meQueryKey, person()));
+    await vi.waitFor(() => expect(ahead()).toEqual(['الرئيسية', 'الملف الشخصي']));
   });
 });
 

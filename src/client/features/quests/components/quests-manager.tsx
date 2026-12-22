@@ -7,6 +7,7 @@ import { useForm } from 'react-hook-form';
 
 import { useMe } from '@/client/features/auth';
 import { ApiError } from '@/client/lib/api-client';
+import { useUrlChoice } from '@/client/lib/use-url-choice';
 import { EmptyState } from '@/components/patterns/empty-state';
 import { FormField } from '@/components/patterns/form-field';
 import { Badge } from '@/components/ui/badge';
@@ -234,7 +235,7 @@ export function QuestsManager() {
   const tMine = useTranslations('quests.mine');
   const format = useFormatter();
   const me = useMe();
-  const [chosenClub, setChosenClub] = useState<string | null>(null);
+  const [chosenClub, setChosenClub] = useUrlChoice('clubId');
   const [creating, setCreating] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
 
@@ -245,7 +246,7 @@ export function QuestsManager() {
         : [],
     [me.data],
   );
-  const clubId = chosenClub ?? clubs[0]?.id ?? null;
+  const clubId = (clubs.find((club) => club.id === chosenClub) ?? clubs[0])?.id ?? null;
   const list = useClubQuests(clubId, showArchived);
   const { archive } = useQuestActions(clubId ?? '');
 

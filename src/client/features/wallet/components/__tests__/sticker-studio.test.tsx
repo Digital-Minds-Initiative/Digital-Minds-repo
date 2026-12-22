@@ -12,6 +12,7 @@ import { renderWithProviders } from '@tests/utils/render';
 
 import { StickerStudio } from '../sticker-studio';
 
+vi.mock('next/navigation', () => import('@tests/utils/address'));
 vi.mock('@/i18n/navigation', () => ({
   useRouter: () => ({ replace: vi.fn(), push: vi.fn(), back: vi.fn() }),
   usePathname: () => '/dashboard/stickers',

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen, waitFor, within } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -28,6 +28,7 @@ vi.mock('@/client/lib/api-client', async (importOriginal) => {
   };
 });
 // The auth feature (imported for `useMe`) uses the locale-aware navigation, which needs Next's router.
+vi.mock('next/navigation', () => import('@tests/utils/address'));
 vi.mock('@/i18n/navigation', () => ({
   useRouter: () => ({ replace: vi.fn(), back: vi.fn() }),
   usePathname: () => '/',
@@ -114,6 +115,29 @@ describe('PointsScreen — scope', { timeout: 20_000 }, () => {
   it('tells someone with no committees in their scope so', async () => {
     await renderPage(MEMBER);
     expect(await screen.findByText('لا توجد لجان ظاهرة لك')).toBeTruthy();
+  });
+});
+
+describe('PointsScreen — the chosen committee', { timeout: 20_000 }, () => {
+  const committee = () => screen.findByRole('combobox', { name: 'اللجنة' });
+
+  it('is still chosen after leaving the page and coming back', async () => {
+    const user = await renderPage(OFFICER);
+    const other = (await openCommitteeList(user)).find((option) => option.ariaSelected !== 'true');
+    const name = other?.textContent ?? 'none';
+    if (other) await user.click(other);
+    expect((await committee()).textContent).toBe(name);
+    cleanup();
+    await renderPage(OFFICER);
+    expect((await committee()).textContent).toBe(name);
+  });
+
+  it('is the first one when the address names one outside the person’s scope', async () => {
+    const outside = getMockDb().committees.find(({ name }) => name === 'لجنة التطوير');
+    if (!outside) throw new Error('no such committee');
+    window.history.replaceState(null, '', `?committeeId=${outside.id}`);
+    await renderPage(LEAD);
+    expect((await committee()).textContent).toBe('لجنة البرمجة');
   });
 });
 

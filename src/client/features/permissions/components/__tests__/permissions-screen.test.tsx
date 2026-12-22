@@ -31,6 +31,7 @@ vi.mock('@/client/lib/api-client', async (importOriginal) => {
   };
 });
 // The auth feature (imported for `useMe`) uses the locale-aware navigation, which needs Next's router.
+vi.mock('next/navigation', () => import('@tests/utils/address'));
 vi.mock('@/i18n/navigation', () => ({
   useRouter: () => ({ replace: vi.fn(), back: vi.fn() }),
   usePathname: () => '/',

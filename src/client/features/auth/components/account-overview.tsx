@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { MyCards } from '@/client/features/wallet';
 import { managementSections } from '@/client/lib/dashboard-sections';
+import { usePendingPage } from '@/client/lib/pending-page';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -22,6 +23,7 @@ export function AccountOverview() {
   const tSummary = useTranslations('auth.roleSummary');
   const tCommittee = useTranslations('common.roles');
   const { data: me, isPending } = useMe();
+  const { opening, markPending } = usePendingPage();
 
   if (isPending || !me) {
     return (
@@ -122,7 +124,11 @@ export function AccountOverview() {
               <nav aria-label={t('sections')} className="flex flex-wrap gap-2">
                 {sections.map((section) => (
                   <Button key={section.href} asChild variant="outline" size="sm">
-                    <Link href={section.href}>
+                    <Link
+                      href={section.href}
+                      prefetch={!opening}
+                      onNavigate={() => markPending(section.href)}
+                    >
                       <PixelIcon name={section.icon} className="size-4" />
                       {t(`${section.key}Link`)}
                       <DirectionalIcon icon={ArrowRight} />

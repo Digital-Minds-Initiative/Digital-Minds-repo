@@ -20,8 +20,8 @@ interface SearchResultsProps {
   optionId: (result: SearchResult) => string;
   activeId: string | undefined;
   onActivate: (id: string) => void;
-  /** A result was opened in this tab. */
-  onOpen: () => void;
+  /** A result is being opened in this tab. */
+  onOpen: (result: SearchResult) => void;
 }
 
 /** The results under the search field: a listbox whose options are real links, and its states. */
@@ -61,9 +61,10 @@ export function SearchResults({
                   // The field keeps the focus; the arrow keys move between options.
                   tabIndex={-1}
                   onPointerMove={() => onActivate(result.id)}
-                  onClick={(event) => {
-                    // A click that opens a new tab leaves the search as it is.
-                    if (!event.ctrlKey && !event.metaKey && !event.shiftKey) onOpen();
+                  // Not called for a click that opens a new tab, which leaves the search as it is.
+                  onNavigate={(event) => {
+                    event.preventDefault();
+                    onOpen(result);
                   }}
                   className={cn(
                     'flex min-h-10 scroll-my-9 items-center gap-3 rounded-md px-3 py-2 text-sm text-fg outline-none pointer-coarse:min-h-11',

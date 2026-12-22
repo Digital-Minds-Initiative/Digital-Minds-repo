@@ -33,7 +33,7 @@ vi.mock('@/client/lib/api-client', async (importOriginal) => {
     },
   };
 });
-vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams() }));
+vi.mock('next/navigation', () => import('@tests/utils/address'));
 vi.mock('@/i18n/navigation', () => ({
   useRouter: () => ({ replace: vi.fn(), push: vi.fn(), back: vi.fn() }),
   usePathname: () => '/dashboard',

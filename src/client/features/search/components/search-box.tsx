@@ -4,10 +4,11 @@ import { Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 
+import { usePendingPage } from '@/client/lib/pending-page';
 import { cn } from '@/client/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { useRouter } from '@/i18n/navigation';
+import { usePathname, useRouter } from '@/i18n/navigation';
 import { normalizeForSearch } from '@/shared/lib/arabic';
 
 import { SearchResults } from './search-results';
@@ -32,6 +33,8 @@ interface SearchBoxProps {
 export function SearchBox({ layout, inputRef, hint, after, onDone }: SearchBoxProps) {
   const t = useTranslations('search');
   const router = useRouter();
+  const pathname = usePathname();
+  const { markPending } = usePendingPage();
   const listId = useId();
   const [text, setText] = useState('');
   const [open, setOpen] = useState(false);
@@ -51,7 +54,15 @@ export function SearchBox({ layout, inputRef, hint, after, onDone }: SearchBoxPr
     setOpen(true);
   }
 
-  function finish() {
+  function openResult({ href }: SearchResult) {
+    if (href.startsWith(`${pathname}?`)) {
+      // The page is already here and reads its query in the browser: only the address changes.
+      window.history.pushState(null, '', href.slice(pathname.length));
+      window.scrollTo(0, 0);
+    } else {
+      markPending(href);
+      router.push(href);
+    }
     setText('');
     setChosenId(null);
     setOpen(false);
@@ -75,8 +86,7 @@ export function SearchBox({ layout, inputRef, hint, after, onDone }: SearchBoxPr
     } else if (event.key === 'Enter') {
       event.preventDefault();
       if (!expanded || !active) return;
-      router.push(active.href);
-      finish();
+      openResult(active);
     } else if (event.key === 'Escape' && layout === 'inline') {
       // First closes the results, then empties the field. In the dialog, Esc closes the dialog.
       if (shown) setOpen(false);
@@ -171,7 +181,7 @@ export function SearchBox({ layout, inputRef, hint, after, onDone }: SearchBoxPr
             optionId={optionId}
             activeId={active?.id}
             onActivate={setChosenId}
-            onOpen={finish}
+            onOpen={openResult}
           />
         </div>
       ) : null}

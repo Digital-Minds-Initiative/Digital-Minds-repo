@@ -15,6 +15,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 
 import { useMe } from '@/client/features/auth';
+import { useUrlChoice } from '@/client/lib/use-url-choice';
 import { cn } from '@/client/lib/utils';
 import { EmptyState } from '@/components/patterns/empty-state';
 import { Badge } from '@/components/ui/badge';
@@ -758,7 +759,7 @@ function StickerEditor({
 export function StickerStudio() {
   const t = useTranslations('wallet.studio');
   const me = useMe();
-  const [chosenClub, setChosenClub] = useState<string | null>(null);
+  const [chosenClub, setChosenClub] = useUrlChoice('clubId');
   const [editing, setEditing] = useState<StudioSticker | 'new' | null>(null);
   const [statsFor, setStatsFor] = useState<StudioSticker | null>(null);
 
@@ -776,7 +777,7 @@ export function StickerStudio() {
       (club) => club.canManage || leading.has(club.id) || me.data.user.isFullAdmin,
     );
   }, [me.data]);
-  const clubId = chosenClub ?? clubs[0]?.id ?? null;
+  const clubId = (clubs.find((club) => club.id === chosenClub) ?? clubs[0])?.id ?? null;
   const list = useCustomStickers(clubId);
   const { update } = useStickerStudioActions(clubId ?? '');
 

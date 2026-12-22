@@ -15,6 +15,7 @@ import {
 import { useFormatter, useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 
+import { usePendingPage } from '@/client/lib/pending-page';
 import { useErrorText } from '@/client/lib/use-error-text';
 import { ConfirmDialog } from '@/components/patterns/confirm-dialog';
 import { EmptyState } from '@/components/patterns/empty-state';
@@ -174,6 +175,8 @@ function CommitteeCard({
   const t = useTranslations('clubs.committees');
   const tLink = useTranslations('clubs.viewLink');
   const format = useFormatter();
+  const { markPending } = usePendingPage();
+  const membersHref = `/dashboard/members?committeeId=${committee.id}`;
   const update = useUpdateCommittee(committee.id);
   const setArchived = useSetCommitteeArchived(committee.id);
   const members = useMemberTotal({ clubId: committee.clubId, committeeId: committee.id });
@@ -264,7 +267,10 @@ function CommitteeCard({
           </Button>
           <Button asChild variant="ghost" size="sm">
             <Link
-              href={`/dashboard/members?committeeId=${committee.id}`}
+              href={membersHref}
+              // One per committee, and it would only fetch the frame around the page.
+              prefetch={false}
+              onNavigate={() => markPending(membersHref)}
               aria-label={t('viewMembersLabel', { name: committee.name })}
             >
               {t('viewMembers')}
