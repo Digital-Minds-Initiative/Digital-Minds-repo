@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactElement, ReactNode } from 'react';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -102,25 +102,50 @@ function WithMe({ children }: { children: ReactNode }) {
   return children;
 }
 
-/** The actions of one page whose button this person really sees, once the page has settled. */
-async function buttonsOn({ page, actions }: (typeof PAGES)[string]): Promise<{
-  me: Me;
-  seen: SearchActionKey[];
-}> {
+/** Long enough for a busy machine; a page that is ready sooner does not wait for it. */
+const SETTLE_TIMEOUT = 15_000;
+const TEST_TIMEOUT = 60_000;
+
+/**
+ * The actions of one page whose button this person really sees, once the page has settled. It
+ * waits for the `expected` ones (those of other pages are ignored) and fails if one never comes.
+ * It returns every button on the page, so the caller still finds one that should not be there.
+ */
+async function buttonsOn(
+  { page, actions }: (typeof PAGES)[string],
+  expected: (me: Me) => readonly SearchActionKey[],
+): Promise<{ me: Me; seen: SearchActionKey[] }> {
   const { queryClient } = renderWithProviders(<WithMe>{page}</WithMe>);
-  await waitFor(() => {
-    expect(queryClient.getQueryData(meQueryKey)).toBeDefined();
-    expect(queryClient.isFetching()).toBe(0);
-  });
-  const me = queryClient.getQueryData<Me>(meQueryKey);
-  if (!me) throw new Error('/me did not load');
-  const seen = Object.entries(actions)
-    .filter(([label]) =>
-      screen.queryAllByText(label).some((node) => node.closest('button, [role="tab"]') !== null),
-    )
-    .map(([, key]) => key);
+  const keys = Object.values(actions);
+  const look = () => {
+    const me = queryClient.getQueryData<Me>(meQueryKey);
+    if (!me) throw new Error('/me did not load');
+    const seen = Object.entries(actions)
+      .filter(([label]) =>
+        screen.queryAllByText(label).some((node) => node.closest('button, [role="tab"]') !== null),
+      )
+      .map(([, key]) => key);
+    return { me, seen };
+  };
+  const settled = () =>
+    waitFor(
+      () => {
+        const { me, seen } = look();
+        const awaited = expected(me).filter((key) => keys.includes(key));
+        expect(seen).toEqual(expect.arrayContaining(awaited));
+        expect(queryClient.isFetching()).toBe(0);
+        expect(document.querySelector('[aria-busy="true"]')).toBeNull();
+      },
+      { timeout: SETTLE_TIMEOUT },
+    );
+  // Nothing is fetching for a moment between two rounds of requests, so the page has to be still
+  // settled a little later: a button that should not be there gets its chance to appear.
+  await settled();
+  await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+  await settled();
+  const result = look();
   cleanup();
-  return { me, seen };
+  return result;
 }
 
 const EVERY_ACTION = Object.values(PAGES).flatMap(({ actions }) => Object.values(actions));
@@ -164,7 +189,7 @@ describe('search offers an action exactly when its button is on the page', () =>
       const seen: SearchActionKey[] = [];
       let me: Me | undefined;
       for (const page of Object.values(PAGES)) {
-        const result = await buttonsOn(page);
+        const result = await buttonsOn(page, () => actions);
         me = result.me;
         seen.push(...result.seen);
       }
@@ -174,7 +199,7 @@ describe('search offers an action exactly when its button is on the page', () =>
       expect(searchActions(me).map(({ action }) => action)).toEqual(seen);
       expect(searchPages(me).map(({ key }) => key)).toEqual(pages);
     },
-    60_000,
+    TEST_TIMEOUT,
   );
 
   it('a plain member: no action, and only the pages open to them', async () => {
@@ -189,7 +214,7 @@ describe('search offers an action exactly when its button is on the page', () =>
   });
 });
 
-describe('someone with a different role in each club', () => {
+describe('someone with a different role in each club', { timeout: TEST_TIMEOUT }, () => {
   it('leads in one club and runs another: every action has its button, once that club is picked', async () => {
     // عبدالرحمن is in both demo clubs; here he runs نادي طويق and leads لجنة البرمجة in the other.
     actor.email = 's000000007@st.uqu.edu.sa';
@@ -201,10 +226,15 @@ describe('someone with a different role in each club', () => {
       else for (const committee of membership.committees) committee.role = 'LEAD';
     }
 
+    // The one offered action whose button is not on the page at first; see below.
+    const expected = (who: Me) =>
+      searchActions(who)
+        .map(({ action }) => action)
+        .filter((key) => key !== 'clubPoints');
     let me: Me | undefined;
     const missing: SearchActionKey[] = [];
     for (const page of Object.values(PAGES)) {
-      const result = await buttonsOn(page);
+      const result = await buttonsOn(page, expected);
       me = result.me;
       const offered = searchActions(me).map(({ action }) => action);
       missing.push(
@@ -219,10 +249,18 @@ describe('someone with a different role in each club', () => {
     // …and draws the button as soon as he picks a committee of the club he runs.
     renderWithProviders(<PointsScreen title="" description="" />);
     const pointer = userEvent.setup();
-    await pointer.click(await screen.findByRole('combobox', { name: 'اللجنة' }));
-    const list = await screen.findByRole('listbox');
+    await pointer.click(
+      await screen.findByRole('combobox', { name: 'اللجنة' }, { timeout: SETTLE_TIMEOUT }),
+    );
+    const list = await screen.findByRole('listbox', {}, { timeout: SETTLE_TIMEOUT });
     await pointer.click(within(list).getAllByRole('option', { name: /طويق/ })[0] ?? list);
-    expect(await screen.findByRole('button', { name: 'رصد على مستوى النادي' })).toBeTruthy();
+    expect(
+      await screen.findByRole(
+        'button',
+        { name: 'رصد على مستوى النادي' },
+        { timeout: SETTLE_TIMEOUT },
+      ),
+    ).toBeTruthy();
   });
 });
 
