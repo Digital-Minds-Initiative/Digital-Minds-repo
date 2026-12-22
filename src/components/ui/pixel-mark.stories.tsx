@@ -28,6 +28,9 @@ export const Glyphs: Story = {
   ),
 };
 
+/** Waiting: used by Patterns/PageTransition. */
+export const Wave: Story = { args: { glyph: 'diamond', wave: true } };
+
 export const OnDeep: Story = {
   render: () => (
     <div className="flex h-24 items-center justify-center bg-deep">

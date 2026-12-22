@@ -373,6 +373,8 @@
   --animate-fade-out: fade-out var(--duration-fast) ease-in;
   --animate-pop-in: pop-in var(--duration-fast) var(--ease-out);
   --animate-pop-out: pop-out var(--duration-fast) ease-in;
+  /* A waiting PixelMark: slow and in opacity only. */
+  --animate-cell-wave: cell-wave calc(var(--duration-slow) * 4) ease-in-out infinite;
 
   @keyframes fade-in {
     from {
@@ -394,6 +396,11 @@
     to {
       opacity: 0;
       transform: scale(0.96);
+    }
+  }
+  @keyframes cell-wave {
+    50% {
+      opacity: 0.35;
     }
   }
 }

@@ -367,7 +367,7 @@ Change the schema with `pnpm db:migrate --name <change>`; review the generated S
 
 ## Frontend
 
-**Routing.** `src/app/[locale]/(public)` (landing, later login and the public committee view) and `src/app/[locale]/(dashboard)/dashboard/…` (admin area, wrapped in `DashboardShell`). Arabic is the default locale and has no URL prefix (`/dashboard`); English later becomes `/en/dashboard`. `src/proxy.ts` (Next.js 16's middleware) handles locale routing.
+**Routing.** `src/app/[locale]/(public)` (landing, later login and the public committee view) and `src/app/[locale]/(dashboard)/dashboard/…` (admin area, wrapped in `DashboardShell`). Arabic is the default locale and has no URL prefix (`/dashboard`); English later becomes `/en/dashboard`. `src/proxy.ts` (Next.js 16's middleware) handles locale routing. Between two dashboard pages the content area shows `PageTransition`: `src/instrumentation-client.ts` reports that a navigation started, and `src/client/lib/page-transition.ts` decides when the screen shows and how long it stays.
 
 **Data fetching.** Feature components use TanStack Query hooks (`src/client/features/*/hooks`) built on `apiClient`. Query keys contain every server parameter. Lists keep their query in the URL, parsed with the same Zod schema as the API (`useMembersQueryState`), so pages are shareable and the back button works.
 

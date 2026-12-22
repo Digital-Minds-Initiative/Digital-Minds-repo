@@ -6,8 +6,9 @@ import { cn } from '@/client/lib/utils';
 /**
  * One glyph on an 8x8 cell grid — the system's only motif. `plus` (Tech, default),
  * `diamond`/`spark` (Gem, UQU Computing), `khatam` (ceremonies). Used only in membership
- * cards, section dividers, empty states, posters and a sparse scatter on `deep` — never
- * tiled as wallpaper or as an action icon.
+ * cards, section dividers, empty states, posters, a sparse scatter on `deep` and the screen
+ * between two dashboard pages (`diamond`, patterns/page-transition.tsx) — never tiled as
+ * wallpaper or as an action icon.
  */
 
 const pixelMarkVariants = cva('inline-block', {
@@ -27,14 +28,20 @@ export interface PixelMarkProps extends VariantProps<typeof pixelMarkVariants> {
   size?: number;
   finish?: CellFinish;
   gap?: number;
+  /** A calm wave of opacity down the rows, for waiting. Still under `prefers-reduced-motion`. */
+  wave?: boolean;
   className?: string;
 }
+
+/** Each of the 8 rows follows the one above it by one fast step. */
+const waveDelay = (row: number) => `calc(var(--duration-fast) * ${row - 8})`;
 
 export function PixelMark({
   glyph,
   size = 10,
   finish = 'solid',
   gap = 0,
+  wave = false,
   tone,
   className,
 }: PixelMarkProps) {
@@ -60,6 +67,9 @@ export function PixelMark({
           stroke={c.finish === 'outline' ? 'currentColor' : undefined}
           strokeWidth={c.finish === 'outline' ? 1.5 : undefined}
           mask={c.maskId ? `url(#${c.maskId})` : undefined}
+          className={wave ? 'motion-safe:animate-cell-wave' : undefined}
+          // Negative, so every row is already part-way through the wave when it appears.
+          style={wave ? { animationDelay: waveDelay(Math.floor(c.y / size)) } : undefined}
         />
       ))}
       {cells
