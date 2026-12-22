@@ -139,6 +139,10 @@ describe('a member’s gender', () => {
         [s.memberships.unregistered, s.memberships.memberA2].sort(),
       );
       const unspecified = await listed(officerA, { gender: 'UNSPECIFIED' });
+      // Several values: any of them, "none recorded" included.
+      expect(ids(await listed(officerA, { gender: ['FEMALE', 'UNSPECIFIED'] }))).toEqual(
+        ids([...(await listed(officerA, { gender: 'FEMALE' })), ...unspecified]),
+      );
       expect(ids(unspecified)).toEqual(ids(all.filter((member) => member.profile.gender === null)));
       expect(unspecified.length).toBeGreaterThan(0);
     });
@@ -292,7 +296,7 @@ describe('a member’s gender', () => {
       const earlier = await db.memberExport.findFirstOrThrow({
         where: { columns: { equals: ['fullName', 'level', 'gender'] } },
       });
-      expect(earlier.filters).toMatchObject({ gender: 'FEMALE' });
+      expect(earlier.filters).toMatchObject({ gender: ['FEMALE'] });
     });
   });
 

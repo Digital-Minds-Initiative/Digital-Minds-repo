@@ -38,8 +38,10 @@
     "committeeHint": "اختر لجنة أو أكثر",
     "membershipType": "نوع العضوية",
     "allTypes": "كل الأنواع",
+    "typesSelected": "{count, plural, one {نوع واحد} two {نوعان} few {# أنواع} many {# نوعاً} other {# نوع}}",
     "role": "الصلاحية",
     "allRoles": "كل الصلاحيات",
+    "rolesSelected": "{count, plural, one {صلاحية واحدة} two {صلاحيتان} few {# صلاحيات} many {# صلاحية} other {# صلاحية}}",
     "roleOfficer": "مسؤولو النادي",
     "roleLead": "مسؤولو اللجان",
     "roleMember": "بدون صلاحية إدارية",
@@ -49,6 +51,7 @@
     "registeredNo": "لم يسجّلوا بعد",
     "gender": "الجنس",
     "allGenders": "الجنس: الكل",
+    "gendersSelected": "الجنس: {count, plural, one {خيار واحد} two {خياران} few {# خيارات} many {# خياراً} other {# خيار}}",
     "genderMale": "ذكر",
     "genderFemale": "أنثى",
     "genderUnspecified": "غير محدد"

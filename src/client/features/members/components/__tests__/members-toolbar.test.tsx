@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, screen } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -52,7 +52,7 @@ beforeEach(() => resetMockDb());
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
-function renderToolbar(onChange: (patch: unknown) => void, input: Record<string, string> = {}) {
+function renderToolbar(onChange: (patch: unknown) => void, input: Record<string, unknown> = {}) {
   actor.email = OFFICER;
   const club = [...getMockDb().clubs].find((candidate) => candidate.name === 'نادي الحاسبات');
   if (!club) throw new Error('demo club missing');
@@ -75,8 +75,8 @@ describe('MembersToolbar — every filter the API offers', { timeout: 20_000 }, 
   it('filters by membership type once the club is known', async () => {
     const onChange = vi.fn();
     const user = renderToolbar(onChange);
-    await user.click(await screen.findByRole('combobox', { name: 'نوع العضوية' }));
-    await user.click(await screen.findByRole('option', { name: 'مستفيد' }));
+    await user.click(await screen.findByRole('button', { name: 'نوع العضوية' }));
+    await user.click(await screen.findByRole('menuitemcheckbox', { name: 'مستفيد' }));
     const [patch] = onChange.mock.calls.at(-1) ?? [];
     expect(patch).toEqual({ membershipTypeId: [expect.any(String)] });
   });
@@ -84,9 +84,17 @@ describe('MembersToolbar — every filter the API offers', { timeout: 20_000 }, 
   it('filters by role', async () => {
     const onChange = vi.fn();
     const user = renderToolbar(onChange);
-    await user.click(await screen.findByRole('combobox', { name: 'الصلاحية' }));
-    await user.click(await screen.findByRole('option', { name: 'مسؤولو النادي' }));
-    expect(onChange).toHaveBeenLastCalledWith({ role: 'CLUB_OFFICER' });
+    await user.click(await screen.findByRole('button', { name: 'الصلاحية' }));
+    await user.click(await screen.findByRole('menuitemcheckbox', { name: 'مسؤولو النادي' }));
+    expect(onChange).toHaveBeenLastCalledWith({ role: ['CLUB_OFFICER'] });
+  });
+
+  it('adds a role to the ones already chosen', async () => {
+    const onChange = vi.fn();
+    const user = renderToolbar(onChange, { role: 'CLUB_OFFICER' });
+    await user.click(await screen.findByRole('button', { name: 'الصلاحية' }));
+    await user.click(await screen.findByRole('menuitemcheckbox', { name: 'مسؤولو اللجان' }));
+    expect(onChange).toHaveBeenLastCalledWith({ role: ['CLUB_OFFICER', 'COMMITTEE_LEAD'] });
   });
 
   it('filters by whether the person has registered', async () => {
@@ -100,14 +108,79 @@ describe('MembersToolbar — every filter the API offers', { timeout: 20_000 }, 
   it('filters by gender, including members with none recorded', async () => {
     const onChange = vi.fn();
     const user = renderToolbar(onChange);
-    const select = await screen.findByRole('combobox', { name: 'الجنس' });
-    expect(select.textContent).toBe('الجنس: الكل');
-    await user.click(select);
+    const filter = await screen.findByRole('button', { name: 'الجنس' });
+    expect(filter.textContent).toBe('الجنس: الكل');
+    await user.click(filter);
     for (const name of ['ذكر', 'أنثى', 'غير محدد']) {
-      expect(await screen.findByRole('option', { name })).toBeTruthy();
+      expect(await screen.findByRole('menuitemcheckbox', { name })).toBeTruthy();
     }
-    await user.click(screen.getByRole('option', { name: 'غير محدد' }));
-    expect(onChange).toHaveBeenLastCalledWith({ gender: 'UNSPECIFIED' });
+    await user.click(screen.getByRole('menuitemcheckbox', { name: 'غير محدد' }));
+    expect(onChange).toHaveBeenLastCalledWith({ gender: ['UNSPECIFIED'] });
+  });
+
+  it('counts several choices in correct Arabic', () => {
+    renderToolbar(vi.fn(), {
+      role: ['CLUB_OFFICER', 'COMMITTEE_LEAD'],
+      gender: ['MALE', 'FEMALE', 'UNSPECIFIED'],
+    });
+    expect(screen.getByRole('button', { name: 'الصلاحية' }).textContent).toBe('صلاحيتان');
+    expect(screen.getByRole('button', { name: 'الجنس' }).textContent).toBe('الجنس: 3 خيارات');
+  });
+});
+
+describe('MembersToolbar — someone with several clubs', { timeout: 20_000 }, () => {
+  function renderForAdmin(input: Record<string, unknown> = {}) {
+    actor.email = OFFICER;
+    const onChange = vi.fn();
+    const { clubs, committees } = getMockDb();
+    renderWithProviders(
+      <MembersToolbar
+        query={listMembersQuerySchema.parse(input)}
+        onChange={onChange}
+        access={{
+          canAccessDashboard: true,
+          canManageClubs: true,
+          clubs: clubs.map(({ id, name, slug }) => ({ id, name, slug, canManage: true })),
+          committees: committees.map(({ id, name, clubId }) => ({ id, name, clubId })),
+        }}
+      />,
+    );
+    return { user: userEvent.setup(), onChange, clubs, committees };
+  }
+
+  it('lists the committees under their club’s name until one club is chosen', async () => {
+    const { user, clubs, committees } = renderForAdmin();
+    await user.click(screen.getByRole('button', { name: 'اللجنة' }));
+    for (const club of clubs) {
+      const own = committees.filter((committee) => committee.clubId === club.id);
+      const listed = within(screen.getByRole('group', { name: club.name }))
+        .getAllByRole('menuitemcheckbox')
+        .map((item) => item.textContent);
+      expect(listed.sort()).toEqual(own.map((committee) => committee.name).sort());
+    }
+  });
+
+  it('needs no club names once a club is chosen', async () => {
+    const { user, clubs } = renderForAdmin({ clubId: getMockDb().clubs[0]?.id });
+    await user.click(screen.getByRole('button', { name: 'اللجنة' }));
+    for (const club of clubs) expect(screen.queryByRole('group', { name: club.name })).toBeNull();
+  });
+
+  it('counts committees, and clears them and the types with the club', async () => {
+    const { user, onChange, clubs, committees } = renderForAdmin({
+      committeeId: getMockDb()
+        .committees.slice(0, 2)
+        .map((committee) => committee.id),
+    });
+    expect(committees.length).toBeGreaterThan(2);
+    expect(screen.getByRole('button', { name: 'اللجنة' }).textContent).toBe('لجنتان');
+    await user.click(screen.getByRole('combobox', { name: 'النادي' }));
+    await user.click(await screen.findByRole('option', { name: clubs[1]?.name }));
+    expect(onChange).toHaveBeenLastCalledWith({
+      clubId: clubs[1]?.id,
+      committeeId: undefined,
+      membershipTypeId: undefined,
+    });
   });
 });
 
@@ -115,7 +188,7 @@ describe('MembersToolbar — a period already in the address', { timeout: 20_000
   it('clears it with the other filters', async () => {
     const onChange = vi.fn();
     const user = renderToolbar(onChange, { from: '2026-03-01', gender: 'FEMALE' });
-    expect(screen.getByRole('combobox', { name: 'الجنس' }).textContent).toBe('أنثى');
+    expect(screen.getByRole('button', { name: 'الجنس' }).textContent).toBe('أنثى');
     await user.click(screen.getByRole('button', { name: 'مسح عوامل التصفية' }));
     expect(onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ from: undefined, to: undefined, gender: undefined }),

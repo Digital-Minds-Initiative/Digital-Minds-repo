@@ -91,8 +91,11 @@ export function listMemberFixtures(
 ): ListMembersResponse {
   const search = query.q ? normalizeForSearch(query.q) : null;
   const phoneDigits = query.q ? phoneSearchDigits(query.q) : null;
+  // One committee shows its own points; none or several show the usual total, like the server.
+  const committeeIds = new Set(query.committeeId);
+  const [onlyCommitteeId = null] = committeeIds.size === 1 ? committeeIds : [];
   const basis: PointsBasis = {
-    committeeId: query.committeeId ?? null,
+    committeeId: onlyCommitteeId,
     from: query.from ?? null,
     to: query.to ?? null,
   };
@@ -102,20 +105,25 @@ export function listMemberFixtures(
     if (query.status === 'active' && membership.removedAt !== null) return false;
     if (query.status === 'removed' && membership.removedAt === null) return false;
     if (query.clubId && membership.clubId !== query.clubId) return false;
-    if (query.role === 'COMMITTEE_LEAD') {
-      if (!membership.committees.some((c) => !c.removed && c.role === 'LEAD')) return false;
-    } else if (query.role && membership.role !== query.role) {
+    if (
+      query.role?.length &&
+      !query.role.some((role) =>
+        role === 'COMMITTEE_LEAD'
+          ? membership.committees.some((c) => !c.removed && c.role === 'LEAD')
+          : membership.role === role,
+      )
+    ) {
       return false;
     }
     if (query.membershipTypeId?.length && !query.membershipTypeId.includes(membership.typeId)) {
       return false;
     }
     if (
-      query.committeeId &&
+      committeeIds.size > 0 &&
       !membership.committees.some(
         (c) =>
           !c.removed &&
-          c.committeeId === query.committeeId &&
+          committeeIds.has(c.committeeId) &&
           canSeeCommittee(actor, membership.clubId, c.committeeId),
       )
     ) {
@@ -124,8 +132,8 @@ export function listMemberFixtures(
     const user = must(db.usersById.get(membership.userId), 'user');
     if (query.registered !== undefined && user.registered !== query.registered) return false;
     if (
-      query.gender &&
-      membership.profile.gender !== (query.gender === 'UNSPECIFIED' ? null : query.gender)
+      query.gender?.length &&
+      !query.gender.includes(membership.profile.gender ?? 'UNSPECIFIED')
     ) {
       return false;
     }

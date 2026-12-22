@@ -17,11 +17,11 @@ export function checkFilters(
   if (query.clubId !== undefined && (!club || !canSeeClub(db, actor, query.clubId))) {
     return mockError('NOT_FOUND');
   }
-  const committee =
-    query.committeeId === undefined ? null : db.committeesById.get(query.committeeId);
+  const committees = (query.committeeId ?? []).map((id) => db.committeesById.get(id));
   if (
-    query.committeeId !== undefined &&
-    (!committee || !canSeeCommittee(actor, committee.clubId, committee.id))
+    committees.some(
+      (committee) => !committee || !canSeeCommittee(actor, committee.clubId, committee.id),
+    )
   ) {
     return mockError('NOT_FOUND');
   }
@@ -30,9 +30,11 @@ export function checkFilters(
     return mockError('NOT_FOUND');
   }
 
-  // One club rules the request; everything else must agree with it.
-  const clubId = club?.id ?? committee?.clubId ?? types[0]?.clubId ?? null;
-  if (committee && committee.clubId !== clubId) {
+  // One club rules the request and everything else must agree with it — except that committees
+  // alone imply no club, so they may come from several.
+  const clubId = club?.id ?? committees[0]?.clubId ?? types[0]?.clubId ?? null;
+  const oneClub = Boolean(club) || types.length > 0;
+  if (oneClub && committees.some((committee) => committee?.clubId !== clubId)) {
     return mockError('VALIDATION_FAILED', 'committee_not_in_club', {
       issues: [
         {

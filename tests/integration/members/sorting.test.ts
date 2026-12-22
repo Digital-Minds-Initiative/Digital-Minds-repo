@@ -218,6 +218,16 @@ describe('sorting the members list', () => {
       expect(inA1.items.find((item) => item.id === s.memberships.leadA1)?.points).toBe(10);
     });
 
+    it('ranks by the usual total when several committees are filtered on', async () => {
+      const page = await listMembers(
+        officerA,
+        membersQuery({ committeeId: [s.committees.a1.id, s.committees.a2.id], sort: 'points' }),
+      );
+      expect(page.items[0]).toMatchObject({ id: s.memberships.leadA1, points: 910 });
+      const points = page.items.map((item) => item.points);
+      expect(points).toEqual([...points].sort((a, b) => b - a));
+    });
+
     it('sorts by the all-time total when no period is asked for', async () => {
       const page = await listMembers(
         officerA,

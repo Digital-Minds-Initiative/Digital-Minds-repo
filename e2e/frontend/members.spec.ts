@@ -90,14 +90,49 @@ test.describe('the members table shows what the API returns', () => {
     const design = world.committeeId(club.computing, 'لجنة التصميم');
     const filtered = nextList(page);
     await page.getByRole('button', { name: 'اللجنة' }).click();
-    await page.getByRole('menuitemradio', { name: 'لجنة التصميم' }).click();
+    await page.getByRole('menuitemcheckbox', { name: 'لجنة التصميم' }).click();
     const data = await filtered;
+    // The menu stays open for another choice, and hides the page behind it until it closes.
+    await page.keyboard.press('Escape');
     expect(data.pointsBasis.committee?.id).toBe(design);
     for (const member of data.items) {
       expect(member.committees.map((c) => c.id)).toContain(design);
     }
     await expect.poll(() => shownNames(page)).toEqual(data.items.map((m) => m.user.fullName));
     await expect(page.getByRole('columnheader', { name: /نقاط لجنة التصميم/ })).toBeVisible();
+  });
+
+  test('several committees and roles narrow the list and survive a reload', async ({ page }) => {
+    await openAs(page, persona.officerComputing);
+    const design = world.committeeId(club.computing, 'لجنة التصميم');
+    const programming = world.committeeId(club.computing, 'لجنة البرمجة');
+    // Two quick choices in one open menu: the list ends on both of them.
+    await page.getByRole('button', { name: 'اللجنة' }).click();
+    await page.getByRole('menuitemcheckbox', { name: 'لجنة التصميم' }).click();
+    await page.getByRole('menuitemcheckbox', { name: 'لجنة البرمجة' }).click();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: 'اللجنة' })).toHaveText('لجنتان');
+    await expect(page).toHaveURL(new RegExp(`committeeId=${design}&committeeId=${programming}`));
+    await page.getByRole('button', { name: 'الصلاحية' }).click();
+    const narrowed = page.waitForResponse((response) =>
+      /\/api\/v1\/members\?.*role=COMMITTEE_LEAD/.test(response.url()),
+    );
+    await page.getByRole('menuitemcheckbox', { name: 'مسؤولو اللجان' }).click();
+    // Answered before the reload, so the next list is the reloaded page's own.
+    await narrowed;
+    await page.keyboard.press('Escape');
+    await expect(page).toHaveURL(/role=COMMITTEE_LEAD/);
+
+    const reloaded = nextList(page);
+    await page.reload();
+    const data = await reloaded;
+    expect(data.pointsBasis.committee).toBeNull();
+    for (const member of data.items) {
+      const ids = member.committees.map((c) => c.id);
+      expect(ids.includes(design) || ids.includes(programming)).toBe(true);
+    }
+    await expect.poll(() => shownNames(page)).toEqual(data.items.map((m) => m.user.fullName));
+    await expect(page.getByRole('button', { name: 'اللجنة' })).toHaveText('لجنتان');
   });
 
   test('a period in the address ranks by points, highest first, with the dates in the header', async ({

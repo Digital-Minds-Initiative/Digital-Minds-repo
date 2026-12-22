@@ -137,9 +137,11 @@ export const memberSortFields = [
 export type MemberSortField = (typeof memberSortFields)[number];
 
 /**
- * Every filter is ANDed and every one stays inside the actor's scope — a filter can only narrow
- * what someone already sees. A club, committee or membership type the actor cannot see is a 404;
- * one belonging to a different club than the rest of the request implies is a 422.
+ * Different filters are ANDed; several values of one filter (repeated keys) are ORed. Every one
+ * stays inside the actor's scope — a filter can only narrow what someone already sees. A club,
+ * committee or membership type the actor cannot see is a 404; one belonging to a different club
+ * than the rest of the request implies is a 422. Committees alone, with no club and no type, may
+ * come from several clubs.
  *
  * `sort` and `order` are optional because their defaults depend on the rest of the query: with
  * a work-date period the question being asked is "who earned the most", so the default becomes
@@ -155,13 +157,16 @@ export const memberListFiltersShape = {
   ...periodShape,
   /** Name (Arabic-normalised), university email, or phone digits. */
   q: querySearch(),
-  /** One committee: members currently in it, and its points in the column. */
-  committeeId: idSchema.optional(),
+  /**
+   * Members currently in any of these committees. With exactly one, the column shows its points;
+   * with several, the member's usual total.
+   */
+  committeeId: queryArray(idSchema).optional(),
   membershipTypeId: queryArray(idSchema).optional(),
-  role: memberRoleFilterSchema.optional(),
+  role: queryArray(memberRoleFilterSchema).optional(),
   registered: queryBoolean().optional(),
   /** A recorded gender, or `UNSPECIFIED` for members whose club recorded none. */
-  gender: memberGenderFilterSchema.optional(),
+  gender: queryArray(memberGenderFilterSchema).optional(),
   status: memberStatusSchema.default('active'),
 };
 
@@ -187,7 +192,7 @@ export type ListMembersQueryInput = z.input<typeof listMembersQuerySchema>;
 
 /**
  * Which points the list is showing, so the column can be labelled without guessing: a committee
- * when one is filtered on, and the work-date bounds when a period is. All three null means every
+ * when exactly one is filtered on, and the work-date bounds when a period is. All three null means every
  * committee the caller can see, all time.
  */
 export const memberPointsBasisSchema = z.object({
