@@ -114,7 +114,7 @@ describe('the sticker album', () => {
     expect(within(list).getAllByRole('img', { name: 'ملصق سرّي' })).toHaveLength(2);
     expect(screen.queryByText('سرّ النادي')).toBeNull();
 
-    await user.click(screen.getByRole('button', { name: 'عندي' }));
+    await user.click(screen.getByRole('button', { name: 'لديّ' }));
     expect(within(list).queryByText('ظاهر للجميع')).toBeNull();
     expect(within(list).queryAllByRole('img', { name: 'ملصق سرّي' })).toHaveLength(0);
   });
@@ -132,7 +132,7 @@ describe('the sticker album', () => {
     const dialog = await screen.findByRole('dialog', { name: 'نادر جداً' });
     expect(within(dialog).getByText('الندرة')).toBeTruthy();
     expect(within(dialog).getByText(/^أسطوري/)).toBeTruthy();
-    expect(within(dialog).getByText('ما حصلت عليه بعد.')).toBeTruthy();
+    expect(within(dialog).getByText('لم تحصل عليه بعد.')).toBeTruthy();
   });
 });
 
@@ -147,7 +147,7 @@ describe('event codes', () => {
     });
     renderWithProviders(<ClaimsPanel clubId={card.club.id} stickers={[made]} />);
 
-    expect(await screen.findByText(/ما عملتوا رموز للحين/)).toBeTruthy();
+    expect(await screen.findByText(/لم تنشئوا رموزاً بعد/)).toBeTruthy();
     await user.click(screen.getByRole('button', { name: /رمز جديد/ }));
     const form = await screen.findByRole('form', { name: 'رمز جديد' });
     await user.click(within(form).getByRole('combobox', { name: 'الملصق' }));

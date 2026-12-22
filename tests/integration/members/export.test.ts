@@ -151,6 +151,25 @@ describe('exporting members', () => {
         'membership_type_not_in_club',
       );
     });
+
+    it('refuses several committees when one is out of reach, and logs nothing', async () => {
+      const before = await exportCount();
+      await expectNotFound(
+        exportMembers(
+          leadA1,
+          s.clubA.id,
+          body({ filters: { committeeId: [s.committees.a1.id, s.committees.a2.id] } }),
+        ),
+      );
+      await expectNotFound(
+        exportMembers(
+          officerA,
+          s.clubA.id,
+          body({ filters: { committeeId: [s.committees.a1.id, s.committees.b1.id] } }),
+        ),
+      );
+      expect(await exportCount()).toBe(before);
+    });
   });
 
   describe('ticked members', () => {
@@ -253,8 +272,11 @@ describe('exporting members', () => {
       ['status', { status: 'removed' }],
       ['status: all', { status: 'all' }],
       ['committee', { committeeId: 'a1' }],
+      ['several committees', { committeeId: ['a1', 'a2'] }],
+      ['several committees, by points', { committeeId: ['a1', 'a2'], sort: 'points' }],
       ['membership type', { membershipTypeId: ['a2'] }],
       ['role', { role: 'CLUB_OFFICER' }],
+      ['several roles', { role: ['CLUB_OFFICER', 'COMMITTEE_LEAD'] }],
       ['registration', { registered: false }],
       ['period', { from: 'earlier', to: 'earlier' }],
       ['committee and period', { committeeId: 'a1', from: 'earlier' }],
@@ -263,6 +285,9 @@ describe('exporting members', () => {
     ] as const)('matches the list with the %s filter', async (_, raw) => {
       const filters: Record<string, unknown> = { ...raw };
       if (filters.committeeId === 'a1') filters.committeeId = s.committees.a1.id;
+      if (Array.isArray(filters.committeeId)) {
+        filters.committeeId = [s.committees.a1.id, s.committees.a2.id];
+      }
       if (Array.isArray(filters.membershipTypeId)) filters.membershipTypeId = [s.types.a2];
       for (const key of ['from', 'to'] as const) {
         if (filters[key] === 'earlier') filters[key] = addDays(today(), -40);
@@ -602,7 +627,7 @@ describe('exporting members', () => {
         selectedCount: null,
         columns: ['phone', 'fullName'],
         filters: {
-          committeeId: s.committees.a1.id,
+          committeeId: [s.committees.a1.id],
           status: 'all',
           sort: 'fullName',
           order: 'asc',

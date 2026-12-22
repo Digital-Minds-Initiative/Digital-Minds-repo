@@ -27,7 +27,11 @@ function Stat({ value, label }: { value: number; label: string }) {
   );
 }
 
-/** A row of bars, one per week; the tallest fills the height. Each bar is named for screen readers. */
+/**
+ * A row of bars, one per week. The date labels take a row of their own under the bars, and the top
+ * padding is the room for the tallest bar's figure: nothing in a column ever shrinks to fit, so
+ * every bar stands on one line. Each bar is named for screen readers.
+ */
 function WeekBars({
   weeks,
 }: {
@@ -48,26 +52,35 @@ function WeekBars({
     return <p className="text-sm text-fg-muted">{t('empty')}</p>;
   }
   return (
-    <ol className="grid h-44 auto-cols-fr grid-flow-col items-end gap-2" dir="ltr">
+    <ol className="grid h-44 auto-cols-fr grid-flow-col gap-2" dir="ltr">
       {weeks.map((week) => (
         <li
           key={week.startsOn}
-          className="flex h-full min-w-0 flex-col items-center justify-end gap-1"
+          className="flex h-full min-w-0 flex-col items-center gap-1"
           aria-label={t('week', {
             date: date(week.startsOn),
             points: week.points,
             people: week.activeMembers,
           })}
         >
-          <span className="text-xs text-fg-muted" aria-hidden>
-            {week.points > 0 ? format.number(week.points) : ''}
-          </span>
           <span
             aria-hidden
-            className="w-full rounded-t-md bg-primary"
-            style={{ height: `${Math.max(week.points > 0 ? 4 : 0, (week.points / max) * 100)}%` }}
-          />
-          <span className="truncate text-[10px] text-fg-muted" aria-hidden>
+            className="flex min-h-0 w-full flex-1 flex-col items-center justify-end pt-6"
+          >
+            <span className="shrink-0 pb-1 text-xs leading-5 text-fg-muted">
+              {week.points > 0 ? format.number(week.points) : ''}
+            </span>
+            <span
+              data-slot="week-bar"
+              className="w-full shrink-0 rounded-t-md bg-primary"
+              style={{ height: `${Math.max(week.points > 0 ? 4 : 0, (week.points / max) * 100)}%` }}
+            />
+          </span>
+          <span
+            data-slot="week-label"
+            className="shrink-0 text-[12px] leading-4 whitespace-nowrap text-fg-muted"
+            aria-hidden
+          >
             <span className="sm:hidden">{day(week.startsOn)}</span>
             <span className="hidden sm:inline">{date(week.startsOn)}</span>
           </span>

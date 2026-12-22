@@ -58,7 +58,7 @@ import {
   findClubForMembers,
   findCommitteeForMember,
   findFilterClub,
-  findFilterCommittee,
+  findFilterCommittees,
   findFilterMembershipTypes,
   findManageableCommittees,
   findMember,
@@ -93,8 +93,8 @@ import { typeChangeRecorder } from './type-history';
  * type they cannot see is a 404, and one belonging to a different club than the rest of the
  * request implies is a 422 (docs/adr/0020-members-list-filtering.md).
  *
- * The points each row shows follow the filters: one committee's if one is filtered on, and only
- * the work-date period's if a period is. `pointsBasis` tells the caller which, so a column can
+ * The points each row shows follow the filters: one committee's if exactly one is filtered on, and
+ * only the work-date period's if a period is. `pointsBasis` tells the caller which, so a column can
  * be labelled without guessing.
  */
 export async function listMembers(
@@ -117,11 +117,11 @@ export function toMemberFilters(query: Omit<ListMembersQuery, 'page' | 'pageSize
   return {
     search: query.q,
     clubId: query.clubId,
-    committeeId: query.committeeId,
+    committeeIds: query.committeeId,
     membershipTypeIds: query.membershipTypeId,
-    role: query.role,
+    roles: query.role,
     registered: query.registered,
-    gender: query.gender,
+    genders: query.gender,
     status: query.status,
   };
 }
@@ -253,35 +253,38 @@ function pointsOf(balances: MemberBalances | undefined, committeeId: string | nu
 
 /**
  * Checks each filter against its own scope and works out which club the request is about: the
- * one asked for, else the committee's, else the membership types'. Everything else must agree
- * with it.
+ * one asked for, else the committees', else the membership types'. Everything else must agree
+ * with it — except that committees alone imply no club, so they may come from several.
  */
 export async function resolveListFilters(
   actor: Actor,
   query: Pick<ListMembersQuery, 'clubId' | 'committeeId' | 'membershipTypeId' | 'from' | 'to'>,
 ): Promise<MemberPointsBasis> {
-  const typeIds = query.membershipTypeId ?? [];
-  const [club, committee, types] = await Promise.all([
+  // A repeated id is one choice, and must not look like one that was not found.
+  const committeeIds = [...new Set(query.committeeId)];
+  const typeIds = [...new Set(query.membershipTypeId)];
+  const [club, committees, types] = await Promise.all([
     query.clubId === undefined ? null : findFilterClub(clubsScope(actor), query.clubId),
-    query.committeeId === undefined
-      ? null
-      : findFilterCommittee(committeesScope(actor), query.committeeId),
+    findFilterCommittees(committeesScope(actor), committeeIds),
     findFilterMembershipTypes(membershipTypesScope(actor), typeIds),
   ]);
   if (query.clubId !== undefined && !club) throw new NotFoundError('Club');
-  if (query.committeeId !== undefined && !committee) throw new NotFoundError('Committee');
+  if (committees.length !== committeeIds.length) throw new NotFoundError('Committee');
   if (types.length !== typeIds.length) throw new NotFoundError('Membership type');
 
-  const clubId = club?.id ?? committee?.clubId ?? types[0]?.clubId ?? null;
-  if (committee && committee.clubId !== clubId) {
+  const clubId = club?.id ?? committees[0]?.clubId ?? types[0]?.clubId ?? null;
+  const oneClub = club !== null || types.length > 0;
+  if (oneClub && committees.some((committee) => committee.clubId !== clubId)) {
     throw committeeNotInClub(['query', 'committeeId']);
   }
   if (types.some((type) => type.clubId !== clubId)) {
     throw membershipTypeNotInClub(['query', 'membershipTypeId']);
   }
 
+  const [committee] = committees;
   return {
-    committee: committee ? { id: committee.id, name: committee.name } : null,
+    committee:
+      committee && committees.length === 1 ? { id: committee.id, name: committee.name } : null,
     from: query.from ?? null,
     to: query.to ?? null,
   };

@@ -4,6 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { MyCards } from '@/client/features/wallet';
+import { managementSections } from '@/client/lib/dashboard-sections';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -42,15 +43,8 @@ export function AccountOverview() {
       .map((committee) => ({ committee, club: membership.club })),
   );
 
-  // Every section the person can open from here; permissions only for those who manage a club.
-  const sections = [
-    { href: '/dashboard/members', icon: 'people', label: 'membersLink' },
-    { href: '/dashboard/points', icon: 'trophy', label: 'pointsLink' },
-    { href: '/dashboard/clubs', icon: 'building', label: 'clubsLink' },
-    ...(me.access.clubs.some((club) => club.canManage)
-      ? ([{ href: '/dashboard/permissions', icon: 'shield', label: 'permissionsLink' }] as const)
-      : []),
-  ] as const;
+  // Every management screen the person can open, by the same rules as the sidebar.
+  const sections = managementSections(me);
 
   return (
     <div className="grid gap-6">
@@ -130,7 +124,7 @@ export function AccountOverview() {
                   <Button key={section.href} asChild variant="outline" size="sm">
                     <Link href={section.href}>
                       <PixelIcon name={section.icon} className="size-4" />
-                      {t(section.label)}
+                      {t(`${section.key}Link`)}
                       <DirectionalIcon icon={ArrowRight} />
                     </Link>
                   </Button>

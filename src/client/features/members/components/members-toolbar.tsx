@@ -16,13 +16,13 @@ import {
 } from '@/components/ui/select';
 import type { Me } from '@/shared/contracts/auth';
 import {
-  memberRoleFilterSchema,
-  memberGenderFilterSchema,
   memberStatusSchema,
   type ListMembersQuery,
+  type MemberGenderFilter,
+  type MemberRoleFilter,
 } from '@/shared/contracts/members';
 
-import { CommitteeFilter } from './committee-filter';
+import { ChecklistFilter } from './checklist-filter';
 import { useClubTypes } from '../hooks/use-member-actions';
 
 const ALL = 'all';
@@ -47,6 +47,16 @@ export function MembersToolbar({ query, onChange, access }: MembersToolbarProps)
   const t = useTranslations('members.filters');
   const tCommon = useTranslations('common.actions');
   const [search, setSearch] = useState(query.q ?? '');
+  const [addressQ, setAddressQ] = useState(query.q);
+
+  // The address changed: the field follows it (a link from the global search, the back button)
+  // unless it holds text that has not reached the address yet — that is someone typing, and it
+  // also covers this field's own earlier push arriving while they went on.
+  if (query.q !== addressQ) {
+    setAddressQ(query.q);
+    const typing = (search.trim() || undefined) !== addressQ;
+    if (!typing) setSearch(query.q ?? '');
+  }
 
   // Push the search to the URL once typing pauses.
   useEffect(() => {
@@ -63,15 +73,18 @@ export function MembersToolbar({ query, onChange, access }: MembersToolbarProps)
   const committees = (access?.committees ?? []).filter(
     (committee) => !query.clubId || committee.clubId === query.clubId,
   );
+  // Committees of several clubs are listed under their club's name.
+  const severalClubs = new Set(committees.map((committee) => committee.clubId)).size > 1;
+  const clubName = (clubId: string) => clubs.find((club) => club.id === clubId)?.name;
   const hasFilters = Boolean(
     query.q ||
     query.clubId ||
-    query.committeeId ||
+    query.committeeId?.length ||
     query.status !== 'active' ||
     query.membershipTypeId?.length ||
-    query.role ||
+    query.role?.length ||
     query.registered !== undefined ||
-    query.gender ||
+    query.gender?.length ||
     query.from ||
     query.to,
   );
@@ -97,7 +110,12 @@ export function MembersToolbar({ query, onChange, access }: MembersToolbarProps)
         <Select
           value={query.clubId ?? ALL}
           onValueChange={(value) =>
-            onChange({ clubId: value === ALL ? undefined : value, committeeId: undefined })
+            // Committees and membership types belong to a club, so they go with the old one.
+            onChange({
+              clubId: value === ALL ? undefined : value,
+              committeeId: undefined,
+              membershipTypeId: undefined,
+            })
           }
         >
           <SelectTrigger className={filterClass(Boolean(query.clubId))} aria-label={t('club')}>
@@ -115,8 +133,16 @@ export function MembersToolbar({ query, onChange, access }: MembersToolbarProps)
       ) : null}
 
       {committees.length > 1 ? (
-        <CommitteeFilter
-          committees={committees}
+        <ChecklistFilter
+          label={t('committee')}
+          allLabel={t('allCommittees')}
+          countLabel={(count) => t('committeesSelected', { count })}
+          hint={t('committeeHint')}
+          options={committees.map((committee) => ({
+            value: committee.id,
+            label: committee.name,
+            group: severalClubs ? clubName(committee.clubId) : undefined,
+          }))}
           selected={query.committeeId}
           onChange={(committeeId) => onChange({ committeeId })}
         />
@@ -137,45 +163,28 @@ export function MembersToolbar({ query, onChange, access }: MembersToolbarProps)
       </Select>
 
       {(types.data?.items.length ?? 0) > 0 ? (
-        <Select
-          value={query.membershipTypeId?.[0] ?? ALL}
-          onValueChange={(value) =>
-            onChange({ membershipTypeId: value === ALL ? undefined : [value] })
-          }
-        >
-          <SelectTrigger
-            className={filterClass(Boolean(query.membershipTypeId?.length))}
-            aria-label={t('membershipType')}
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL}>{t('allTypes')}</SelectItem>
-            {types.data?.items.map((type) => (
-              <SelectItem key={type.id} value={type.id}>
-                {type.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <ChecklistFilter
+          label={t('membershipType')}
+          allLabel={t('allTypes')}
+          countLabel={(count) => t('typesSelected', { count })}
+          options={(types.data?.items ?? []).map((type) => ({ value: type.id, label: type.name }))}
+          selected={query.membershipTypeId}
+          onChange={(membershipTypeId) => onChange({ membershipTypeId })}
+        />
       ) : null}
 
-      <Select
-        value={query.role ?? ALL}
-        onValueChange={(value) =>
-          onChange({ role: value === ALL ? undefined : memberRoleFilterSchema.parse(value) })
-        }
-      >
-        <SelectTrigger className={filterClass(Boolean(query.role))} aria-label={t('role')}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={ALL}>{t('allRoles')}</SelectItem>
-          <SelectItem value="CLUB_OFFICER">{t('roleOfficer')}</SelectItem>
-          <SelectItem value="COMMITTEE_LEAD">{t('roleLead')}</SelectItem>
-          <SelectItem value="MEMBER">{t('roleMember')}</SelectItem>
-        </SelectContent>
-      </Select>
+      <ChecklistFilter<MemberRoleFilter>
+        label={t('role')}
+        allLabel={t('allRoles')}
+        countLabel={(count) => t('rolesSelected', { count })}
+        options={[
+          { value: 'CLUB_OFFICER', label: t('roleOfficer') },
+          { value: 'COMMITTEE_LEAD', label: t('roleLead') },
+          { value: 'MEMBER', label: t('roleMember') },
+        ]}
+        selected={query.role}
+        onChange={(role) => onChange({ role })}
+      />
 
       <Select
         value={query.registered === undefined ? ALL : query.registered ? 'yes' : 'no'}
@@ -196,22 +205,18 @@ export function MembersToolbar({ query, onChange, access }: MembersToolbarProps)
         </SelectContent>
       </Select>
 
-      <Select
-        value={query.gender ?? ALL}
-        onValueChange={(value) =>
-          onChange({ gender: value === ALL ? undefined : memberGenderFilterSchema.parse(value) })
-        }
-      >
-        <SelectTrigger className={filterClass(Boolean(query.gender))} aria-label={t('gender')}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={ALL}>{t('allGenders')}</SelectItem>
-          <SelectItem value="MALE">{t('genderMale')}</SelectItem>
-          <SelectItem value="FEMALE">{t('genderFemale')}</SelectItem>
-          <SelectItem value="UNSPECIFIED">{t('genderUnspecified')}</SelectItem>
-        </SelectContent>
-      </Select>
+      <ChecklistFilter<MemberGenderFilter>
+        label={t('gender')}
+        allLabel={t('allGenders')}
+        countLabel={(count) => t('gendersSelected', { count })}
+        options={[
+          { value: 'MALE', label: t('genderMale') },
+          { value: 'FEMALE', label: t('genderFemale') },
+          { value: 'UNSPECIFIED', label: t('genderUnspecified') },
+        ]}
+        selected={query.gender}
+        onChange={(gender) => onChange({ gender })}
+      />
 
       {hasFilters ? (
         <Button

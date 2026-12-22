@@ -42,7 +42,7 @@ describe('the list filters apply the scope themselves', () => {
     scopes = { members: membersScope(lead), nested: committeeMembershipsScope(lead) };
   });
 
-  const filters = (committeeId: string) => ({ committeeId, status: 'active' as const });
+  const filters = (...committeeIds: string[]) => ({ committeeIds, status: 'active' as const });
   const page = { skip: 0, take: 100 };
   const order = { sort: 'fullName' as const, order: 'asc' as const };
 
@@ -74,6 +74,20 @@ describe('the list filters apply the scope themselves', () => {
     await expect(
       findMemberSortKeys(scopes.members, scopes.nested, filters(s.committees.a2.id)),
     ).resolves.toEqual([]);
+  });
+
+  it('adds nobody when a committee they do not lead is mixed with their own', async () => {
+    const own = await findMemberSortKeys(
+      scopes.members,
+      scopes.nested,
+      filters(s.committees.a1.id),
+    );
+    const mixed = await findMemberSortKeys(
+      scopes.members,
+      scopes.nested,
+      filters(s.committees.a1.id, s.committees.a2.id, s.committees.b1.id),
+    );
+    expect(mixed.map((row) => row.id).sort()).toEqual(own.map((row) => row.id).sort());
   });
 
   it('control: through the committee they do lead, it finds its members', async () => {

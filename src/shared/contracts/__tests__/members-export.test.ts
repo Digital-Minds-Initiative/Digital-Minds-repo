@@ -28,7 +28,7 @@ describe('memberExportBodySchema', () => {
       filters: { from: '2026-09-01', committeeId: ID, membershipTypeId: [OTHER_ID] },
       selection: { kind: 'all' },
     });
-    expect(parsed.filters).toMatchObject({ sort: 'points', order: 'desc', committeeId: ID });
+    expect(parsed.filters).toMatchObject({ sort: 'points', order: 'desc', committeeId: [ID] });
   });
 
   it('keeps the columns in the order they were sent', () => {

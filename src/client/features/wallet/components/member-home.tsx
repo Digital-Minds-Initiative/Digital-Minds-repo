@@ -106,7 +106,9 @@ function ClubProgress({ club }: { club: HomeClub }) {
                   {entry.amount > 0 ? '+' : ''}
                   {format.number(entry.amount)}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-sm">{entry.reason}</span>
+                <span className="line-clamp-2 min-w-0 flex-1 text-sm break-words">
+                  {entry.reason}
+                </span>
                 <time dateTime={entry.workDate} className="shrink-0 text-xs text-fg-muted">
                   {format.dateTime(new Date(`${entry.workDate}T00:00:00Z`), {
                     day: 'numeric',

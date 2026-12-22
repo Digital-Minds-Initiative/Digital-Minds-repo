@@ -6,6 +6,10 @@
     "close": "إغلاق الإشعار",
     "region": "الإشعارات"
   },
+  "pageTransition": {
+    "word": "صبر",
+    "loading": "جارٍ تحميل الصفحة…"
+  },
   "datePicker": {
     "placeholder": "اختر التاريخ",
     "calendar": "التقويم",

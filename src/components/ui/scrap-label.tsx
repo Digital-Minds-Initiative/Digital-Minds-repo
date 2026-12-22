@@ -20,7 +20,7 @@ export interface ScrapLabelProps {
   className?: string;
 }
 
-/** A small scrap of paper with a mono label: `IDEA #024`, `DRAFT 01`, or Arabic such as `مسودة تستاهل`. */
+/** A small scrap of paper with a mono label: `IDEA #024`, `DRAFT 01`, or Arabic such as `مسودة تستحق`. */
 export function ScrapLabel({
   text,
   tint = 'cream',

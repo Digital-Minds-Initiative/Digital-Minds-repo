@@ -106,9 +106,16 @@ describe('MyCards on the demo dataset', () => {
     expect(screen.queryByRole('listitem')).toBeNull();
   });
 
+  it('explains on the profile page why there is no card yet', async () => {
+    actor.email = person('mashael').uniEmail;
+    renderWithProviders(<MyCards withQrPage />);
+    expect(await screen.findByText('لا توجد لديك بطاقة بعد')).toBeTruthy();
+    expect(screen.getByText('ستظهر بطاقتك هنا بعد انضمامك إلى أحد الأندية.')).toBeTruthy();
+  });
+
   it('says it could not load, plainly, when nobody is signed in', async () => {
     actor.email = '';
     renderWithProviders(<MyCards />);
-    expect(await screen.findByText('ما قدرنا نحمّل بطاقتك')).toBeTruthy();
+    expect(await screen.findByText('تعذّر تحميل بطاقتك')).toBeTruthy();
   });
 });

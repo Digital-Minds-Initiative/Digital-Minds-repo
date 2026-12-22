@@ -104,14 +104,15 @@ export type MemberRow = Prisma.MembershipGetPayload<{ select: ReturnType<typeof 
 export interface MemberFilters {
   search?: string;
   clubId?: string;
-  /** Members currently in this one committee. The work-date period is not in here: it decides
+  /** Members currently in any of these committees. The work-date period is not in here: it decides
    * which transactions count, not which members are listed. */
-  committeeId?: string;
+  committeeIds?: string[];
   membershipTypeIds?: string[];
-  role?: MemberRoleFilter;
+  /** Members with any of these roles. */
+  roles?: MemberRoleFilter[];
   registered?: boolean;
-  /** A recorded gender, or `UNSPECIFIED` for none. */
-  gender?: MemberGenderFilter;
+  /** Any of these: a recorded gender, or `UNSPECIFIED` for none. */
+  genders?: MemberGenderFilter[];
   status: MemberStatus;
   /** The members export's ticked rows: only these, and still only where the rest matches. */
   memberIds?: string[];
@@ -127,13 +128,13 @@ function memberWhere(
   if (filters.status === 'active') conditions.push({ removedAt: null });
   if (filters.status === 'removed') conditions.push({ removedAt: { not: null } });
   if (filters.clubId) conditions.push({ clubId: filters.clubId });
-  if (filters.committeeId) {
+  if (filters.committeeIds?.length) {
     // Through the nested scope as well: a lead must not be able to learn who else belongs to a
     // committee by filtering on its id. Active memberships only — someone removed from the
     // committee drops out of its list (ADR 0017).
     conditions.push({
       committeeMemberships: {
-        some: { AND: [nested, { committeeId: filters.committeeId, removedAt: null }] },
+        some: { AND: [nested, { committeeId: { in: filters.committeeIds }, removedAt: null }] },
       },
     });
   }
@@ -141,19 +142,28 @@ function memberWhere(
     conditions.push({ membershipTypeId: { in: filters.membershipTypeIds } });
   }
   if (filters.memberIds) conditions.push({ id: { in: filters.memberIds } });
-  if (filters.role === 'COMMITTEE_LEAD') {
-    // Through the nested scope too, so a lead cannot learn who leads committees they cannot see.
-    conditions.push({
-      committeeMemberships: { some: { AND: [nested, { role: 'LEAD', removedAt: null }] } },
-    });
-  } else if (filters.role) {
-    conditions.push({ role: filters.role });
+  if (filters.roles?.length) {
+    const anyRole: Prisma.MembershipWhereInput[] = [
+      { role: { in: filters.roles.filter((role) => role !== 'COMMITTEE_LEAD') } },
+    ];
+    if (filters.roles.includes('COMMITTEE_LEAD')) {
+      // Through the nested scope too, so a lead cannot learn who leads committees they cannot see.
+      anyRole.push({
+        committeeMemberships: { some: { AND: [nested, { role: 'LEAD', removedAt: null }] } },
+      });
+    }
+    conditions.push({ OR: anyRole });
   }
   if (filters.registered !== undefined) {
     conditions.push({ user: { registeredAt: filters.registered ? { not: null } : null } });
   }
-  if (filters.gender) {
-    conditions.push({ gender: filters.gender === 'UNSPECIFIED' ? null : filters.gender });
+  if (filters.genders?.length) {
+    const anyGender: Prisma.MembershipWhereInput[] = [
+      { gender: { in: filters.genders.filter((gender) => gender !== 'UNSPECIFIED') } },
+    ];
+    // `in` never matches null, so "none recorded" is a condition of its own.
+    if (filters.genders.includes('UNSPECIFIED')) anyGender.push({ gender: null });
+    conditions.push({ OR: anyGender });
   }
   if (filters.search) {
     const search: Prisma.MembershipWhereInput[] = [
@@ -305,12 +315,13 @@ export async function findFilterClub(
   return db.club.findFirst({ where: { AND: [scope, { id: clubId }] }, select: { id: true } });
 }
 
-export async function findFilterCommittee(
+export async function findFilterCommittees(
   scope: CommitteeScope,
-  committeeId: string,
-): Promise<{ id: string; clubId: string; name: string } | null> {
-  return db.committee.findFirst({
-    where: { AND: [scope, { id: committeeId }] },
+  committeeIds: string[],
+): Promise<Array<{ id: string; clubId: string; name: string }>> {
+  if (committeeIds.length === 0) return [];
+  return db.committee.findMany({
+    where: { AND: [scope, { id: { in: committeeIds } }] },
     select: { id: true, clubId: true, name: true },
   });
 }

@@ -99,15 +99,15 @@ describe('the card editor', () => {
     expect(within(tray).getByRole('button', { name: /ألصق «قائد لجنة»/ })).toBeTruthy();
     const locked = within(tray).getByRole('button', { name: /^نجم الشهر —/ }) as HTMLButtonElement;
     expect(locked.disabled).toBe(true);
-    expect(within(tray).getByText(/^لصقت 0 من [0-9]+\./)).toBeTruthy();
+    expect(within(tray).getByText(/^ألصقت 0 من [0-9]+\./)).toBeTruthy();
   });
 
   it('puts a sticker on the card when it is picked, and takes it off when it is picked again', async () => {
     const user = await openEditor();
     await user.click(screen.getByRole('button', { name: /ألصق «قائد لجنة»/ }));
     expect(screen.getByRole('button', { name: /قائد لجنة: اسحبه/ })).toBeTruthy();
-    expect(screen.getByText(/^لصقت 1 من [0-9]+\./)).toBeTruthy();
-    await user.click(screen.getByRole('button', { name: /شيل «قائد لجنة» من البطاقة/ }));
+    expect(screen.getByText(/^ألصقت 1 من [0-9]+\./)).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: /إزالة «قائد لجنة» من البطاقة/ }));
     expect(screen.queryByRole('button', { name: /قائد لجنة: اسحبه/ })).toBeNull();
   });
 
@@ -177,7 +177,7 @@ describe('the card editor', () => {
     expect(save.disabled).toBe(false);
     expect((await savedCard()).stickers.find((s) => s.key === 'lead')?.placement).toBeNull();
     await user.click(save);
-    expect(await screen.findByText('انحفظت بطاقتك.')).toBeTruthy();
+    expect(await screen.findByText('حُفظت بطاقتك.')).toBeTruthy();
     expect((await savedCard()).stickers.find((s) => s.key === 'lead')?.placement).not.toBeNull();
   });
 
@@ -199,7 +199,7 @@ describe('the card editor', () => {
     await user.click(choice.getByRole('button', { name: 'فاتحة' }));
     expect(document.body.innerHTML).toContain('var(--badge-white)');
     await user.click(screen.getByRole('button', { name: 'حفظ' }));
-    await screen.findByText('انحفظت بطاقتك.');
+    await screen.findByText('حُفظت بطاقتك.');
     expect(await savedCard()).toMatchObject({ tone: 'paper', tonePreference: 'paper' });
   });
 
@@ -216,7 +216,7 @@ describe('the card editor', () => {
       (screen.getByRole('switch', { name: 'أظهر آخر نشاطي' }) as HTMLButtonElement).disabled,
     ).toBe(true);
     await user.click(screen.getByRole('button', { name: 'حفظ' }));
-    await screen.findByText('انحفظت بطاقتك.');
+    await screen.findByText('حُفظت بطاقتك.');
     expect(await savedCard()).toMatchObject({ share: { enabled: false, url: null } });
   });
 
@@ -232,7 +232,7 @@ describe('the card editor', () => {
     const user = await openEditorOnQr();
     const before = (await savedCard()).share.url;
     await user.click(screen.getByRole('button', { name: 'رابط جديد' }));
-    expect(await screen.findByText('تم. الرابط القديم ما عاد يفتح.')).toBeTruthy();
+    expect(await screen.findByText('تم. لم يعد الرابط القديم يفتح.')).toBeTruthy();
     expect((await savedCard()).share.url).not.toBe(before);
   });
 

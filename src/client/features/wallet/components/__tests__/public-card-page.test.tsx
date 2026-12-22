@@ -93,7 +93,7 @@ describe('the page a QR opens', () => {
 
   it('gives a dead link the same plain answer whatever the reason, and no member’s name', async () => {
     const { container } = renderWithProviders(<PublicCardPage token={'z'.repeat(32)} />);
-    expect(await screen.findByText('هذي الصفحة غير متاحة')).toBeTruthy();
+    expect(await screen.findByText('هذه الصفحة غير متاحة')).toBeTruthy();
     expect(container.textContent).not.toContain('لمى');
     expect(screen.queryByRole('article')).toBeNull();
   });

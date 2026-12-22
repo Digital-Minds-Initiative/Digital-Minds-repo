@@ -12,6 +12,10 @@ const NAMES: PixelIconName[] = [
   'trophy',
   'building',
   'shield',
+  'flag',
+  'calendar',
+  'chart',
+  'sticker',
 ];
 
 const meta = {

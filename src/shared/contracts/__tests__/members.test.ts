@@ -23,15 +23,19 @@ describe('listMembersQuerySchema', () => {
       registered: 'false',
       q: '  سارة ',
     });
-    expect(parsed).toMatchObject({ page: 2, committeeId: ID, registered: false, q: 'سارة' });
+    expect(parsed).toMatchObject({ page: 2, committeeId: [ID], registered: false, q: 'سارة' });
   });
 
-  it('takes one committee and one or more membership types', () => {
-    expect(listMembersQuerySchema.safeParse({ committeeId: [ID, OTHER_ID] }).success).toBe(false);
-    expect(
-      listMembersQuerySchema.parse({ membershipTypeId: [ID, OTHER_ID] }).membershipTypeId,
-    ).toEqual([ID, OTHER_ID]);
-    expect(listMembersQuerySchema.parse({ membershipTypeId: ID }).membershipTypeId).toEqual([ID]);
+  it.each([
+    ['committeeId', ID, OTHER_ID],
+    ['membershipTypeId', ID, OTHER_ID],
+    ['role', 'CLUB_OFFICER', 'COMMITTEE_LEAD'],
+    ['gender', 'MALE', 'UNSPECIFIED'],
+  ] as const)('takes one or several values of %s, always as a list', (key, one, other) => {
+    // One value is what every link made before the checklists carries.
+    expect(listMembersQuerySchema.parse({ [key]: one })[key]).toEqual([one]);
+    expect(listMembersQuerySchema.parse({ [key]: [one, other] })[key]).toEqual([one, other]);
+    expect(listMembersQuerySchema.safeParse({ [key]: [one, 'nonsense'] }).success).toBe(false);
   });
 
   describe('the default sort', () => {

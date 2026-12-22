@@ -120,13 +120,11 @@ without one it stays name ascending. An explicit `sort` or `order` is never over
   passing by luck.
 - A filtered list costs up to three extra reads to validate the filters, issued together, so one
   round trip of latency. Unfiltered lists pay nothing.
-- With a committee filter, a member's `points` is one of the entries in their `committees[]`
+- With one committee filtered on, a member's `points` is one of the entries in their `committees[]`
   rather than their sum — `pointsBasis.committee` is what explains that to the reader. Without
   one, `points` can still exceed what those entries add up to, because a committee the person has
   left keeps counting for the club ([ADR 0017](0017-member-permissions.md)).
-- `committeeId` takes one committee, not several. The multi-select filter that shipped with the
-  members table became a single-select; a "members of any of these committees" list is no longer
-  expressible, and nothing has asked for one.
+- `committeeId` took one committee, not several, until the amendment below on several values.
 - The CSV export can reuse the filter parsing and the resolver as they are. Sorting or filtering
   by points in a _database_ query — if a report ever needs it — runs into the same scope problem
   recorded above.
@@ -148,3 +146,30 @@ to include committee leads, who have no club role. Two changes:
 
 The table shows one "الدور" column (officer badge, lead badge, membership type) that sorts by
 `role`; the export still has separate `membershipType` and `role` columns.
+
+## Amendment: several values in one filter
+
+People asked to see, for example, the members of Media _or_ Design who are active members _or_ vice
+presidents. `committeeId`, `role` and `gender` now take one or more values, as `membershipTypeId`
+already did: the same parameter names, repeated in the address. A link with one value still works.
+This replaces "one committee, not several" above, and qualifies two rules there: "one club rules a
+request" and "a committee filter narrows the figure to that committee".
+
+- **OR inside a filter, AND between filters.** Each value keeps the meaning it had alone.
+- **Every committee is checked through the actor's scope.** If one of them is outside it, the whole
+  request is a 404, never a shorter list: dropping it silently would answer another question. The
+  repository still ANDs the committee-membership scope into the filter.
+- **Which club.** A club or a membership type in the request must agree with every committee (422
+  `committee_not_in_club`). Committees alone name no club, so a full admin, or an officer or lead
+  of several clubs, may pick committees from more than one. The menu lists them under their club's
+  name.
+- **Points.** With exactly one committee the figure is that committee's, as before. With several it
+  is the member's usual total — the same as with none, over the same period — and
+  `pointsBasis.committee` is null. A sum over the chosen committees was not asked for and would be
+  a third meaning for one column. The points sort and the export (ADR 0025) read the same basis, so
+  they always match the column.
+- **The page.** The four filters are one component, `ChecklistFilter`, whose menu stays open while
+  options are ticked. The table follows each tick, so the address is always one navigation behind;
+  `useMembersQueryState` answers with the address being navigated to until it lands
+  (`useOptimistic`), so a quick second tick adds to the first. Once it lands the address decides
+  again, which keeps back, forward and links working.

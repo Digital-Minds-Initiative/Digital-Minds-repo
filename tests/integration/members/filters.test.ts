@@ -121,6 +121,91 @@ describe('filtering the members list', () => {
     });
   });
 
+  describe('by several committees', () => {
+    const both = () => [s.committees.a1.id, s.committees.a2.id];
+
+    it('lists the members of any of them, each once', async () => {
+      const page = await listMembers(officerA, membersQuery({ committeeId: both() }));
+      const inA1 = await listMembers(officerA, membersQuery({ committeeId: s.committees.a1.id }));
+      const inA2 = await listMembers(officerA, membersQuery({ committeeId: s.committees.a2.id }));
+      // leadA1 is in both committees and still one row.
+      expect(ids(inA1)).toContain(s.memberships.leadA1);
+      expect(ids(inA2)).toContain(s.memberships.leadA1);
+      expect(ids(page)).toEqual([...new Set([...ids(inA1), ...ids(inA2)])].sort());
+      expect(page.total).toBe(page.items.length);
+    });
+
+    it('refuses the whole request when the actor may not see one of them', async () => {
+      // A lead: their own committee first, then one they are only a member of.
+      await expectNotFound(listMembers(leadA1, membersQuery({ committeeId: both() })));
+      await expectNotFound(listMembers(leadA1, membersQuery({ committeeId: both().reverse() })));
+      // An officer: a committee of another club.
+      await expectNotFound(
+        listMembers(
+          officerA,
+          membersQuery({ committeeId: [s.committees.a1.id, s.committees.b1.id] }),
+        ),
+      );
+      // One that does not exist looks exactly the same, for a full admin too.
+      await expectNotFound(
+        listMembers(
+          admin,
+          membersQuery({
+            committeeId: [s.committees.a1.id, '0192d000-0000-7000-8000-00000000dead'],
+          }),
+        ),
+      );
+    });
+
+    it('takes a repeated committee as one choice', async () => {
+      const page = await listMembers(
+        leadA1,
+        membersQuery({ committeeId: [s.committees.a1.id, s.committees.a1.id] }),
+      );
+      expect(page.pointsBasis.committee?.id).toBe(s.committees.a1.id);
+    });
+
+    it('takes committees of several clubs when nothing else names a club', async () => {
+      const mixed = [s.committees.a1.id, s.committees.b1.id];
+      const page = await listMembers(admin, membersQuery({ committeeId: mixed }));
+      expect(new Set(page.items.map((member) => member.club.id))).toEqual(
+        new Set([s.clubA.id, s.clubB.id]),
+      );
+      for (const query of [{ clubId: s.clubA.id }, { membershipTypeId: s.types.a }]) {
+        await expectInvalid(
+          listMembers(admin, membersQuery({ committeeId: mixed, ...query })),
+          'committee_not_in_club',
+        );
+      }
+    });
+  });
+
+  describe('by several roles', () => {
+    it('ORs the roles, and ANDs them with the committees', async () => {
+      const page = await listMembers(
+        officerA,
+        membersQuery({ role: ['CLUB_OFFICER', 'COMMITTEE_LEAD'] }),
+      );
+      expect(ids(page)).toEqual(
+        [
+          s.memberships.officerA,
+          s.memberships.mixedA,
+          s.memberships.leadA1,
+          s.memberships.coLeadA1,
+        ].sort(),
+      );
+      const inA2 = await listMembers(
+        officerA,
+        membersQuery({
+          role: ['CLUB_OFFICER', 'COMMITTEE_LEAD'],
+          committeeId: [s.committees.a2.id],
+        }),
+      );
+      // The only one of them in A2 — where they are a plain member, as with one role today.
+      expect(ids(inA2)).toEqual([s.memberships.leadA1]);
+    });
+  });
+
   describe('by membership type', () => {
     it('takes one or several types of the club', async () => {
       const one = await listMembers(officerA, membersQuery({ membershipTypeId: s.types.a2 }));
@@ -220,6 +305,15 @@ describe('filtering the members list', () => {
     it('shows only the committee when one is filtered on', async () => {
       const page = await listMembers(officerA, membersQuery({ committeeId: s.committees.a1.id }));
       expect(pointsOf(page, s.memberships.leadA1)).toBe(107);
+    });
+
+    it('shows the usual total when several are filtered on', async () => {
+      const committeeId = [s.committees.a1.id, s.committees.a2.id];
+      const page = await listMembers(officerA, membersQuery({ committeeId }));
+      expect(pointsOf(page, s.memberships.leadA1)).toBe(157);
+      expect(page.pointsBasis.committee).toBeNull();
+      const inPeriod = await listMembers(officerA, membersQuery({ committeeId, ...period }));
+      expect(pointsOf(inPeriod, s.memberships.leadA1)).toBe(57);
     });
 
     it('shows that committee in that period when both are asked for', async () => {

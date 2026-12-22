@@ -6,6 +6,7 @@ import notificationsAr from '@/client/features/notifications/messages/ar.json';
 import permissionsAr from '@/client/features/permissions/messages/ar.json';
 import pointsAr from '@/client/features/points/messages/ar.json';
 import questsAr from '@/client/features/quests/messages/ar.json';
+import searchAr from '@/client/features/search/messages/ar.json';
 import walletAr from '@/client/features/wallet/messages/ar.json';
 
 import commonAr from './messages/ar/common.json';
@@ -38,6 +39,7 @@ export const messages = {
     insights: insightsAr,
     notifications: notificationsAr,
     quests: questsAr,
+    search: searchAr,
     walletPass: walletPassAr,
   },
 };

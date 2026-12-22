@@ -50,7 +50,17 @@ export function MyCards({ withQrPage = false }: { withQrPage?: boolean } = {}) {
       />
     );
   }
-  if (data.cards.length === 0) return null;
+  if (data.cards.length === 0) {
+    // On the profile the card is the whole page, so its absence is explained. The home page has
+    // other sections and says there that the person is in no club.
+    return withQrPage ? (
+      <EmptyState
+        icon={IdCard}
+        title={t('states.empty.title')}
+        description={t('states.empty.body')}
+      />
+    ) : null;
+  }
 
   // The profile page: each card on one side and the QR page it opens on the other, so the two read
   // as one thing. On a phone they stack, the card first.

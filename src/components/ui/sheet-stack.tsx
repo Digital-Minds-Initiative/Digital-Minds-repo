@@ -39,7 +39,7 @@ export function SheetStack({ cards, className }: SheetStackProps) {
     <div
       ref={ref}
       tabIndex={0}
-      aria-label="شغل المنصة"
+      aria-label="أعمال المنصة"
       className={cn('h-[440px] scrollbar-none overflow-y-auto bg-canvas', className)}
     >
       {cards.map((card, i) => (

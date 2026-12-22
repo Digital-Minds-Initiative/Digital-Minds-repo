@@ -144,7 +144,7 @@ describe('MemberBadge', () => {
     // The side that is not showing cannot be reached by keyboard or read out.
     const hidden = container.querySelector('[inert]');
     expect(hidden?.textContent).toContain('1448');
-    expect(container.textContent).toContain('امسح الرمز لتشوف إنجازاتي');
+    expect(container.textContent).toContain('امسح الرمز لترى إنجازاتي');
 
     await user.click(screen.getByRole('button', { name: 'عرض وجه البطاقة', pressed: true }));
     expect(screen.getByRole('button', { name: 'عرض ظهر البطاقة', pressed: false })).toBeTruthy();
@@ -195,7 +195,7 @@ describe('MemberBadge', () => {
     const user = userEvent.setup();
     const { unmount } = renderWithProviders(<MemberBadge card={base} />);
     await user.click(screen.getByRole('button', { name: 'عرض ظهر البطاقة', pressed: false }));
-    expect(screen.getAllByText('امسح الرمز لتشوف إنجازاتي').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('امسح الرمز لترى إنجازاتي').length).toBeGreaterThan(0);
     unmount();
     const hidden = {
       ...base,
@@ -204,7 +204,7 @@ describe('MemberBadge', () => {
     };
     renderWithProviders(<MemberBadge card={hidden} />);
     await user.click(screen.getByRole('button', { name: 'عرض ظهر البطاقة', pressed: false }));
-    expect(screen.getAllByText('صفحتي خاصة الحين').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('صفحتي خاصة حالياً').length).toBeGreaterThan(0);
   });
 
   it('puts the card link in the QR, not just the code', () => {

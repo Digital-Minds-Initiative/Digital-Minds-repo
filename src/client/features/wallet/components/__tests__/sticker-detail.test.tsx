@@ -84,7 +84,7 @@ describe('a sticker page', () => {
       />,
     );
     const dialog = screen.getByRole('dialog', { name: 'ملصق سرّي' });
-    expect(within(dialog).getByText(/ما يُعرف كيف يُنال/)).toBeTruthy();
+    expect(within(dialog).getByText(/لا يُعرف كيف يُنال/)).toBeTruthy();
     expect(within(dialog).queryByText(/مسؤول النادي وحده/)).toBeNull();
     expect(within(dialog).queryByText('كيف حصلت عليه')).toBeNull();
   });

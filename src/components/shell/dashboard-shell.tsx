@@ -8,9 +8,12 @@ import { useState, useSyncExternalStore, type ReactNode } from 'react';
 
 import { useMe, UserMenu } from '@/client/features/auth';
 import { NotificationBell } from '@/client/features/notifications';
+import { GlobalSearch } from '@/client/features/search';
 import { ApiError } from '@/client/lib/api-client';
+import { usePageTransition } from '@/client/lib/page-transition';
 import { cn } from '@/client/lib/utils';
 import { EmptyState } from '@/components/patterns/empty-state';
+import { PageTransition } from '@/components/patterns/page-transition';
 import { Button } from '@/components/ui/button';
 import { DirectionalIcon } from '@/components/ui/directional-icon';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -116,7 +119,10 @@ export function DashboardShell({ children }: { children: ReactNode }) {
               <DirectionalIcon icon={collapsed ? PanelLeftOpen : PanelLeftClose} />
             </Button>
           </div>
-          <DashboardNav collapsed={collapsed} />
+          {/* On a short screen the list scrolls on its own; the logo and the toggle stay. */}
+          <div className="-mx-4 min-h-0 flex-1 overflow-y-auto px-4">
+            <DashboardNav collapsed={collapsed} />
+          </div>
         </div>
       </aside>
 
@@ -143,6 +149,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             </DialogPrimitive.Portal>
           </DialogPrimitive.Root>
           <Logo showName={false} className="lg:hidden" />
+          <GlobalSearch />
 
           <div className="ms-auto flex min-w-0 items-center gap-1">
             <DevActorSwitcher />
@@ -154,13 +161,19 @@ export function DashboardShell({ children }: { children: ReactNode }) {
 
         <main
           id="main"
-          className="flex-1 px-4 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] lg:px-8"
+          className="relative flex-1 px-4 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] lg:px-8"
         >
           <ActorGate>{children}</ActorGate>
+          <ContentTransition />
         </main>
       </div>
     </div>
   );
+}
+
+/** Covers the content area between two pages. Its own component, so only it renders per phase. */
+function ContentTransition() {
+  return <PageTransition phase={usePageTransition()} />;
 }
 
 /** Shows a page only to actors with dashboard access — except the home page, open to every member. */

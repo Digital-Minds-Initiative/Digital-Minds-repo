@@ -195,9 +195,9 @@ export function MembersTable({ openId: controlledOpenId, onOpenIdChange }: Membe
     query.clubId ||
     query.committeeId?.length ||
     query.membershipTypeId?.length ||
-    query.role ||
+    query.role?.length ||
     query.registered !== undefined ||
-    query.gender,
+    query.gender?.length,
   );
 
   return (

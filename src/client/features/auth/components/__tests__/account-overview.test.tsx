@@ -53,23 +53,30 @@ async function hrefs(email: string) {
 }
 
 describe('AccountOverview — a way into every section', { timeout: 20_000 }, () => {
+  // The management screens only: never the home page itself or the profile.
+  const EVERY_SECTION = [
+    '/dashboard/members',
+    '/dashboard/points',
+    '/dashboard/stickers',
+    '/dashboard/quests',
+    '/dashboard/insights',
+    '/dashboard/clubs',
+    '/dashboard/permissions',
+  ];
+
   it('links a full admin to every section, permissions included', async () => {
-    expect(await hrefs(ADMIN)).toEqual([
-      '/dashboard/members',
-      '/dashboard/points',
-      '/dashboard/clubs',
-      '/dashboard/permissions',
-    ]);
+    expect(await hrefs(ADMIN)).toEqual(EVERY_SECTION);
   });
 
   it('links a club officer to every section too: they manage their club', async () => {
-    expect(await hrefs(OFFICER)).toContain('/dashboard/permissions');
+    expect(await hrefs(OFFICER)).toEqual(EVERY_SECTION);
   });
 
-  it('leaves permissions out for a committee lead', async () => {
+  it('offers a committee lead the stickers, but not what only club managers can open', async () => {
     expect(await hrefs(LEAD)).toEqual([
       '/dashboard/members',
       '/dashboard/points',
+      '/dashboard/stickers',
       '/dashboard/clubs',
     ]);
   });

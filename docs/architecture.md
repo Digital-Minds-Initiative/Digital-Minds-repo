@@ -289,7 +289,7 @@ carrying a different request is 409 `batch_mismatch`.
 
 **Nested data is scoped too.** A member's committee list and points total only include committees the actor can see; filters go through the scope (a lead cannot discover who is in another committee by filtering on its id — refused with a 404 before the query runs, and the query applies the scope again anyway).
 
-**The members list** ([ADR 0020](adr/0020-members-list-filtering.md)) filters by club, one committee, membership types, role, registration, gender (`UNSPECIFIED` for none recorded), a work-date period, search and status. The period decides which points count, never which members are listed, and `pointsBasis` on the response says which figure the column is showing. Names order on the Arabic-folded `User.searchName`, so أ/إ/آ and ة/ه variants of one name share a sort key; `sort=points` is ranked in JavaScript by `rankByPoints` over every matching member, because the figure is an aggregate three tables away and the `where` is a branded scope that must not be rewritten as SQL.
+**The members list** ([ADR 0020](adr/0020-members-list-filtering.md)) filters by club, committees, membership types, roles, registration, genders (`UNSPECIFIED` for none recorded), a work-date period, search and status. Several values of one filter are ORed and different filters are ANDed; every committee must be in the actor's scope or the request is a 404. With exactly one committee the points are that committee's, otherwise the member's usual total. The period decides which points count, never which members are listed, and `pointsBasis` on the response says which figure the column is showing. Names order on the Arabic-folded `User.searchName`, so أ/إ/آ and ة/ه variants of one name share a sort key; `sort=points` is ranked in JavaScript by `rankByPoints` over every matching member, because the figure is an aggregate three tables away and the `where` is a branded scope that must not be rewritten as SQL.
 
 **Policies** (`src/server/modules/*/policies.ts`) answer "may this actor do X to this already-visible target". They are built on the role predicates in `src/server/authz/roles.ts` (`canManageClub`, `canManageCommittee`, `isLeadOf`, `ledCommitteeIds`) and throw `AuthzError` with the module's own `reason` ([ADR 0011](adr/0011-modules-own-their-policies.md)). Write a policy together with the service that calls it.
 
@@ -367,9 +367,11 @@ Change the schema with `pnpm db:migrate --name <change>`; review the generated S
 
 ## Frontend
 
-**Routing.** `src/app/[locale]/(public)` (landing, later login and the public committee view) and `src/app/[locale]/(dashboard)/dashboard/…` (admin area, wrapped in `DashboardShell`). Arabic is the default locale and has no URL prefix (`/dashboard`); English later becomes `/en/dashboard`. `src/proxy.ts` (Next.js 16's middleware) handles locale routing.
+**Routing.** `src/app/[locale]/(public)` (landing, later login and the public committee view) and `src/app/[locale]/(dashboard)/dashboard/…` (admin area, wrapped in `DashboardShell`). Arabic is the default locale and has no URL prefix (`/dashboard`); English later becomes `/en/dashboard`. `src/proxy.ts` (Next.js 16's middleware) handles locale routing. Between two dashboard pages the content area shows `PageTransition`: `src/instrumentation-client.ts` reports that a navigation started, and `src/client/lib/page-transition.ts` decides when the screen shows and how long it stays.
 
 **Data fetching.** Feature components use TanStack Query hooks (`src/client/features/*/hooks`) built on `apiClient`. Query keys contain every server parameter. Lists keep their query in the URL, parsed with the same Zod schema as the API (`useMembersQueryState`), so pages are shareable and the back button works.
+
+**Global search.** `src/client/features/search` is the field in the dashboard header (Ctrl/⌘ K). It has no endpoint: pages and actions come from `lib/entries.ts`, clubs and committees from `/me`, members from `useMembers` — which is asked only for people with dashboard access. Pages follow `dashboard-sections.ts`; an action is listed only when its button is drawn for that person, which `__tests__/actions-match-pages.test.tsx` checks against the real pages. Matches are found and marked on the original spelling by `src/shared/lib/arabic-match.ts`.
 
 **Tables.** `components/patterns/data-table` wraps TanStack Table v9 in server-side mode: pagination, sorting (opt-in per column, matching the API's sort fields), row selection with bulk actions, column visibility. `MembersTable` is the reference.
 
@@ -453,7 +455,7 @@ Example: an `events` module that lists a club's events. Backend steps (1–7) an
 8. **Mocks** — `src/client/features/events/mocks/index.ts` with `mockEndpoint(listEventsEndpoint, …)`, then add the handlers to `src/client/mocks/handlers.ts`.
 9. **UI** — `src/client/features/events/hooks/use-events.ts` (TanStack Query + `apiClient`), `components/events-table.tsx` (DataTable), exported from `src/client/features/events/index.ts`; a page in `src/app/[locale]/(dashboard)/dashboard/events/page.tsx`.
 10. **Strings** — `src/client/features/events/messages/ar.json`, registered in `src/i18n/messages.ts`.
-11. **Navigation** — add the item to `src/components/shell/dashboard-nav.tsx`.
+11. **Navigation** — add the section, its sidebar group and who can open it to `src/client/lib/dashboard-sections.ts` (the sidebar, the home page's shortcuts and the global search all read it), with its labels in `src/i18n/messages/ar/shell.json` (`nav`; group headings in `nav.groups`) and `src/client/features/auth/messages/ar.json` (`overview`), and its synonyms in `src/client/features/search/messages/ar.json` (`pageKeywords`). A button people would look for by name goes in `src/client/features/search/lib/entries.ts` with the page's own condition for drawing it.
 12. **Check** — `pnpm typecheck && pnpm lint && pnpm test && pnpm test:integration`, and look at it in light/dark at mobile width.
 
 ## Adding an endpoint to an existing module
