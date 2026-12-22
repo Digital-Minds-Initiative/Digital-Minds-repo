@@ -7,6 +7,9 @@ import type { Me } from '@/shared/contracts/auth';
  * and the sidebar already imports the auth feature.
  */
 
+/** The headings the sidebar puts its sections under; the home page and the profile have none. */
+export type DashboardGroup = 'people' | 'motivation' | 'management';
+
 export interface DashboardSection {
   key:
     | 'dashboard'
@@ -19,22 +22,23 @@ export interface DashboardSection {
     | 'clubs'
     | 'permissions';
   icon: IconName;
+  group?: DashboardGroup;
   /** Omitted for sections that are not built yet. */
   href?: string;
   exact?: boolean;
 }
 
-/** Every section, in the order it is listed. */
+/** Every section, in the order it is listed; the sections of a group stand together. */
 export const DASHBOARD_SECTIONS: readonly DashboardSection[] = [
   { key: 'dashboard', icon: 'grid', href: '/dashboard', exact: true },
   { key: 'profile', icon: 'card', href: '/dashboard/profile' },
-  { key: 'members', icon: 'people', href: '/dashboard/members' },
-  { key: 'points', icon: 'trophy', href: '/dashboard/points' },
-  { key: 'stickers', icon: 'plus', href: '/dashboard/stickers' },
-  { key: 'quests', icon: 'flag', href: '/dashboard/quests' },
-  { key: 'insights', icon: 'search', href: '/dashboard/insights' },
-  { key: 'clubs', icon: 'building', href: '/dashboard/clubs' },
-  { key: 'permissions', icon: 'shield', href: '/dashboard/permissions' },
+  { key: 'members', icon: 'people', group: 'people', href: '/dashboard/members' },
+  { key: 'points', icon: 'trophy', group: 'people', href: '/dashboard/points' },
+  { key: 'stickers', icon: 'sticker', group: 'motivation', href: '/dashboard/stickers' },
+  { key: 'quests', icon: 'flag', group: 'motivation', href: '/dashboard/quests' },
+  { key: 'insights', icon: 'chart', group: 'management', href: '/dashboard/insights' },
+  { key: 'clubs', icon: 'building', group: 'management', href: '/dashboard/clubs' },
+  { key: 'permissions', icon: 'shield', group: 'management', href: '/dashboard/permissions' },
 ];
 
 /**
@@ -62,6 +66,19 @@ export function visibleSections(me: Me): readonly DashboardSection[] {
     if (section.key === 'stickers') return designsStickers;
     return true;
   });
+}
+
+/** The sections under their headings, in order. A group with nothing in it does not appear. */
+export function groupSections(
+  sections: readonly DashboardSection[],
+): Array<{ group: DashboardGroup | undefined; sections: DashboardSection[] }> {
+  const groups: Array<{ group: DashboardGroup | undefined; sections: DashboardSection[] }> = [];
+  for (const section of sections) {
+    const last = groups.at(-1);
+    if (last && last.group === section.group) last.sections.push(section);
+    else groups.push({ group: section.group, sections: [section] });
+  }
+  return groups;
 }
 
 type PersonalKey = 'dashboard' | 'profile';

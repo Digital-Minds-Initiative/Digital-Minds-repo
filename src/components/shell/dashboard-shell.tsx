@@ -119,7 +119,10 @@ export function DashboardShell({ children }: { children: ReactNode }) {
               <DirectionalIcon icon={collapsed ? PanelLeftOpen : PanelLeftClose} />
             </Button>
           </div>
-          <DashboardNav collapsed={collapsed} />
+          {/* On a short screen the list scrolls on its own; the logo and the toggle stay. */}
+          <div className="-mx-4 min-h-0 flex-1 overflow-y-auto px-4">
+            <DashboardNav collapsed={collapsed} />
+          </div>
         </div>
       </aside>
 

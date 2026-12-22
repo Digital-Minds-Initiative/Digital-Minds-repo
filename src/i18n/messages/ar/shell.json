@@ -10,7 +10,12 @@
     "quests": "المهام",
     "insights": "نظرة على النادي",
     "clubs": "الأندية واللجان",
-    "permissions": "الصلاحيات"
+    "permissions": "الصلاحيات",
+    "groups": {
+      "people": "الأعضاء والنقاط",
+      "motivation": "التحفيز",
+      "management": "الإدارة"
+    }
   },
   "sidebar": {
     "open": "فتح القائمة",
