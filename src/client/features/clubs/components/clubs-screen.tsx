@@ -6,6 +6,7 @@ import { useId, useState } from 'react';
 
 import { useMe } from '@/client/features/auth';
 import { useErrorText } from '@/client/lib/use-error-text';
+import { useUrlChoice } from '@/client/lib/use-url-choice';
 import { cn } from '@/client/lib/utils';
 import { EmptyState } from '@/components/patterns/empty-state';
 import { PageHeader } from '@/components/patterns/page-header';
@@ -32,7 +33,7 @@ export function ClubsScreen({ title, description }: { title: string; description
   const toggleId = useId();
   const me = useMe();
   const [includeArchived, setIncludeArchived] = useState(false);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useUrlChoice('clubId');
   const [creating, setCreating] = useState(false);
   const clubs = useClubs(includeArchived);
   const createClub = useCreateClub();

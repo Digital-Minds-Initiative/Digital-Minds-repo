@@ -6,6 +6,7 @@ import { useMemo, useState } from 'react';
 
 import { useMe } from '@/client/features/auth';
 import { useErrorText } from '@/client/lib/use-error-text';
+import { useUrlChoice } from '@/client/lib/use-url-choice';
 import { EmptyState } from '@/components/patterns/empty-state';
 import { PageHeader } from '@/components/patterns/page-header';
 import { Button } from '@/components/ui/button';
@@ -37,7 +38,7 @@ export function PointsScreen({ title, description }: PointsScreenProps) {
   const tFilters = useTranslations('points.screen.filters');
   const errorText = useErrorText();
   const me = useMe();
-  const [selectedId, setSelectedId] = useState<string | undefined>();
+  const [selectedId, setSelectedId] = useUrlChoice('committeeId');
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<RosterSort>('points');
   const [open, setOpen] = useState<PointsMember | null>(null);

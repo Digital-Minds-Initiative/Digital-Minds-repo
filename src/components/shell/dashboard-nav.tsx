@@ -10,14 +10,16 @@ import {
   visibleSections,
   type DashboardSection,
 } from '@/client/lib/dashboard-sections';
+import { usePendingPage } from '@/client/lib/pending-page';
 import { cn } from '@/client/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { PixelIcon } from '@/components/ui/pixel-icon';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Link, usePathname } from '@/i18n/navigation';
+import { Link } from '@/i18n/navigation';
 
 interface DashboardNavProps {
-  onNavigate?: () => void;
+  /** A section was opened in this tab; its page may still be on its way. */
+  onNavigate?: (href: string) => void;
   /** Icons only (the desktop rail): the names stay available to screen readers and as tooltips. */
   collapsed?: boolean;
 }
@@ -30,7 +32,8 @@ export function DashboardNav({ onNavigate, collapsed = false }: DashboardNavProp
   const id = useId();
   const t = useTranslations('shell.nav');
   const tStates = useTranslations('common.states');
-  const pathname = usePathname();
+  // The page being opened is the marked one from the click on, not from its arrival.
+  const { pathname, opening, markPending } = usePendingPage();
   const me = useMe();
   // Until /me has loaded, every section is listed.
   const sections = me.data ? visibleSections(me.data) : DASHBOARD_SECTIONS;
@@ -74,14 +77,21 @@ export function DashboardNav({ onNavigate, collapsed = false }: DashboardNavProp
         </li>
       );
     }
-    const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
+    const { href } = item;
+    const active = item.exact ? pathname === href : pathname.startsWith(href);
     return (
       <li key={item.key}>
         {withTooltip(
           label,
           <Link
-            href={item.href}
-            onClick={onNavigate}
+            href={href}
+            // The pages hold no data of their own, so the whole page can wait in the browser. Only once
+            // /me says which ones this person can open.
+            prefetch={me.data !== undefined && !opening}
+            onNavigate={() => {
+              markPending(href);
+              onNavigate?.(href);
+            }}
             aria-current={active ? 'page' : undefined}
             className={cn(
               className,

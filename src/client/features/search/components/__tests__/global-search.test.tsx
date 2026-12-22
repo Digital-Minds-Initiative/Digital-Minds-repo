@@ -22,6 +22,7 @@ const api = vi.hoisted(() => ({
   members: (() => Promise.resolve(undefined)) as (q: string) => Promise<unknown>,
 }));
 const push = vi.hoisted(() => vi.fn());
+const route = vi.hoisted(() => ({ pathname: '/dashboard' }));
 
 vi.mock('@/client/lib/api-client', async (importOriginal) => {
   const original = await importOriginal<typeof ApiClientModule>();
@@ -41,20 +42,24 @@ vi.mock('@/client/lib/api-client', async (importOriginal) => {
 });
 vi.mock('@/i18n/navigation', () => ({
   useRouter: () => ({ replace: vi.fn(), push, back: vi.fn() }),
-  usePathname: () => '/dashboard',
+  usePathname: () => route.pathname,
   Link: ({
     href,
-    onClick,
+    onNavigate,
     prefetch: _prefetch,
     ...props
   }: ComponentProps<'a'> & {
     prefetch?: boolean;
+    onNavigate?: (event: { preventDefault: () => void }) => void;
   }) => (
     <a
       href={href}
       onClick={(event) => {
-        onClick?.(event);
         event.preventDefault();
+        // Like next/link: not for a click that opens a new tab.
+        if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
+          onNavigate?.({ preventDefault: () => {} });
+        }
       }}
       {...props}
     />
@@ -127,6 +132,8 @@ afterEach(() => {
   api.me = undefined;
   api.calls = [];
   push.mockReset();
+  route.pathname = '/dashboard';
+  window.history.replaceState(null, '', '/');
 });
 
 describe('GlobalSearch — what each person can find', () => {
@@ -263,6 +270,25 @@ describe('GlobalSearch — keyboard and focus', () => {
     expect(push).toHaveBeenCalledExactlyOnceWith(href);
     expect(field()).toHaveProperty('value', '');
     expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('opens a result on the page already open by changing the address alone', async () => {
+    route.pathname = '/dashboard/members';
+    window.history.replaceState(null, '', '/dashboard/members?page=3');
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    const entries = window.history.length;
+    const user = await renderFor('officer');
+    await user.type(field(), 'الحاسبات');
+    await user.click(screen.getByRole('option', { name: 'نادي الحاسبات' }));
+    expect(push).not.toHaveBeenCalled();
+    expect(window.location.pathname + window.location.search).toBe(
+      `/dashboard/members?clubId=${CLUB.id}`,
+    );
+    // An entry of its own, so the back button returns to the list as it was.
+    expect(window.history.length).toBe(entries + 1);
+    expect(scrollTo).toHaveBeenCalledWith(0, 0);
+    expect(field()).toHaveProperty('value', '');
+    scrollTo.mockRestore();
   });
 
   it('Esc closes the results, then empties the field', async () => {

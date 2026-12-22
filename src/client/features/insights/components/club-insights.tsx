@@ -2,9 +2,10 @@
 
 import { ChartColumn } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 import { useMe } from '@/client/features/auth';
+import { useUrlChoice } from '@/client/lib/use-url-choice';
 import { EmptyState } from '@/components/patterns/empty-state';
 import {
   Select,
@@ -95,7 +96,7 @@ export function ClubInsights() {
   const t = useTranslations('insights');
   const format = useFormatter();
   const me = useMe();
-  const [chosenClub, setChosenClub] = useState<string | null>(null);
+  const [chosenClub, setChosenClub] = useUrlChoice('clubId');
   const clubs = useMemo(
     () =>
       me.data
@@ -103,7 +104,7 @@ export function ClubInsights() {
         : [],
     [me.data],
   );
-  const clubId = chosenClub ?? clubs[0]?.id ?? null;
+  const clubId = (clubs.find((club) => club.id === chosenClub) ?? clubs[0])?.id ?? null;
   const insights = useClubInsights(clubId);
 
   if (me.isPending) return <Skeleton className="h-64" />;

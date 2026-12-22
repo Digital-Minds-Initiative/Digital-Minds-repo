@@ -41,22 +41,36 @@ const INSIGHTS: Insights = {
   quietMembers: [],
 };
 
+const asked = vi.hoisted(() => ({ clubs: [] as string[] }));
 vi.mock('@/client/lib/api-client', async (importOriginal) => {
   const original = await importOriginal<typeof ApiClientModule>();
   return {
     ...original,
     apiClient: {
-      request: (endpoint: { path: string }) =>
-        Promise.resolve(endpoint.path.includes('insights') ? INSIGHTS : ME),
+      request: (endpoint: { path: string }, input: { params?: { clubId: string } }) => {
+        if (!endpoint.path.includes('insights')) return Promise.resolve(ME);
+        if (input.params) asked.clubs.push(input.params.clubId);
+        return Promise.resolve(INSIGHTS);
+      },
     },
   };
 });
 
+vi.mock('next/navigation', () => import('@tests/utils/address'));
 vi.mock('@/i18n/navigation', () => ({
   useRouter: () => ({ replace: vi.fn(), push: vi.fn(), back: vi.fn() }),
   usePathname: () => '/dashboard/insights',
   Link: 'a',
 }));
+
+describe('ClubInsights — the club in the address', () => {
+  it('is asked for only when it is one the person manages', async () => {
+    window.history.replaceState(null, '', '?clubId=0192d000-0000-7000-8000-0000000000ff');
+    renderWithProviders(<ClubInsights />);
+    await screen.findByText('النقاط الممنوحة كل أسبوع');
+    expect(asked.clubs).toEqual([CLUB.id]);
+  });
+});
 
 describe('ClubInsights — the weekly bars', () => {
   it('draws each bar against the tallest, and keeps its date outside the bar area', async () => {

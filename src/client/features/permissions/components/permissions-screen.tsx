@@ -6,6 +6,7 @@ import { useState, type ReactNode } from 'react';
 
 import { useMe } from '@/client/features/auth';
 import { useErrorText } from '@/client/lib/use-error-text';
+import { useUrlChoice } from '@/client/lib/use-url-choice';
 import { EmptyState } from '@/components/patterns/empty-state';
 import { PageHeader } from '@/components/patterns/page-header';
 import { Button } from '@/components/ui/button';
@@ -39,7 +40,7 @@ export function PermissionsScreen({ title, description }: PermissionsScreenProps
   const t = useTranslations('permissions');
   const errorText = useErrorText();
   const me = useMe();
-  const [selectedId, setSelectedId] = useState<string | undefined>();
+  const [selectedId, setSelectedId] = useUrlChoice('clubId');
   const [tab, setTab] = useState('holders');
   const [appointingOfficer, setAppointingOfficer] = useState(false);
 
