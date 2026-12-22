@@ -225,9 +225,12 @@ function MemberFile({
         <h3 className="text-sm font-semibold">{t('sections.details')}</h3>
         <dl className="m-0 grid gap-2 rounded-card border border-border bg-surface-1 p-4 text-sm">
           {rows.map((row) => (
-            <div key={row.label} className="flex items-start justify-between gap-4">
+            <div
+              key={row.label}
+              className="flex items-start justify-between gap-x-4 max-sm:flex-wrap"
+            >
               <dt className="shrink-0 text-fg-muted">{row.label}</dt>
-              <dd className="m-0 min-w-0 text-end font-medium">{row.value}</dd>
+              <dd className="m-0 ms-auto min-w-0 text-end font-medium break-words">{row.value}</dd>
             </div>
           ))}
         </dl>

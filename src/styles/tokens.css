@@ -174,8 +174,8 @@
   --duration-marquee: 40s;
 
   /* Type scale (rem), radii and spacing unit used by components not yet restyled. */
-  --size-font-1: 0.75rem;
-  --size-font-2: 0.875rem;
+  --size-font-1: 0.8125rem;
+  --size-font-2: 0.9375rem;
   --size-font-3: 1rem;
   --size-font-4: 1.125rem;
   --size-font-5: 1.25rem;

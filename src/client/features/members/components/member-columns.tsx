@@ -120,7 +120,7 @@ export function useMemberColumns({
           cellClassName: 'max-sm:ps-8 max-sm:pe-9',
         },
         cell: ({ row }) => (
-          <div className="flex min-w-0 items-center gap-3 sm:min-w-56">
+          <div className="flex min-w-0 items-center gap-3 max-sm:gap-2 sm:min-w-64">
             <Avatar name={row.original.user.fullName} />
             <div className="grid min-w-0 gap-0.5">
               <button
@@ -131,7 +131,7 @@ export function useMemberColumns({
               >
                 {row.original.user.fullName}
               </button>
-              <span className="flex min-w-0 items-center gap-1">
+              <span className="flex min-w-0 items-center gap-1 max-sm:gap-0">
                 <bdi dir="ltr" className="truncate text-xs text-fg-muted">
                   {row.original.user.uniEmail}
                 </bdi>
