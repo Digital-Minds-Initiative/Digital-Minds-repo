@@ -1,6 +1,6 @@
 # 0021. Import members from a CSV behind a preview the import must match
 
-- Status: Accepted; amended 2026-10-27 — an active member whose row names committees they are not in joins them ([below](#amendment-2026-10-27-existing-members-join-the-files-committees)); amended 2026-10-30 — a gender column ([below](#amendment-2026-10-30-a-gender-column))
+- Status: Accepted; amended 2026-10-27 — an active member whose row names committees they are not in joins them ([below](#amendment-2026-10-27-existing-members-join-the-files-committees)); amended 2026-10-30 — a gender column ([below](#amendment-2026-10-30-a-gender-column)); amended 2026-12-25 — Excel workbooks too ([below](#amendment-2026-12-25-excel-workbooks))
 - Date: 2026-10-17
 - Amended by: [ADR 0029](0029-leads-add-members.md) — a committee import (`/committees/:committeeId/members/import`) for its leads, officers and full admins
 
@@ -120,8 +120,8 @@ the only endpoint with a large body, `defineRoute` now also refuses any request 
 ### Cell values are normalised exactly as the single add normalises them
 
 The same functions, so a file cannot store a spelling the form would have rejected: names and free
-text through `collapseWhitespace`, addresses lower-cased and checked against
-`ALLOWED_EMAIL_DOMAINS`, phones through `normalizePhone` (`05…`, `+966…`, `00966…`, Arabic-Indic
+text through `collapseWhitespace`, addresses lower-cased and put through the one email rule
+([ADR 0030](0030-personal-email-domains.md)), phones through `normalizePhone` (`05…`, `+966…`, `00966…`, Arabic-Indic
 digits), levels through `toLatinDigits` first. A cell the file leaves empty leaves that field
 alone; an import never clears a value this club already has.
 
@@ -217,3 +217,25 @@ like the others ([ADR 0012 amendment](0012-member-profiles-per-club.md#amendment
   import). `join` and `existing` rows never change it.
 - The column is optional, so files made from older templates import as before. The value is part
   of the row's profile, so it is in the checksum.
+
+## Amendment (2026-12-25): Excel workbooks
+
+The files people have are mostly `.xlsx`, and saving one as "CSV UTF-8" is the step they got
+wrong. Both import endpoints now take either, in the same base64 body:
+
+- a file starting with a zip's signature is read as a workbook, whatever its name; anything else
+  is read as CSV, exactly as before. Old `.xls` workbooks and password-protected ones are neither,
+  and are refused as `unsupported_encoding`;
+- **the first sheet** is read. Its first row holding anything is the header; columns, row numbers,
+  limits and cell normalisation are those of a CSV. A committees cell takes `;` or `،`;
+- a number cell is read as its number, so a phone typed as a number (`501234567`, the leading zero
+  gone) still normalises;
+- a workbook that cannot be read is 422 `unparsable_xlsx`.
+
+A workbook is a zip of XML, and the reader builds the sheet as a dense grid, so a small crafted
+file could name a row or column that costs gigabytes. `src/shared/lib/xlsx.ts` unpacks it under a
+20 MB limit, drops empty formatted cells, refuses a row past 10,000 or a column past `ZZ`, and
+hands the reader only what it checked. `read-excel-file` and `fflate` became runtime dependencies.
+
+The template stays a CSV, and so does nothing else change: the preview, the checksum and the
+transaction see rows, not files.

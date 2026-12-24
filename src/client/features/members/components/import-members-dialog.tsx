@@ -100,7 +100,6 @@ const ISSUE_CODES = [
   'required',
   'invalid_name',
   'invalid_email',
-  'email_domain_not_allowed',
   'invalid_personal_email',
   'invalid_phone',
   'invalid_level',
@@ -119,6 +118,7 @@ const FILE_ERROR_CODES = [
   'too_many_rows',
   'unsupported_encoding',
   'unparsable_csv',
+  'unparsable_xlsx',
   'empty_file',
   'invalid_base64',
 ] as const;
@@ -138,7 +138,7 @@ function readAsBase64(file: File): Promise<string> {
 }
 
 /**
- * Imports a club's members from a CSV in three steps that follow the API's two (ADR 0021): pick the
+ * Imports a club's members from a CSV or .xlsx file in three steps that follow the API's two (ADR 0021): pick the
  * file, read the preview — what every row would do, nothing saved — and confirm. The confirmation
  * carries the preview's checksum; if the club or the file moved since, the server refuses it and
  * the preview is read again and shown, so what is confirmed is always what was seen.
@@ -335,7 +335,7 @@ function ImportMembersFlow({ onOpenChange, clubs, committees = [] }: ImportMembe
               <input
                 ref={fileInput}
                 type="file"
-                accept=".csv,text/csv"
+                accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                 className="sr-only"
                 aria-label={t('chooseFile')}
                 onChange={(event) => void pick(event.target.files?.[0])}

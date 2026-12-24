@@ -28,10 +28,9 @@ export const pastOrTodayDateSchema = isoDateSchema.refine((value) => !isFutureDa
 });
 
 /**
- * The account's email (`uniEmail`): trimmed and lower-cased. Whether the address is allowed depends
- * on the ALLOWED_EMAIL_DOMAINS and ALLOWED_PERSONAL_EMAIL_DOMAINS settings, so that check runs on
- * the server (`assertAllowedEmail` in
- * src/server/email-policy.ts).
+ * The account's email (`uniEmail`): trimmed and lower-cased, at any domain. Whether a `+tag` is
+ * refused depends on the ALLOWED_PERSONAL_EMAIL_DOMAINS setting, so that check runs on the server
+ * (`assertAllowedEmail` in src/server/email-policy.ts).
  */
 export const universityEmailSchema = z.string().transform(normalizeEmail).pipe(z.email().max(254));
 

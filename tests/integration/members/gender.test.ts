@@ -42,7 +42,7 @@ describe('a member’s gender', () => {
   let memberA1: Actor;
 
   let sequence = 0;
-  const newEmail = () => `s74${String((sequence += 1)).padStart(7, '0')}@st.uqu.edu.sa`;
+  const newEmail = () => `s74${String((sequence += 1)).padStart(7, '0')}@uqu.edu.sa`;
 
   const genderOf = async (memberId: string) =>
     (await db.membership.findUniqueOrThrow({ where: { id: memberId } })).gender;
@@ -89,7 +89,7 @@ describe('a member’s gender', () => {
 
   describe('the contracts', () => {
     it('take MALE and FEMALE only, and the filter also UNSPECIFIED', () => {
-      const person = { uniEmail: 's7400000000@st.uqu.edu.sa', fullName: 'اسم كامل' };
+      const person = { uniEmail: 's7400000000@uqu.edu.sa', fullName: 'اسم كامل' };
       expect(
         createMemberBodySchema.safeParse({ person, profile: { gender: 'MALE' } }).success,
       ).toBe(true);

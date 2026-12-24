@@ -38,9 +38,9 @@ vi.mock('@/i18n/navigation', () => ({
 
 const ADMIN = 'demo-staff-01@uqu.edu.sa';
 /** Officer of نادي الحاسبات. */
-const OFFICER = 's000000001@st.uqu.edu.sa';
+const OFFICER = 's000000001@uqu.edu.sa';
 /** Leads لجنة البرمجة in نادي الحاسبات. */
-const LEAD = 's000000004@st.uqu.edu.sa';
+const LEAD = 's000000004@uqu.edu.sa';
 
 /** A member of لجنة البرمجة, so the officer and the lead both see them. */
 const MEMBER_NAME = 'بندر عادل الزهراني';
@@ -138,16 +138,16 @@ describe('member actions — adding', { timeout: 30_000 }, () => {
     const user = await renderTable(OFFICER);
     await user.click(screen.getByRole('button', { name: 'إضافة عضو' }));
     const dialog = await screen.findByRole('dialog', { name: 'إضافة عضو' });
-    await user.type(within(dialog).getByLabelText(/البريد الجامعي/), 'newcomer.test@st.uqu.edu.sa');
+    await user.type(within(dialog).getByLabelText(/البريد الجامعي/), 'newcomer.test@uqu.edu.sa');
     await user.type(within(dialog).getByLabelText(/الاسم الكامل/), 'زائر جديد للاختبار');
     await user.click(within(dialog).getByRole('button', { name: 'إضافة العضو' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), { timeout: 8000 });
     expect(
-      getMockDb().users.some((candidate) => candidate.uniEmail === 'newcomer.test@st.uqu.edu.sa'),
+      getMockDb().users.some((candidate) => candidate.uniEmail === 'newcomer.test@uqu.edu.sa'),
     ).toBe(true);
     // The account is not registered yet: the person claims it when they sign up.
     const added = getMockDb().users.find(
-      (candidate) => candidate.uniEmail === 'newcomer.test@st.uqu.edu.sa',
+      (candidate) => candidate.uniEmail === 'newcomer.test@uqu.edu.sa',
     );
     expect(added?.registered).toBe(false);
   });
@@ -156,7 +156,7 @@ describe('member actions — adding', { timeout: 30_000 }, () => {
     const user = await renderTable(LEAD);
     await user.click(screen.getByRole('button', { name: 'إضافة عضو' }));
     const dialog = await screen.findByRole('dialog', { name: 'إضافة عضو إلى اللجنة' });
-    await user.type(within(dialog).getByLabelText(/البريد الجامعي/), 's441960001@st.uqu.edu.sa');
+    await user.type(within(dialog).getByLabelText(/البريد الجامعي/), 's441960001@uqu.edu.sa');
     await user.type(within(dialog).getByLabelText(/الاسم الكامل/), 'منضم عبر اللجنة');
     await user.click(within(dialog).getByRole('combobox', { name: /الجنس/ }));
     await user.click(await screen.findByRole('option', { name: 'أنثى' }));
@@ -164,7 +164,7 @@ describe('member actions — adding', { timeout: 30_000 }, () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), { timeout: 8000 });
 
     const db = getMockDb();
-    const person = db.users.find((candidate) => candidate.uniEmail === 's441960001@st.uqu.edu.sa');
+    const person = db.users.find((candidate) => candidate.uniEmail === 's441960001@uqu.edu.sa');
     const membership = db.memberships.find((candidate) => candidate.userId === person?.id);
     const type = db.membershipTypes.find((candidate) => candidate.id === membership?.typeId);
     expect(type?.name).toBe('عضو');
@@ -174,19 +174,20 @@ describe('member actions — adding', { timeout: 30_000 }, () => {
     ).toEqual(['لجنة البرمجة']);
   });
 
-  it('refuses an address outside the university on the email field', async () => {
+  it('adds someone whose address is outside the university', async () => {
     const user = await renderTable(OFFICER);
     await user.click(screen.getByRole('button', { name: 'إضافة عضو' }));
     const dialog = await screen.findByRole('dialog', { name: 'إضافة عضو' });
-    await user.type(within(dialog).getByLabelText(/البريد الجامعي/), 'someone@gmail.com');
+    await user.type(within(dialog).getByLabelText(/البريد الجامعي/), 'someone@company.co');
     await user.type(within(dialog).getByLabelText(/الاسم الكامل/), 'شخص من الخارج');
     await user.click(within(dialog).getByRole('button', { name: 'إضافة العضو' }));
-    expect(
-      await within(dialog).findByText(/ينتهي بـ uqu\.edu\.sa/, undefined, { timeout: 8000 }),
-    ).toBeTruthy();
-    // Nothing was written, and the form stays open.
-    expect(getMockDb().users.some((candidate) => candidate.uniEmail === 'someone@gmail.com')).toBe(
-      false,
+    await waitFor(
+      () => {
+        expect(
+          getMockDb().users.some((candidate) => candidate.uniEmail === 'someone@company.co'),
+        ).toBe(true);
+      },
+      { timeout: 8000 },
     );
   });
 
@@ -369,7 +370,7 @@ describe('members page — numbers and table', { timeout: 30_000 }, () => {
   it('copies a member’s email from the button beside it', async () => {
     const user = await renderTable(OFFICER);
     await user.click(screen.getByRole('button', { name: `نسخ بريد ${MEMBER_NAME}` }));
-    expect(await navigator.clipboard.readText()).toBe('s000000019@st.uqu.edu.sa');
+    expect(await navigator.clipboard.readText()).toBe('s000000019@uqu.edu.sa');
   });
 });
 

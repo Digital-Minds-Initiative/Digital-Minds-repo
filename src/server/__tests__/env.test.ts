@@ -4,7 +4,6 @@ import { parseServerEnv } from '../env';
 
 const valid = {
   DATABASE_URL: 'postgresql://user:secret@localhost:5432/digital_minds',
-  ALLOWED_EMAIL_DOMAINS: 'uqu.edu.sa',
 };
 
 /** Everything a production server needs. */
@@ -56,13 +55,13 @@ describe('server environment', () => {
 
   it('names every invalid variable', () => {
     expect(() =>
-      parseServerEnv({ DATABASE_URL: 'mysql://localhost/db', ALLOWED_EMAIL_DOMAINS: '' }),
-    ).toThrow(/DATABASE_URL[\s\S]*ALLOWED_EMAIL_DOMAINS/);
+      parseServerEnv({ DATABASE_URL: 'mysql://localhost/db', APP_ORIGIN: 'not a url' }),
+    ).toThrow(/DATABASE_URL[\s\S]*APP_ORIGIN/);
   });
 });
 
-describe('allowed email domains', () => {
-  it('allows no personal provider unless one is listed', () => {
+describe('providers that refuse a +tag', () => {
+  it('names none unless some are listed', () => {
     expect(parseServerEnv(valid).ALLOWED_PERSONAL_EMAIL_DOMAINS).toEqual([]);
     expect(
       parseServerEnv({ ...valid, ALLOWED_PERSONAL_EMAIL_DOMAINS: '' })
@@ -70,7 +69,7 @@ describe('allowed email domains', () => {
     ).toEqual([]);
   });
 
-  it('reads the providers like ALLOWED_EMAIL_DOMAINS', () => {
+  it('reads a comma-separated list of domains', () => {
     expect(
       parseServerEnv({ ...valid, ALLOWED_PERSONAL_EMAIL_DOMAINS: ' Gmail.com, @outlook.com ,' })
         .ALLOWED_PERSONAL_EMAIL_DOMAINS,
@@ -78,12 +77,6 @@ describe('allowed email domains', () => {
     expect(() => parseServerEnv({ ...valid, ALLOWED_PERSONAL_EMAIL_DOMAINS: 'gmail' })).toThrow(
       /ALLOWED_PERSONAL_EMAIL_DOMAINS/,
     );
-  });
-
-  it('refuses a provider the institutional list already allows', () => {
-    expect(() =>
-      parseServerEnv({ ...valid, ALLOWED_PERSONAL_EMAIL_DOMAINS: 'gmail.com, st.uqu.edu.sa' }),
-    ).toThrow(/ALLOWED_PERSONAL_EMAIL_DOMAINS must not repeat[\s\S]*st\.uqu\.edu\.sa/);
   });
 });
 
@@ -158,8 +151,8 @@ describe('auth and email settings', () => {
       EMAIL_ALLOWLIST: null,
     });
     expect(
-      parseServerEnv({ ...valid, EMAIL_ALLOWLIST: ' A@St.UQU.edu.sa , b@uqu.edu.sa,' }),
-    ).toMatchObject({ EMAIL_ALLOWLIST: ['a@st.uqu.edu.sa', 'b@uqu.edu.sa'] });
+      parseServerEnv({ ...valid, EMAIL_ALLOWLIST: ' A@UQU.edu.sa , b@uqu.edu.sa,' }),
+    ).toMatchObject({ EMAIL_ALLOWLIST: ['a@uqu.edu.sa', 'b@uqu.edu.sa'] });
     expect(() => parseServerEnv({ ...valid, EMAIL_ALLOWLIST: 'a@uqu.edu.sa, nobody' })).toThrow(
       /EMAIL_ALLOWLIST/,
     );

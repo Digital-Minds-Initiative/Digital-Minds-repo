@@ -14,16 +14,17 @@ import {
   type MemberImportIssue,
 } from '@/shared/contracts/members-import';
 import { toLatinDigits } from '@/shared/lib/arabic';
-import { checkEmailAddress, type EmailDomainPolicy } from '@/shared/lib/email-domains';
+import { checkEmailAddress } from '@/shared/lib/email-domains';
 import { parseGender } from '@/shared/lib/gender';
 import { normalizeEntityName, normalizePersonName } from '@/shared/lib/names';
 import { normalizePhone } from '@/shared/lib/phone';
 import { collapseWhitespace } from '@/shared/lib/text';
+import { isZip, readXlsxRows, XlsxArchiveError, type XlsxArchiveProblem } from '@/shared/lib/xlsx';
 
 /*
- * The file half of the CSV import (docs/adr/0021-csv-member-import.md): bytes → rows, with every
- * cell put through the same normalisation as adding one member. It knows nothing about the club,
- * so it is pure apart from the allowed email domains it is handed; what a name means (which
+ * The file half of the import (docs/adr/0021-csv-member-import.md): a CSV or .xlsx file's bytes →
+ * rows, with every cell put through the same normalisation as adding one member. It knows nothing
+ * about the club, so it is pure apart from the email rule's domains it is handed; what a name means (which
  * membership type, which committee, whether the person is already a member) is decided in
  * import-plan.ts.
  *
@@ -87,16 +88,41 @@ function fileError(code: string, message: string, field?: string): ValidationErr
 }
 
 /**
- * Base64 from the request body → the file's text.
- *
- * The bytes are the point of sending base64 rather than a string: Excel on Windows saves Arabic
- * CSV in the system code page (Windows-1256) unless the user picks "CSV UTF-8", and those bytes
- * are not valid UTF-8 — a strict decoder refuses them instead of storing `Ø£Ø­Ù…Ø¯` as somebody's
- * name. "Unicode Text (*.txt)" is UTF-16: with a BOM it is caught by it, and without one by the
- * control characters it decodes into (Arabic in UTF-16LE is a stream of 0x06 bytes). Anything
- * else that is not text at all — a workbook picked by mistake — fails the same two checks.
+ * The request's file → rows. An .xlsx is told apart by its first bytes, not by a name or a type
+ * the client claims; everything else is read as CSV.
  */
-export function decodeImportFile(base64: string): string {
+export async function readImportFile(
+  base64: string,
+  options: { aliasFreeDomains: readonly string[] },
+): Promise<ParsedImportFile> {
+  const bytes = decodeImportBytes(base64);
+  if (!isZip(bytes)) return parseImportFile(decodeImportText(bytes), options);
+  let rows: string[][];
+  try {
+    rows = await readXlsxRows(bytes);
+  } catch (error) {
+    if (error instanceof XlsxArchiveError) throw XLSX_ERRORS[error.problem]();
+    throw error;
+  }
+  return parseImportSheet(rows, options);
+}
+
+const XLSX_ERRORS: Record<XlsxArchiveProblem, () => ValidationError> = {
+  unreadable: () =>
+    fileError('unparsable_xlsx', 'The file could not be read as an Excel workbook.'),
+  too_large: () => fileError('file_too_large', 'The workbook is too large once unpacked.'),
+  too_many_rows: () => tooManyRows(),
+};
+
+function tooManyRows(): ValidationError {
+  return fileError(
+    'too_many_rows',
+    `The file has more than ${String(MEMBER_IMPORT_MAX_ROWS)} rows.`,
+  );
+}
+
+/** Base64 from the request body → the file's bytes, inside the size limit. */
+function decodeImportBytes(base64: string): Buffer {
   const compact = base64.replace(/\s+/g, '');
   if (!BASE64.test(compact)) {
     throw fileError('invalid_base64', 'The file is not valid base64.');
@@ -109,6 +135,24 @@ export function decodeImportFile(base64: string): string {
       `The file is larger than ${String(MEMBER_IMPORT_MAX_BYTES)} bytes.`,
     );
   }
+  return bytes;
+}
+
+/**
+ * Base64 from the request body → a CSV file's text.
+ *
+ * The bytes are the point of sending base64 rather than a string: Excel on Windows saves Arabic
+ * CSV in the system code page (Windows-1256) unless the user picks "CSV UTF-8", and those bytes
+ * are not valid UTF-8 — a strict decoder refuses them instead of storing `Ø£Ø­Ù…Ø¯` as somebody's
+ * name. "Unicode Text (*.txt)" is UTF-16: with a BOM it is caught by it, and without one by the
+ * control characters it decodes into (Arabic in UTF-16LE is a stream of 0x06 bytes). Anything
+ * else that is not text at all — an old .xls workbook, say — fails the same two checks.
+ */
+export function decodeImportFile(base64: string): string {
+  return decodeImportText(decodeImportBytes(base64));
+}
+
+function decodeImportText(bytes: Buffer): string {
   if (isUtf16(bytes)) {
     throw fileError('unsupported_encoding', 'Save the file as UTF-8 CSV, not UTF-16.');
   }
@@ -127,7 +171,7 @@ export function decodeImportFile(base64: string): string {
 function notUtf8(): ValidationError {
   return fileError(
     'unsupported_encoding',
-    'The file is not UTF-8 text. In Excel, save it as "CSV UTF-8 (Comma delimited)".',
+    'The file is not UTF-8 text. In Excel, save it as .xlsx or as "CSV UTF-8 (Comma delimited)".',
   );
 }
 
@@ -208,7 +252,7 @@ function readHeader(header: string[]): { columns: ColumnMap; ignoredColumns: str
  */
 export function parseImportFile(
   text: string,
-  options: { emailPolicy: EmailDomainPolicy },
+  options: { aliasFreeDomains: readonly string[] },
 ): ParsedImportFile {
   assertNotTooManyLines(text);
   const delimiter = sniffDelimiter(text);
@@ -231,32 +275,50 @@ export function parseImportFile(
   }
 
   const [headerRecord, ...dataRecords] = records;
-  if (!headerRecord) throw fileError('empty_file', 'The file has no header row.');
-  const { columns, ignoredColumns } = readHeader(headerRecord.record);
+  return buildRows(
+    headerRecord?.record,
+    // `info.lines` counts every line read, blank ones included, so it is the spreadsheet's own
+    // row number — of the line the row ends on, for the rare row with a quoted newline.
+    dataRecords.map(({ record, info }) => ({ record, line: info.lines })),
+    { delimiter, aliasFreeDomains: options.aliasFreeDomains },
+  );
+}
+
+/** A worksheet's cells → rows. The first row holding anything is the header. */
+function parseImportSheet(
+  cells: string[][],
+  options: { aliasFreeDomains: readonly string[] },
+): ParsedImportFile {
+  const [header, ...data] = cells
+    .map((record, index) => ({ record, line: index + 1 }))
+    .filter(({ record }) => !isBlank(record));
+  // A workbook has no delimiter of its own, so a committees cell takes either separator.
+  return buildRows(header?.record, data, {
+    delimiter: ',',
+    aliasFreeDomains: options.aliasFreeDomains,
+  });
+}
+
+function isBlank(record: string[]): boolean {
+  return record.every((cell) => collapseWhitespace(cell) === EMPTY);
+}
+
+function buildRows(
+  header: string[] | undefined,
+  data: Array<{ record: string[]; line: number }>,
+  context: Omit<RowContext, 'line'>,
+): ParsedImportFile {
+  if (!header) throw fileError('empty_file', 'The file has no header row.');
+  const { columns, ignoredColumns } = readHeader(header);
 
   // Excel writes a line of bare delimiters for a row that was once filled in; that is a blank
   // line, not a row missing every value.
-  const filled = dataRecords.filter(({ record }) =>
-    record.some((cell) => collapseWhitespace(cell) !== EMPTY),
-  );
-  if (filled.length > MEMBER_IMPORT_MAX_ROWS) {
-    throw fileError(
-      'too_many_rows',
-      `The file has more than ${String(MEMBER_IMPORT_MAX_ROWS)} rows.`,
-    );
-  }
+  const filled = data.filter(({ record }) => !isBlank(record));
+  if (filled.length > MEMBER_IMPORT_MAX_ROWS) throw tooManyRows();
 
   return {
     ignoredColumns,
-    rows: filled.map(({ record, info }) =>
-      readRow(record, columns, {
-        // `info.lines` counts every line read, blank ones included, so it is the spreadsheet's
-        // own row number — of the line the row ends on, for the rare row with a quoted newline.
-        line: info.lines,
-        delimiter,
-        emailPolicy: options.emailPolicy,
-      }),
-    ),
+    rows: filled.map(({ record, line }) => readRow(record, columns, { ...context, line })),
   };
 }
 
@@ -279,19 +341,14 @@ function assertNotTooManyLines(text: string): void {
   let lines = 1;
   for (let index = text.indexOf('\n'); index !== -1; index = text.indexOf('\n', index + 1)) {
     lines += 1;
-    if (lines > MAX_LINES) {
-      throw fileError(
-        'too_many_rows',
-        `The file has more than ${String(MEMBER_IMPORT_MAX_ROWS)} rows.`,
-      );
-    }
+    if (lines > MAX_LINES) throw tooManyRows();
   }
 }
 
 interface RowContext {
   line: number;
   delimiter: string;
-  emailPolicy: EmailDomainPolicy;
+  aliasFreeDomains: readonly string[];
 }
 
 function readRow(record: string[], columns: ColumnMap, context: RowContext): ParsedImportRow {
@@ -306,7 +363,7 @@ function readRow(record: string[], columns: ColumnMap, context: RowContext): Par
   };
 
   const fullName = readFullName(cell('fullName'), fail);
-  const uniEmail = readUniEmail(cell('uniEmail'), context.emailPolicy, fail);
+  const uniEmail = readUniEmail(cell('uniEmail'), context.aliasFreeDomains, fail);
   const membershipType = cell('membershipType');
   const committeeNames = readCommittees(cell('committees'), context.delimiter, fail);
 
@@ -330,11 +387,15 @@ function readFullName(value: string, fail: Fail): string | null {
   return name;
 }
 
-function readUniEmail(value: string, policy: EmailDomainPolicy, fail: Fail): string | null {
+function readUniEmail(
+  value: string,
+  aliasFreeDomains: readonly string[],
+  fail: Fail,
+): string | null {
   if (value === EMPTY) return fail('uniEmail', 'required');
   const parsed = universityEmailSchema.safeParse(value);
   if (!parsed.success) return fail('uniEmail', 'invalid_email');
-  const problem = checkEmailAddress(parsed.data, policy);
+  const problem = checkEmailAddress(parsed.data, aliasFreeDomains);
   if (problem) return fail('uniEmail', problem);
   return parsed.data;
 }

@@ -4,11 +4,7 @@ import { randomBytes } from 'node:crypto';
 
 import { z } from 'zod';
 
-import {
-  isAllowedEmailDomain,
-  normalizeEmail,
-  parseEmailDomains,
-} from '@/shared/lib/email-domains';
+import { normalizeEmail, parseEmailDomains } from '@/shared/lib/email-domains';
 import { parseSelfSignup } from '@/shared/lib/self-signup';
 
 /**
@@ -67,15 +63,10 @@ const envSchema = (phase: string | undefined) =>
     .object({
       NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
       DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, error: 'must be a postgresql:// URL' }),
-      ALLOWED_EMAIL_DOMAINS: z
-        .string({ error: 'is required (for example "uqu.edu.sa")' })
-        .transform(parseEmailDomains)
-        .pipe(z.array(domainSchema).min(1, 'must list at least one domain')),
       /**
-       * Public mail providers people may also use (for example "gmail.com, outlook.com"). Unlike
-       * ALLOWED_EMAIL_DOMAINS, only the exact domain is accepted and a `+tag` address is refused
-       * (src/shared/lib/email-domains.ts, docs/adr/0030-personal-email-domains.md).
-       * Unset or blank means none: only the institutional domains.
+       * Public mail providers (for example "gmail.com, outlook.com") where a `+tag` address is
+       * refused. Any domain may hold an account (src/shared/lib/email-domains.ts,
+       * docs/adr/0030-personal-email-domains.md). Unset or blank means no `+tag` is refused.
        */
       ALLOWED_PERSONAL_EMAIL_DOMAINS: z
         .string()
@@ -167,18 +158,6 @@ const envSchema = (phase: string | undefined) =>
       // not for `next build`, which also runs with NODE_ENV=production.
       const productionServer = isProductionServer(env.NODE_ENV, phase);
       const emailTransport = resolveEmailTransport(env.EMAIL_TRANSPORT, productionServer);
-      // The institutional rule is the looser one (subdomains, `+tags`), so a provider listed under
-      // both would quietly lose the personal rules.
-      const overlapping = env.ALLOWED_PERSONAL_EMAIL_DOMAINS.filter((domain) =>
-        isAllowedEmailDomain(`x@${domain}`, env.ALLOWED_EMAIL_DOMAINS),
-      );
-      if (overlapping.length > 0) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['ALLOWED_PERSONAL_EMAIL_DOMAINS'],
-          message: `must not repeat a domain ALLOWED_EMAIL_DOMAINS already allows (${overlapping.join(', ')})`,
-        });
-      }
       if (productionServer) {
         for (const name of ['APP_ORIGIN', 'AUTH_SECRET', 'RESEND_API_KEY'] as const) {
           if (!env[name]) {
@@ -200,7 +179,7 @@ const envSchema = (phase: string | undefined) =>
             code: 'custom',
             path: ['AUTH_SELF_SIGNUP'],
             message:
-              'is required in production: "false" for invite-only sign-in, "true" to let anyone with a university address create an account',
+              'is required in production: "false" for invite-only sign-in, "true" to let anyone with an email address create an account',
           });
         }
         if (env.AUTH_SECRET === DEVELOPMENT_AUTH_SECRET) {

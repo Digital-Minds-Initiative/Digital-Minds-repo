@@ -203,7 +203,7 @@ describe("deleting a person's data", () => {
       data: {
         fullName: 'مسؤول عام آخر',
         searchName: normalizeForSearch('مسؤول عام آخر'),
-        uniEmail: 's900000999@st.uqu.edu.sa',
+        uniEmail: 's900000999@uqu.edu.sa',
         isFullAdmin: true,
         registeredAt: new Date(),
       },
@@ -246,7 +246,7 @@ describe("deleting a person's data", () => {
         'cannot_delete_self',
       );
       await expectForbidden(
-        deletePerson(admin, otherAdminMembership, { uniEmail: 's900000999@st.uqu.edu.sa' }),
+        deletePerson(admin, otherAdminMembership, { uniEmail: 's900000999@uqu.edu.sa' }),
         'cannot_delete_full_admin',
       );
       expect(await rowCounts()).toEqual(before);

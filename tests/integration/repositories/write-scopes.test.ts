@@ -89,7 +89,7 @@ describe('repository writes apply the scope themselves', () => {
       saveMemberChanges(
         membersScope(officerB),
         s.memberships.memberA1,
-        { uniEmail: 's900000888@st.uqu.edu.sa' },
+        { uniEmail: 's900000888@uqu.edu.sa' },
         {
           checkAccount: () => {
             checked += 1;
@@ -167,7 +167,7 @@ describe('repository writes apply the scope themselves', () => {
     const memberships = await db.membership.count();
     const beforeA2 = await committeeRows(s.memberships.memberA2);
     const newPerson = {
-      person: { uniEmail: 's900000321@st.uqu.edu.sa', fullName: 'شخص جديد' },
+      person: { uniEmail: 's900000321@uqu.edu.sa', fullName: 'شخص جديد' },
       profile: {},
       existing: null,
       clubId: s.clubA.id,
@@ -230,7 +230,7 @@ describe('repository writes apply the scope themselves', () => {
       committeeMemberships: await db.committeeMembership.findMany({ orderBy: { id: 'asc' } }),
     };
     const input = {
-      person: { uniEmail: 's900000521@st.uqu.edu.sa', fullName: 'شخص جديد' },
+      person: { uniEmail: 's900000521@uqu.edu.sa', fullName: 'شخص جديد' },
       profile: {},
       clubId: s.clubA.id,
       committeeId: s.committees.a1.id,
@@ -284,7 +284,7 @@ describe('repository writes apply the scope themselves', () => {
       where: { id: s.memberships.removedOfficer },
     });
     const add = {
-      uniEmail: 's900000421@st.uqu.edu.sa',
+      uniEmail: 's900000421@uqu.edu.sa',
       fullName: 'شخص مستورد',
       userId: null,
       membershipTypeId: s.types.a,

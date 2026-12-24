@@ -24,7 +24,7 @@ import {
 
 let s: Scenario;
 let sequence = 0;
-const unknownEmail = () => `s7${String((sequence += 1)).padStart(8, '0')}@st.uqu.edu.sa`;
+const unknownEmail = () => `s7${String((sequence += 1)).padStart(8, '0')}@uqu.edu.sa`;
 
 /** Requests a code and waits for the email the response no longer waits for. */
 async function request(email: string, ip?: string) {

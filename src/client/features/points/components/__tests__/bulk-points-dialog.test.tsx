@@ -37,7 +37,7 @@ const members = (count: number, prefix = 'عضو', offset = 0) =>
   Array.from({ length: count }, (_, index) => ({
     id: `00000000-0000-4000-8000-${String(index + offset).padStart(12, '0')}`,
     fullName: `${prefix} ${index + 1}`,
-    uniEmail: `s${index + offset + 1}@st.uqu.edu.sa`,
+    uniEmail: `s${index + offset + 1}@uqu.edu.sa`,
     phone: index % 2 === 0 ? `+96650000${String(index + offset).padStart(4, '0')}` : null,
   }));
 
@@ -423,19 +423,19 @@ describe('BulkPointsDialog — finding members by email and phone', { timeout: 2
   const firstSalem = {
     id: '00000000-0000-4000-8000-0000000000a1',
     fullName: 'سالم الغامدي',
-    uniEmail: 's4400001@st.uqu.edu.sa',
+    uniEmail: 's4400001@uqu.edu.sa',
     phone: '+966501234567',
   };
   const secondSalem = {
     id: '00000000-0000-4000-8000-0000000000a2',
     fullName: 'سالم الغامدي',
-    uniEmail: 's4400002@st.uqu.edu.sa',
+    uniEmail: 's4400002@uqu.edu.sa',
     phone: null,
   };
   const other = {
     id: '00000000-0000-4000-8000-0000000000a3',
     fullName: 'نورة الحربي',
-    uniEmail: 's4400003@st.uqu.edu.sa',
+    uniEmail: 's4400003@uqu.edu.sa',
     phone: '+966507654321',
   };
   const groups: BulkGroup[] = [
@@ -446,15 +446,15 @@ describe('BulkPointsDialog — finding members by email and phone', { timeout: 2
 
   it('shows each member’s university email under their name, and no phone', () => {
     renderDialog({ groups });
-    expect(emailLine('s4400001@st.uqu.edu.sa')).toBeTruthy();
-    expect(emailLine('s4400002@st.uqu.edu.sa')).toBeTruthy();
+    expect(emailLine('s4400001@uqu.edu.sa')).toBeTruthy();
+    expect(emailLine('s4400002@uqu.edu.sa')).toBeTruthy();
     expect(screen.queryByText('+966501234567')).toBeNull();
     expect(screen.queryByText('+966507654321')).toBeNull();
   });
 
   it('finds a member by email in any case', async () => {
     const { user } = renderDialog({ groups });
-    await user.type(search(), 'S4400003@ST.UQU');
+    await user.type(search(), 'S4400003@UQU');
     expect(screen.getAllByRole('checkbox')).toHaveLength(1);
     expect(screen.getByRole('checkbox', { name: 'نورة الحربي' })).toBeTruthy();
   });
@@ -520,7 +520,7 @@ describe('BulkPointsDialog — finding members by email and phone', { timeout: 2
 
   it('lists a member without a phone, and says so when nobody matches a number', async () => {
     const { user } = renderDialog({ groups });
-    expect(screen.getByText('s4400002@st.uqu.edu.sa')).toBeTruthy();
+    expect(screen.getByText('s4400002@uqu.edu.sa')).toBeTruthy();
     await user.type(search(), '0555555555');
     expect(screen.getByText('لا أحد يطابق هذا البحث.')).toBeTruthy();
   });
@@ -538,7 +538,7 @@ describe('BulkPointsDialog — a club batch found by email', { timeout: 20_000 }
   const alone = {
     id: '00000000-0000-4000-8000-0000000000b2',
     fullName: 'ريم الشهري',
-    uniEmail: 's4400009@st.uqu.edu.sa',
+    uniEmail: 's4400009@uqu.edu.sa',
     phone: null,
   };
 
@@ -546,8 +546,8 @@ describe('BulkPointsDialog — a club batch found by email', { timeout: 20_000 }
     const { user, onSubmit } = renderDialog({
       kind: 'club',
       groups: [
-        { committee: programming, members: [inBoth('s4400008@st.uqu.edu.sa'), alone] },
-        { committee: design, members: [inBoth('s4400008@st.uqu.edu.sa')] },
+        { committee: programming, members: [inBoth('s4400008@uqu.edu.sa'), alone] },
+        { committee: design, members: [inBoth('s4400008@uqu.edu.sa')] },
       ],
     });
     await user.type(screen.getByRole('searchbox', { name: SEARCH }), 'S4400009');

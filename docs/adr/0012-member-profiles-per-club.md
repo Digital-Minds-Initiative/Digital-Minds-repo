@@ -8,7 +8,7 @@
 
 ADR 0002 starts from one rule: one club's personal data (phones, emails) must never reach another club. ADR 0003 keeps one account per person, matched by university email — and that account held everything: name, phone, personal email, college, major, level.
 
-Together they leaked. Any officer or committee lead who knew a student's university email (`s<student number>@st.uqu.edu.sa`, easy to guess) could add that student to their own club, then read — and overwrite — the phone and personal email another club had recorded. The add response also said `created` or `linked`, which told the caller whether an email already had an account.
+Together they leaked. Any officer or committee lead who knew a student's university email (`s<student number>@uqu.edu.sa`, easy to guess) could add that student to their own club, then read — and overwrite — the phone and personal email another club had recorded. The add response also said `created` or `linked`, which told the caller whether an email already had an account.
 
 ## Decision
 

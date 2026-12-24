@@ -33,7 +33,7 @@ async function createPerson(
   options: { admin?: boolean; registered?: boolean } = {},
 ) {
   sequence += 1;
-  const uniEmail = `s9${String(sequence).padStart(8, '0')}@st.uqu.edu.sa`;
+  const uniEmail = `s9${String(sequence).padStart(8, '0')}@uqu.edu.sa`;
   const user = await db.user.create({
     data: {
       fullName,

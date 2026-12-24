@@ -62,7 +62,7 @@ describe('sorting the members list', () => {
       for (const fullName of people) {
         await createMember(admin, clubId, {
           person: {
-            uniEmail: `${crypto.randomUUID().replaceAll('-', '')}@st.uqu.edu.sa`,
+            uniEmail: `${crypto.randomUUID().replaceAll('-', '')}@uqu.edu.sa`,
             fullName,
           },
           profile: {},

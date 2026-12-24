@@ -1,5 +1,5 @@
 /*
- * AUTH_SELF_SIGNUP decides whether anyone with a university address can create an account by
+ * AUTH_SELF_SIGNUP decides whether anyone with an email address can create an account by
  * signing in, or only people who were given a role (docs/adr/0027-invite-only-sign-in.md).
  *
  * The server validates the variable at startup (src/server/env.ts), and a production server

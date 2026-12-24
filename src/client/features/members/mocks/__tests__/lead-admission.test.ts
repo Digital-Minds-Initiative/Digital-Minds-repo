@@ -19,7 +19,7 @@ import { demoId } from '@/shared/demo/ids';
 
 const BASE_URL = 'http://localhost:3000';
 /** ريم leads the design committee of the Computing club (README "Seeded accounts"). */
-const LEAD = 's000000005@st.uqu.edu.sa';
+const LEAD = 's000000005@uqu.edu.sa';
 const lead = createApiClient({
   baseUrl: BASE_URL,
   headers: { cookie: `${DEV_ACTOR_COOKIE}=${encodeURIComponent(LEAD)}` },

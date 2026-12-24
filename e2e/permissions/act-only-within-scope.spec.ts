@@ -59,7 +59,7 @@ const newPerson = () => {
   const n = Math.floor(Math.random() * 1e8)
     .toString()
     .padStart(8, '0');
-  return { uniEmail: `s9${n}@st.uqu.edu.sa`, fullName: 'شخص تجربة الصلاحيات' };
+  return { uniEmail: `s9${n}@uqu.edu.sa`, fullName: 'شخص تجربة الصلاحيات' };
 };
 
 const points = { amount: 5, reason: 'تجربة صلاحيات', workDate: todayInAppTimeZone() };

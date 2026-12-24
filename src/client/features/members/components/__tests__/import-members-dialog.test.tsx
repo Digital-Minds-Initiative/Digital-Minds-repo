@@ -8,6 +8,7 @@ import type * as ApiClientModule from '@/client/lib/api-client';
 import { getMockDb, resetMockDb } from '@/client/mocks/db';
 import { server } from '@/client/mocks/node';
 import { MEMBER_IMPORT_MAX_BYTES } from '@/shared/contracts/members-import';
+import { workbookBytes } from '@tests/utils/import-file';
 import { renderWithProviders } from '@tests/utils/render';
 
 import { ImportMembersDialog } from '../import-members-dialog';
@@ -35,9 +36,9 @@ vi.mock('@/i18n/navigation', () => ({
 }));
 
 /** Officer of نادي الحاسبات. */
-const OFFICER = 's000000001@st.uqu.edu.sa';
+const OFFICER = 's000000001@uqu.edu.sa';
 /** An active member of نادي الحاسبات, whose stored name differs from the one used below. */
-const EXISTING = 's000000010@st.uqu.edu.sa';
+const EXISTING = 's000000010@uqu.edu.sa';
 
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' });
@@ -53,7 +54,7 @@ beforeEach(() => resetMockDb());
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
-const NEW_EMAIL = 's999000001@st.uqu.edu.sa';
+const NEW_EMAIL = 's999000001@uqu.edu.sa';
 const HEADER = 'الاسم الكامل,البريد الجامعي,الجوال,نوع العضوية,اللجان';
 const FILE = [
   HEADER,
@@ -61,7 +62,7 @@ const FILE = [
   `اسم مختلف تماماً,${EXISTING},,,`,
   'بدون بريد صالح,not-an-email,,,',
   `سعد التجربة مكرر,${NEW_EMAIL},,,`,
-  's999000002@st.uqu.edu.sa,s999000002@st.uqu.edu.sa,,,لجنة غير موجودة',
+  's999000002@uqu.edu.sa,s999000002@uqu.edu.sa,,,لجنة غير موجودة',
 ].join('\n');
 
 function renderDialog() {
@@ -147,6 +148,23 @@ describe('ImportMembersDialog — the preview', { timeout: 30_000 }, () => {
     expect(screen.getByText(/عمود غريب/)).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'اختيار ملف آخر' }));
     expect(screen.getByRole('button', { name: 'معاينة الملف' })).toBeTruthy();
+  });
+});
+
+describe('ImportMembersDialog — an Excel workbook', { timeout: 30_000 }, () => {
+  it('takes an .xlsx file and previews its rows', async () => {
+    const { user } = renderDialog();
+    expect(fileInput().accept).toContain('.xlsx');
+    const bytes = await workbookBytes([
+      ['الاسم الكامل', 'البريد الجامعي', 'الجوال'],
+      ['سعد التجربة', 'saad@company.co', 501234567],
+    ]);
+    await user.upload(fileInput(), new File([new Uint8Array(bytes)], 'members.xlsx'));
+    await user.click(await screen.findByRole('button', { name: 'معاينة الملف' }));
+    const table = await screen.findByRole('table', { name: 'صفوف الملف' }, { timeout: 8000 });
+
+    expect(summary('add')).toBe('1');
+    expect(within(table).getByText('saad@company.co')).toBeTruthy();
   });
 });
 
@@ -253,7 +271,7 @@ describe('ImportMembersDialog — confirming', { timeout: 30_000 }, () => {
 
 describe('ImportMembersDialog — into a committee', { timeout: 30_000 }, () => {
   /** Leads لجنة البرمجة in نادي الحاسبات. */
-  const LEAD = 's000000004@st.uqu.edu.sa';
+  const LEAD = 's000000004@uqu.edu.sa';
 
   function renderForLead(committees: Array<{ id: string; name: string; clubName: string }>) {
     actor.email = LEAD;
@@ -275,8 +293,8 @@ describe('ImportMembersDialog — into a committee', { timeout: 30_000 }, () => 
       user,
       [
         HEADER,
-        `منضم للجنة,s999000101@st.uqu.edu.sa,,عضو فعال,`,
-        `في لجنة أخرى,s999000102@st.uqu.edu.sa,,,لجنة التصميم`,
+        `منضم للجنة,s999000101@uqu.edu.sa,,عضو فعال,`,
+        `في لجنة أخرى,s999000102@uqu.edu.sa,,,لجنة التصميم`,
       ].join('\n'),
     );
     expect(screen.getByRole('note').textContent).toMatch(/تجاهلنا عمود «نوع العضوية»/);

@@ -19,7 +19,7 @@ describe('the shared account', () => {
   let officerA: Actor;
 
   let sequence = 0;
-  const newEmail = () => `s74${String((sequence += 1)).padStart(7, '0')}@st.uqu.edu.sa`;
+  const newEmail = () => `s74${String((sequence += 1)).padStart(7, '0')}@uqu.edu.sa`;
 
   /** An account nobody has signed in with, as an admin or an import creates one. */
   const person = async (options: { fullAdmin?: boolean } = {}) => {

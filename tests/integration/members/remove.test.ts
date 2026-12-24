@@ -35,7 +35,7 @@ describe('removing a member', () => {
   let sequence = 0;
   const newPerson = (fullName = 'طالب للإزالة') => {
     sequence += 1;
-    return { uniEmail: `s74${String(sequence).padStart(7, '0')}@st.uqu.edu.sa`, fullName };
+    return { uniEmail: `s74${String(sequence).padStart(7, '0')}@uqu.edu.sa`, fullName };
   };
 
   /** A member of club A in both of its committees, with points in each. */

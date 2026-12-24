@@ -397,6 +397,19 @@ describe('exporting members', () => {
       expect(row?.[4]).toBeInstanceOf(Date);
     });
 
+    it('re-imports: the exported .xlsx itself passes the import preview', async () => {
+      const file = await exportMembers(
+        officerA,
+        s.clubA.id,
+        body({ columns: [...memberExportColumns] }),
+      );
+      const preview = await previewMemberImport(officerA, s.clubA.id, {
+        file: Buffer.from(file.data).toString('base64'),
+      });
+      expect(preview.summary.total).toBeGreaterThan(0);
+      expect(preview.summary).toMatchObject({ existing: preview.summary.total, invalid: 0 });
+    });
+
     it('re-imports: the first sheet saved as CSV UTF-8 passes the import preview', async () => {
       const file = await exportMembers(
         officerA,
@@ -433,7 +446,7 @@ describe('exporting members', () => {
           data: {
             fullName: evil,
             searchName: normalizeForSearch(evil),
-            uniEmail: `evil${String(Date.now())}@st.uqu.edu.sa`,
+            uniEmail: `evil${String(Date.now())}@uqu.edu.sa`,
           },
         });
         const membership = await db.membership.create({
@@ -511,7 +524,7 @@ describe('exporting members', () => {
       const users = Array.from({ length: 5001 }, (_, index) => ({
         fullName: `طالب ${String(index)}`,
         searchName: normalizeForSearch(`طالب ${String(index)}`),
-        uniEmail: `big${stamp}${String(index).padStart(5, '0')}@st.uqu.edu.sa`,
+        uniEmail: `big${stamp}${String(index).padStart(5, '0')}@uqu.edu.sa`,
       }));
       await db.user.createMany({ data: users });
       const created = await db.user.findMany({

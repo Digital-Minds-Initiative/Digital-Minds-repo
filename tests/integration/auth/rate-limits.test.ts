@@ -12,7 +12,7 @@ import { auth, codeRejection, emailsTo, errorOf, lastCodeFor } from '@tests/util
  */
 
 let sequence = 0;
-const newEmail = () => `s6${String((sequence += 1)).padStart(8, '0')}@st.uqu.edu.sa`;
+const newEmail = () => `s6${String((sequence += 1)).padStart(8, '0')}@uqu.edu.sa`;
 let ipSequence = 0;
 const newIp = () => `203.0.113.${(ipSequence += 1)}`;
 

@@ -33,10 +33,10 @@ vi.mock('@/i18n/navigation', () => ({
 }));
 
 const ADMIN = 'demo-staff-01@uqu.edu.sa';
-const OFFICER = 's000000001@st.uqu.edu.sa';
-const LEAD = 's000000004@st.uqu.edu.sa';
+const OFFICER = 's000000001@uqu.edu.sa';
+const LEAD = 's000000004@uqu.edu.sa';
 /** A registered member with no role. */
-const MEMBER = 's000000011@st.uqu.edu.sa';
+const MEMBER = 's000000011@uqu.edu.sa';
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 beforeEach(() => resetMockDb());

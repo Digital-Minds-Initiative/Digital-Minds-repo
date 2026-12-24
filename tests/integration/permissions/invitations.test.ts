@@ -34,7 +34,7 @@ let sequence = 0;
 async function addedToA1({ registered = false } = {}) {
   sequence += 1;
   const fullName = `مدعو ${sequence}`;
-  const uniEmail = `s6${String(sequence).padStart(8, '0')}@st.uqu.edu.sa`;
+  const uniEmail = `s6${String(sequence).padStart(8, '0')}@uqu.edu.sa`;
   const user = await db.user.create({
     data: {
       fullName,

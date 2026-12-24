@@ -12,7 +12,6 @@ import {
   verifyOtpEndpoint,
   type OtpRejection,
 } from '@/shared/contracts/auth';
-import { isAllowedEmailDomain } from '@/shared/lib/email-domains';
 
 import { buildMeFixture, mockSignInStep, registerMockUser } from './fixtures';
 
@@ -34,8 +33,6 @@ export { buildMeFixture } from './fixtures';
  */
 
 const MOCK_SIGN_IN_COOKIE = 'dm-mock-sign-in';
-/** Matches ALLOWED_EMAIL_DOMAINS in .env.example. */
-const MOCK_EMAIL_DOMAINS = ['uqu.edu.sa'];
 const MOCK_CODES: Record<string, OtpRejection | 'ok'> = {
   '123456': 'ok',
   '000000': 'invalid_code',
@@ -53,17 +50,6 @@ const lastRequested = new Map<string, number>();
 const cookie = (name: string, value: string) => `${name}=${value}; Path=/; SameSite=Lax`;
 const clearCookie = (name: string) => `${name}=; Path=/; Max-Age=0; SameSite=Lax`;
 
-const domainNotAllowed = () =>
-  mockError('VALIDATION_FAILED', 'Use a university email.', {
-    issues: [
-      {
-        path: ['body', 'email'],
-        code: 'email_domain_not_allowed',
-        message: 'Use a university email.',
-      },
-    ],
-  });
-
 export const authHandlers = [
   mockEndpoint(meEndpoint, ({ cookies }) => {
     const db = getMockDb();
@@ -73,7 +59,6 @@ export const authHandlers = [
   }),
 
   mockEndpoint(requestOtpEndpoint, ({ body }) => {
-    if (!isAllowedEmailDomain(body.email, MOCK_EMAIL_DOMAINS)) return domainNotAllowed();
     const waitedMs = Date.now() - (lastRequested.get(body.email) ?? 0);
     if (waitedMs < OTP_RESEND_COOLDOWN_SECONDS * 1000) {
       return mockError('RATE_LIMITED', 'Too many requests.', {
@@ -86,7 +71,6 @@ export const authHandlers = [
   }),
 
   mockEndpoint(verifyOtpEndpoint, ({ body }) => {
-    if (!isAllowedEmailDomain(body.email, MOCK_EMAIL_DOMAINS)) return domainNotAllowed();
     const outcome = MOCK_CODES[body.code] ?? 'invalid_code';
     if (outcome !== 'ok') {
       return mockError('VALIDATION_FAILED', 'The sign-in code was not accepted.', {

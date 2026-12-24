@@ -106,7 +106,7 @@ test.describe('deleting a committee', () => {
 test.describe("deleting a person's data", () => {
   test('a full admin deletes it from the member file after typing the email', async ({ page }) => {
     await actAs(page, persona.admin);
-    const uniEmail = `s9${stamp()}01@st.uqu.edu.sa`;
+    const uniEmail = `s9${stamp()}01@uqu.edu.sa`;
     const fullName = `شخص للحذف ${stamp()}`;
     const member = await ok<Member>(
       await apiAs(page).post(`/api/v1/clubs/${world.clubId(club.tuwaiq)}/members`, {

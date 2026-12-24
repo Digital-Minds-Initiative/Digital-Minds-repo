@@ -150,20 +150,20 @@ Other things to try:
 | Persona                | Name                    | University email           | Role and scope                                                                                     |
 | ---------------------- | ----------------------- | -------------------------- | -------------------------------------------------------------------------------------------------- |
 | Full admin             | عبدالله محمد الغامدي    | `demo-staff-01@uqu.edu.sa` | Everything, in every club.                                                                         |
-| Officer — Computing    | سارة عبدالرحمن القحطاني | `s000000001@st.uqu.edu.sa` | Everything in نادي الحاسبات.                                                                       |
-| Officer — Tuwaiq       | فهد سعد العنزي          | `s000000002@st.uqu.edu.sa` | Everything in نادي طويق.                                                                           |
-| **Mixed roles**        | نورة خالد الحربي        | `s000000003@st.uqu.edu.sa` | Officer of نادي الحاسبات; plain member of نادي طويق (in التطوير and المحتوى). Sees only Computing. |
-| **Mixed roles**        | عبدالرحمن فيصل القرشي   | `s000000007@st.uqu.edu.sa` | Lead of Tuwaiq / التطوير; plain member of Computing / البرمجة.                                     |
-| Lead                   | محمد عبدالله العتيبي    | `s000000004@st.uqu.edu.sa` | Lead of Computing / البرمجة (also a member of التصميم).                                            |
-| Lead                   | ريم ناصر الشهري         | `s000000005@st.uqu.edu.sa` | Lead of Computing / التصميم.                                                                       |
-| Lead of two committees | خالد إبراهيم المالكي    | `s000000006@st.uqu.edu.sa` | Lead of Computing / الفعاليات and الإعلام.                                                         |
-| Co-lead                | إبراهيم يوسف الصاعدي    | `s000000010@st.uqu.edu.sa` | Second lead of Computing / البرمجة.                                                                |
-| Lead                   | جود سلطان الأحمدي       | `s000000008@st.uqu.edu.sa` | Lead of Tuwaiq / المحتوى.                                                                          |
-| Lead                   | ماجد حسن السلمي         | `s000000009@st.uqu.edu.sa` | Lead of Tuwaiq / العلاقات العامة.                                                                  |
-| Member of both clubs   | يوسف علي الشمراني       | `s000000015@st.uqu.edu.sa` | Plain member; no dashboard access.                                                                 |
-| Plain member           | فيصل أحمد الدوسري       | `s000000011@st.uqu.edu.sa` | Plain member of two committees; no dashboard access.                                               |
-| Removed                | منى سعيد الحازمي        | `s000000018@st.uqu.edu.sa` | Removed from Computing (was a design lead — rights gone); still a member of Tuwaiq.                |
-| No memberships         | مشاعل راشد اليامي       | `s000000027@st.uqu.edu.sa` | Registered, in no club.                                                                            |
+| Officer — Computing    | سارة عبدالرحمن القحطاني | `s000000001@uqu.edu.sa`    | Everything in نادي الحاسبات.                                                                       |
+| Officer — Tuwaiq       | فهد سعد العنزي          | `s000000002@uqu.edu.sa`    | Everything in نادي طويق.                                                                           |
+| **Mixed roles**        | نورة خالد الحربي        | `s000000003@uqu.edu.sa`    | Officer of نادي الحاسبات; plain member of نادي طويق (in التطوير and المحتوى). Sees only Computing. |
+| **Mixed roles**        | عبدالرحمن فيصل القرشي   | `s000000007@uqu.edu.sa`    | Lead of Tuwaiq / التطوير; plain member of Computing / البرمجة.                                     |
+| Lead                   | محمد عبدالله العتيبي    | `s000000004@uqu.edu.sa`    | Lead of Computing / البرمجة (also a member of التصميم).                                            |
+| Lead                   | ريم ناصر الشهري         | `s000000005@uqu.edu.sa`    | Lead of Computing / التصميم.                                                                       |
+| Lead of two committees | خالد إبراهيم المالكي    | `s000000006@uqu.edu.sa`    | Lead of Computing / الفعاليات and الإعلام.                                                         |
+| Co-lead                | إبراهيم يوسف الصاعدي    | `s000000010@uqu.edu.sa`    | Second lead of Computing / البرمجة.                                                                |
+| Lead                   | جود سلطان الأحمدي       | `s000000008@uqu.edu.sa`    | Lead of Tuwaiq / المحتوى.                                                                          |
+| Lead                   | ماجد حسن السلمي         | `s000000009@uqu.edu.sa`    | Lead of Tuwaiq / العلاقات العامة.                                                                  |
+| Member of both clubs   | يوسف علي الشمراني       | `s000000015@uqu.edu.sa`    | Plain member; no dashboard access.                                                                 |
+| Plain member           | فيصل أحمد الدوسري       | `s000000011@uqu.edu.sa`    | Plain member of two committees; no dashboard access.                                               |
+| Removed                | منى سعيد الحازمي        | `s000000018@uqu.edu.sa`    | Removed from Computing (was a design lead — rights gone); still a member of Tuwaiq.                |
+| No memberships         | مشاعل راشد اليامي       | `s000000027@uqu.edu.sa`    | Registered, in no club.                                                                            |
 
 Four more people (رهف، تركي، سلمان، ليان) were added by admins but have **not registered**, so they appear in member lists but cannot be selected as the current user — exactly like real unregistered accounts.
 
@@ -173,7 +173,7 @@ Four more people (رهف، تركي، سلمان، ليان) were added by admin
 - From the command line: send the `X-Dev-Actor` header with the university email:
 
   ```bash
-  curl -H "X-Dev-Actor: s000000001@st.uqu.edu.sa" "http://localhost:3000/api/v1/members?pageSize=5"
+  curl -H "X-Dev-Actor: s000000001@uqu.edu.sa" "http://localhost:3000/api/v1/members?pageSize=5"
   ```
 
 The switcher needs `DEV_ACTOR_SWITCHER=true` in `.env` (the default in `.env.example`) and only works with `pnpm dev` and in tests: it is compiled out of production builds, and a production server refuses to start with the flag set. A real session (below) always wins over the switcher.
@@ -191,17 +191,17 @@ The switcher needs `DEV_ACTOR_SWITCHER=true` in `.env` (the default in `.env.exa
 
   With `resend` and no key the app refuses to start and names the missing variable, rather than failing on the first sign-in. The sender's domain must be verified in Resend, or Resend refuses the message (the request answers a 500 and the server log says `Resend refused the email (HTTP 403)`). Tests always use the console sender, whatever `.env.local` says.
 
-**Invite-only sign-in, locally.** `AUTH_SELF_SIGNUP` is `true` in development unless you set it, so any `@uqu.edu.sa` address can sign in and create an account. Production runs with `false` ([ADR 0027](docs/adr/0027-invite-only-sign-in.md)). To try that, put `AUTH_SELF_SIGNUP=false` in `.env.local` and restart `pnpm dev`. Then only full admins, club officers and committee leads get a code; any other address gets the same answer and nothing is printed. «إنشاء حساب» disappears and `/register` redirects to `/login`. Giving a role to someone who has never signed in prints their invitation email in the same terminal.
+**Invite-only sign-in, locally.** `AUTH_SELF_SIGNUP` is `true` in development unless you set it, so any email address can sign in and create an account. Production runs with `false` ([ADR 0027](docs/adr/0027-invite-only-sign-in.md)). To try that, put `AUTH_SELF_SIGNUP=false` in `.env.local` and restart `pnpm dev`. Then only full admins, club officers and committee leads get a code; any other address gets the same answer and nothing is printed. «إنشاء حساب» disappears and `/register` redirects to `/login`. Giving a role to someone who has never signed in prints their invitation email in the same terminal.
 
-Until the sign-in screens exist, use curl (any seeded email, or any `@uqu.edu.sa` address to try the new-person flow):
+Until the sign-in screens exist, use curl (any seeded email, or any other address to try the new-person flow):
 
 ```bash
 # 1. Ask for a code. Every POST needs an Origin equal to APP_ORIGIN (http://localhost:3000 by default).
-curl -X POST http://localhost:3000/api/v1/auth/otp/request   -H "Origin: http://localhost:3000" -H "Content-Type: application/json"   -d '{"email":"s000000001@st.uqu.edu.sa"}'
+curl -X POST http://localhost:3000/api/v1/auth/otp/request   -H "Origin: http://localhost:3000" -H "Content-Type: application/json"   -d '{"email":"s000000001@uqu.edu.sa"}'
 
-# 2. The pnpm dev terminal shows:  [dev email] to s44***@st.uqu.edu.sa — رمز الدخول إلى Digital Minds … رمز الدخول: 123456
+# 2. The pnpm dev terminal shows:  [dev email] to s44***@uqu.edu.sa — رمز الدخول إلى Digital Minds … رمز الدخول: 123456
 #    Send it back and keep the session cookie:
-curl -X POST http://localhost:3000/api/v1/auth/otp/verify -c cookies.txt   -H "Origin: http://localhost:3000" -H "Content-Type: application/json"   -d '{"email":"s000000001@st.uqu.edu.sa","code":"123456"}'
+curl -X POST http://localhost:3000/api/v1/auth/otp/verify -c cookies.txt   -H "Origin: http://localhost:3000" -H "Content-Type: application/json"   -d '{"email":"s000000001@uqu.edu.sa","code":"123456"}'
 # → {"step":"signed_in"}   (an unregistered persona gets "confirm_name", a new address "enter_name":
 #    finish with POST /api/v1/auth/profile/name {"fullName":"…"} using -b cookies.txt -c cookies.txt)
 
@@ -222,7 +222,7 @@ Frontend work does not need PostgreSQL. Set one flag and every `/api/v1` request
 NEXT_PUBLIC_API_MOCKING=enabled
 ```
 
-Restart `pnpm dev` after changing it. Pick an account from **«حساب التجربة»** as usual. The sign-in endpoints are mocked too: code `123456` is accepted (`000000` → wrong code, `111111` → expired, `222222` → too many attempts); a seeded registered account is signed in, the unregistered ones are asked to confirm their name, any other `@uqu.edu.sa` address to enter one. Mock handlers live with each client feature (`src/client/features/<module>/mocks/`) and every response is validated against the module's contract, so a mock cannot drift from the real API. The flag is ignored by production builds.
+Restart `pnpm dev` after changing it. Pick an account from **«حساب التجربة»** as usual. The sign-in endpoints are mocked too: code `123456` is accepted (`000000` → wrong code, `111111` → expired, `222222` → too many attempts); a seeded registered account is signed in, the unregistered ones are asked to confirm their name, any other address to enter one. Mock handlers live with each client feature (`src/client/features/<module>/mocks/`) and every response is validated against the module's contract, so a mock cannot drift from the real API. The flag is ignored by production builds.
 
 ---
 
@@ -248,7 +248,7 @@ Restart `pnpm dev` after changing it. Pick an account from **«حساب التج
 | `pnpm db:generate`      | Regenerates the Prisma client (runs automatically after `pnpm install`).                                                             |
 | `pnpm db:backup`        | Encrypted `pg_dump` of a hosted database ([§12.9](#129-backups)).                                                                    |
 | `pnpm db:restore`       | Restores such a backup into a database, after you type its host ([§12.9](#129-backups)).                                             |
-| `pnpm admin:grant`      | Makes a university address a full admin, creating the account if needed ([§12.6](#126-first-deploy)).                                |
+| `pnpm admin:grant`      | Makes an email address a full admin, creating the account if needed ([§12.6](#126-first-deploy)).                                    |
 | `pnpm measure:bulk`     | Times concurrent full-size bulk-points batches against dev, before raising the limit ([§12.10](#1210-measuring-bulk-points-on-dev)). |
 | `pnpm storybook`        | Design system and components at http://localhost:6006. `pnpm storybook:build` builds it statically.                                  |
 
@@ -535,7 +535,6 @@ The same names in **Production** and **Preview**. The app refuses to start, nami
 | Variable                         | Production                                                         | Preview (dev)                                       |
 | -------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------- |
 | `DATABASE_URL`                   | production **pooled** URL, `digital_minds_app`                     | dev **pooled** URL, `digital_minds_app`             |
-| `ALLOWED_EMAIL_DOMAINS`          | `uqu.edu.sa`                                                       | `uqu.edu.sa`                                        |
 | `ALLOWED_PERSONAL_EMAIL_DOMAINS` | `gmail.com,outlook.com,hotmail.com,live.com,outlook.sa,hotmail.sa` | the same                                            |
 | `APP_ORIGIN`                     | `https://digitalmindsint.org`                                      | `https://dev.digitalmindsint.org`                   |
 | `AUTH_SECRET`                    | the production secret                                              | the dev secret                                      |
@@ -590,15 +589,15 @@ Vercel shows each domain as _Valid Configuration_ once DNS has propagated (minut
 4. **Make yourself a full admin**, on dev and on production. The full-admin flag cannot be granted through the website. With that environment's direct URL:
 
    ```bash
-   ( read -rsp 'direct URL: ' DIRECT_URL && export DIRECT_URL && pnpm admin:grant s44xxxxxxx@st.uqu.edu.sa --name "الاسم الكامل" )
+   ( read -rsp 'direct URL: ' DIRECT_URL && export DIRECT_URL && pnpm admin:grant s44xxxxxxx@uqu.edu.sa --name "الاسم الكامل" )
    ```
 
    ```powershell
    $env:DIRECT_URL = Get-Clipboard   # with that environment's direct URL copied
-   try { pnpm admin:grant s44xxxxxxx@st.uqu.edu.sa --name "الاسم الكامل" } finally { Remove-Item Env:DIRECT_URL }
+   try { pnpm admin:grant s44xxxxxxx@uqu.edu.sa --name "الاسم الكامل" } finally { Remove-Item Env:DIRECT_URL }
    ```
 
-   It prints the database (host and `app.environment`) and what it did: _Created and granted_, _Granted_ or _No change_. `--name` is needed only for an address with no account yet; it is the name you confirm at your first sign-in. Seeding dev again wipes this, so run it again after every seed. On dev your address must also be in `EMAIL_ALLOWLIST`, or the code is never sent. The demo personas cannot sign in on dev: their addresses (`s000000001@st.uqu.edu.sa`, `demo-staff-01@uqu.edu.sa`…) are deliberately ones no person has.
+   It prints the database (host and `app.environment`) and what it did: _Created and granted_, _Granted_ or _No change_. `--name` is needed only for an address with no account yet; it is the name you confirm at your first sign-in. Seeding dev again wipes this, so run it again after every seed. On dev your address must also be in `EMAIL_ALLOWLIST`, or the code is never sent. The demo personas cannot sign in on dev: their addresses (`s000000001@uqu.edu.sa`, `demo-staff-01@uqu.edu.sa`…) are deliberately ones no person has.
 
 5. Run the smoke test (§12.7) on dev, then on production.
 

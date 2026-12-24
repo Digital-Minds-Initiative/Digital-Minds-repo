@@ -37,7 +37,7 @@ export const httpStatusByErrorCode: Record<ErrorCode, number> = {
 const validationIssueSchema = z.object({
   /** First segment is where the problem is (`params`, `query` or `body`), then the field path. */
   path: z.array(z.union([z.string(), z.number()])),
-  /** Machine-readable: a Zod issue code (`too_small`, …) or a domain code (`email_domain_not_allowed`). */
+  /** Machine-readable: a Zod issue code (`too_small`, …) or a domain code (`email_alias_not_allowed`). */
   code: z.string(),
   message: z.string(),
 });

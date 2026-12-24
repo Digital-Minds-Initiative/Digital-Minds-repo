@@ -24,7 +24,7 @@ describe('otpCodeSchema', () => {
 
   it('normalises the email and the code in the verify body', () => {
     expect(
-      verifyOtpEndpoint.body.parse({ email: ' S443001234@ST.UQU.EDU.SA ', code: '٠١٢ ٣٤٥' }),
-    ).toEqual({ email: 's443001234@st.uqu.edu.sa', code: '012345' });
+      verifyOtpEndpoint.body.parse({ email: ' S443001234@UQU.EDU.SA ', code: '٠١٢ ٣٤٥' }),
+    ).toEqual({ email: 's443001234@uqu.edu.sa', code: '012345' });
   });
 });

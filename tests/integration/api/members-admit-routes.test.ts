@@ -16,7 +16,7 @@ describe('POST /api/v1/committees/:committeeId/members', () => {
   let sequence = 0;
   const newPerson = () => {
     sequence += 1;
-    return { uniEmail: `s74${String(sequence).padStart(7, '0')}@st.uqu.edu.sa`, fullName: 'لمى' };
+    return { uniEmail: `s74${String(sequence).padStart(7, '0')}@uqu.edu.sa`, fullName: 'لمى' };
   };
 
   const admit = (committeeId: string, body: unknown, actor?: string) =>

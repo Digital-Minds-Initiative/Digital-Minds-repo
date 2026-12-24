@@ -30,10 +30,10 @@ afterEach(() => {
 afterAll(() => server.close());
 
 // The mocks keep a resend cooldown per address, so tests that do not finish the sign-in use their own.
-const REGISTERED = 's000000001@st.uqu.edu.sa';
-const FOR_WRONG_CODE = 's000000002@st.uqu.edu.sa';
-const FOR_EXPIRED_CODE = 's000000003@st.uqu.edu.sa';
-const UNREGISTERED = 's000000016@st.uqu.edu.sa';
+const REGISTERED = 's000000001@uqu.edu.sa';
+const FOR_WRONG_CODE = 's000000002@uqu.edu.sa';
+const FOR_EXPIRED_CODE = 's000000003@uqu.edu.sa';
+const UNREGISTERED = 's000000016@uqu.edu.sa';
 
 async function requestCode(email: string) {
   const user = userEvent.setup();
@@ -44,9 +44,9 @@ async function requestCode(email: string) {
 }
 
 describe('SignInFlow (against the MSW mocks)', () => {
-  it('shows the server refusal of a non-university address on the email field', async () => {
-    await requestCode('someone@gmail.com');
-    expect(await screen.findByText(/ينتهي بـ uqu\.edu\.sa/)).toBeTruthy();
+  it('sends a code to an address outside the university', async () => {
+    await requestCode('someone@company.co');
+    expect(await screen.findByLabelText(/رمز التأكيد/)).toBeTruthy();
   });
 
   it('signs a registered person in after the code and opens the dashboard', async () => {
@@ -127,7 +127,7 @@ describe('SignInFlow with sign-up off (invite-only, ADR 0027)', () => {
 
   it('says the same after asking for a code, whoever the address is', async () => {
     const texts: string[] = [];
-    for (const email of ['s000000004@st.uqu.edu.sa', 's449999999@st.uqu.edu.sa']) {
+    for (const email of ['s000000004@uqu.edu.sa', 's449999999@uqu.edu.sa']) {
       const user = userEvent.setup();
       const view = renderWithProviders(<SignInFlow mode="login" selfSignup={false} />);
       await user.type(await screen.findByLabelText(/البريد الجامعي/), email);

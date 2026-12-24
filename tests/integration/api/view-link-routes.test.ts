@@ -64,7 +64,7 @@ beforeAll(async () => {
     data: {
       fullName: 'سارة القحطاني',
       searchName: normalizeForSearch('سارة القحطاني'),
-      uniEmail: 'public.view.routes@st.uqu.edu.sa',
+      uniEmail: 'public.view.routes@uqu.edu.sa',
       registeredAt: new Date(),
     },
     select: { id: true, publicId: true },
@@ -274,7 +274,7 @@ describe('the public endpoints', () => {
       for (const secret of [
         '+966500000123',
         'sara.private@example.com',
-        'public.view.routes@st.uqu.edu.sa',
+        'public.view.routes@uqu.edu.sa',
         'كلية الحاسب',
         'هندسة برمجيات',
         'FEMALE',

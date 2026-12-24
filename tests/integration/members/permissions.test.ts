@@ -36,7 +36,7 @@ describe('member permissions', () => {
   const newPerson = () => {
     sequence += 1;
     return {
-      uniEmail: `s71${String(sequence).padStart(7, '0')}@st.uqu.edu.sa`,
+      uniEmail: `s71${String(sequence).padStart(7, '0')}@uqu.edu.sa`,
       fullName: 'شخص للاختبار',
     };
   };

@@ -8,7 +8,7 @@ import { TypedConfirmDialog } from './typed-confirm-dialog';
 
 function TypedConfirmDemo({ email = false }: { email?: boolean }) {
   const [open, setOpen] = useState(false);
-  const expected = email ? 's442000001@st.uqu.edu.sa' : 'لجنة التقنية';
+  const expected = email ? 's442000001@uqu.edu.sa' : 'لجنة التقنية';
   return (
     <>
       <Button variant="danger" onClick={() => setOpen(true)}>

@@ -40,7 +40,7 @@ describe('archiving', () => {
 
   const query = (input: Record<string, unknown> = {}) => includeArchivedQuerySchema.parse(input);
   const newPerson = () => ({
-    uniEmail: `${crypto.randomUUID().replaceAll('-', '')}@st.uqu.edu.sa`,
+    uniEmail: `${crypto.randomUUID().replaceAll('-', '')}@uqu.edu.sa`,
     fullName: 'طالب جديد',
   });
 

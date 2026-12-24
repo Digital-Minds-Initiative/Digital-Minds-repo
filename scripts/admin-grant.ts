@@ -14,7 +14,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 
 import { databaseEnvironment, describeDatabase, scriptDatabaseUrl } from './lib/database-target';
 import { PrismaClient } from '../src/server/db/generated/client';
-import { personNameSchema } from '../src/shared/contracts/core/fields';
+import { personNameSchema, universityEmailSchema } from '../src/shared/contracts/core/fields';
 import { normalizeForSearch } from '../src/shared/lib/arabic';
 import {
   checkEmailAddress,
@@ -48,19 +48,12 @@ function parseArgs(argv: string[]): { email: string; name: string | null } {
 
 async function main(): Promise<void> {
   const { email, name } = parseArgs(process.argv.slice(2));
-  const policy = {
-    institutional: parseEmailDomains(process.env.ALLOWED_EMAIL_DOMAINS ?? ''),
-    personal: parseEmailDomains(process.env.ALLOWED_PERSONAL_EMAIL_DOMAINS ?? ''),
-  };
-  const problem = checkEmailAddress(email, policy);
-  if (problem === 'email_alias_not_allowed') {
-    throw new Error(`${email} has a "+" alias; use the address without it.`);
+  if (!universityEmailSchema.safeParse(email).success) {
+    throw new Error(`${email} is not an email address.`);
   }
-  if (problem) {
-    throw new Error(
-      `${email} is not an allowed address (ALLOWED_EMAIL_DOMAINS: ${policy.institutional.join(', ') || 'empty'}; ` +
-        `ALLOWED_PERSONAL_EMAIL_DOMAINS: ${policy.personal.join(', ') || 'empty'}).`,
-    );
+  const aliasFree = parseEmailDomains(process.env.ALLOWED_PERSONAL_EMAIL_DOMAINS ?? '');
+  if (checkEmailAddress(email, aliasFree)) {
+    throw new Error(`${email} has a "+" alias; use the address without it.`);
   }
 
   const url = scriptDatabaseUrl();

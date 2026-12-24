@@ -1,6 +1,6 @@
 # 0030. Personal email providers next to the university domains
 
-- Status: Accepted
+- Status: Accepted; amended 2026-12-25 — any domain ([below](#amendment-2026-12-25-any-domain))
 - Date: 2026-11-03
 - Amends: [ADR 0014](0014-email-otp-sign-in.md) (which addresses may sign in) and
   [ADR 0003](0003-data-model.md) (`User.uniEmail` is the account's address, not always a
@@ -50,3 +50,17 @@ hotmail.sa`. Adding a provider is an env change, not a code change.
 - The Arabic UI copy still asks for a university address, and the MSW mocks still allow only
   `uqu.edu.sa`. Both are frontend follow-ups. Until then the new code shows the generic validation
   message.
+
+## Amendment (2026-12-25): any domain
+
+The clubs work with people whose addresses are at neither a university nor a listed provider. Any
+email address may now sign in, be added, be imported or be made a full admin.
+
+- `ALLOWED_EMAIL_DOMAINS` is gone, and with it 422 `email_domain_not_allowed` and the startup
+  check for overlapping lists. A value still set on a deployment is ignored.
+- `ALLOWED_PERSONAL_EMAIL_DOMAINS` keeps its name, and one job: at those providers a `+tag`
+  address is still 422 `email_alias_not_allowed`, so that one inbox stays one account.
+- Invite-only sign-in is unchanged and matters more: with `AUTH_SELF_SIGNUP=false` only full
+  admins, officers and leads get a code. With it `true`, anyone with any mailbox can create an
+  account, so keep production invite-only.
+- The column is still `uniEmail`, and the Arabic labels still say «البريد الجامعي».

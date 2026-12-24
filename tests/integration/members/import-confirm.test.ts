@@ -18,7 +18,7 @@ import {
   type Scenario,
 } from '@tests/factories/scenario';
 import { expectConflict, expectForbidden } from '@tests/utils/assertions';
-import { importFile, importFixture } from '@tests/utils/import-file';
+import { importFile, importFixture, importWorkbook } from '@tests/utils/import-file';
 
 /*
  * The import itself (docs/adr/0021-csv-member-import.md): one transaction, only the rows the
@@ -70,6 +70,21 @@ describe('importing a members CSV', () => {
   });
 
   describe('what it writes', () => {
+    it('imports an .xlsx workbook, addresses at any domain included', async () => {
+      const file = await importWorkbook([
+        ['الاسم الكامل', 'البريد الجامعي', 'رقم الجوال', 'المستوى'],
+        ['من ملف إكسل', 'from.excel@company.co', 501234567, 3],
+      ]);
+      await expect(importFully(officerA, file)).resolves.toMatchObject({
+        added: 1,
+        skippedInvalid: 0,
+      });
+      await expect(memberByEmail('from.excel@company.co')).resolves.toMatchObject({
+        phone: '+966501234567',
+        level: 3,
+      });
+    });
+
     it('creates the people, their memberships and their committees', async () => {
       const result = await importFully(officerA, importFixture('arabic-headers.csv'));
       expect(result).toEqual({
@@ -346,15 +361,15 @@ describe('importing a members CSV', () => {
       const before = await world();
       const result = await importFully(officerA, importFixture('problems.csv'));
       expect(result).toEqual({
-        added: 2,
+        added: 3,
         restored: 0,
         joined: 0,
         skippedExisting: 0,
-        skippedInvalid: 5,
+        skippedInvalid: 4,
       });
 
       expect(await db.membership.count({ where: { clubId: s.clubA.id } })).toBe(
-        before.memberships.filter((row) => row.clubId === s.clubA.id).length + 2,
+        before.memberships.filter((row) => row.clubId === s.clubA.id).length + 3,
       );
       // The duplicated address was imported once, by its first row.
       expect(await db.user.count({ where: { uniEmail: 's441000302@uqu.edu.sa' } })).toBe(1);

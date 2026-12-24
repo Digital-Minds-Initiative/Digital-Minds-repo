@@ -80,7 +80,7 @@ describe('club officer scope', () => {
   it('cannot add people to another club', async () => {
     await expectNotFound(
       createMember(officerA, s.clubB.id, {
-        person: { uniEmail: 's900000999@st.uqu.edu.sa', fullName: 'شخص جديد' },
+        person: { uniEmail: 's900000999@uqu.edu.sa', fullName: 'شخص جديد' },
         profile: {},
         committeeIds: [],
       }),
