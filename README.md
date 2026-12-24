@@ -589,12 +589,12 @@ Vercel shows each domain as _Valid Configuration_ once DNS has propagated (minut
 4. **Make yourself a full admin**, on dev and on production. The full-admin flag cannot be granted through the website. With that environment's direct URL:
 
    ```bash
-   ( read -rsp 'direct URL: ' DIRECT_URL && export DIRECT_URL && pnpm admin:grant s44xxxxxxx@st.uqu.edu.sa --name "الاسم الكامل" )
+   ( read -rsp 'direct URL: ' DIRECT_URL && export DIRECT_URL && pnpm admin:grant s44xxxxxxx@uqu.edu.sa --name "الاسم الكامل" )
    ```
 
    ```powershell
    $env:DIRECT_URL = Get-Clipboard   # with that environment's direct URL copied
-   try { pnpm admin:grant s44xxxxxxx@st.uqu.edu.sa --name "الاسم الكامل" } finally { Remove-Item Env:DIRECT_URL }
+   try { pnpm admin:grant s44xxxxxxx@uqu.edu.sa --name "الاسم الكامل" } finally { Remove-Item Env:DIRECT_URL }
    ```
 
    It prints the database (host and `app.environment`) and what it did: _Created and granted_, _Granted_ or _No change_. `--name` is needed only for an address with no account yet; it is the name you confirm at your first sign-in. Seeding dev again wipes this, so run it again after every seed. On dev your address must also be in `EMAIL_ALLOWLIST`, or the code is never sent. The demo personas cannot sign in on dev: their addresses (`s000000001@st.uqu.edu.sa`, `demo-staff-01@uqu.edu.sa`…) are deliberately ones no person has.
