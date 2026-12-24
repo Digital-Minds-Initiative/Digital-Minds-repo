@@ -44,7 +44,7 @@ test('a full admin creates a club in the screen; a club officer never sees it', 
 test('a club officer adds a member in the screen; the other club’s officer never sees them', async ({
   page,
 }) => {
-  const uniEmail = `s9${Date.now().toString().slice(-8)}@st.uqu.edu.sa`;
+  const uniEmail = `s9${Date.now().toString().slice(-8)}@uqu.edu.sa`;
   await actAs(page, persona.officerComputing);
   await page.goto('/dashboard/members');
   await page.getByRole('button', { name: 'إضافة عضو' }).click();

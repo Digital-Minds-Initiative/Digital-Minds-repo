@@ -17,7 +17,7 @@ import {
 
 let s: Scenario;
 let sequence = 0;
-const newEmail = () => `s7${String((sequence += 1)).padStart(8, '0')}@st.uqu.edu.sa`;
+const newEmail = () => `s7${String((sequence += 1)).padStart(8, '0')}@uqu.edu.sa`;
 
 /** A code that is certainly not `code`. */
 const wrong = (code: string) => (code === '000000' ? '111111' : '000000');

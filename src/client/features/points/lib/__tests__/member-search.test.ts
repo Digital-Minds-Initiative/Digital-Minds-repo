@@ -4,7 +4,7 @@ import { matchesMemberSearch, phoneMatchesSearch, type SearchableMember } from '
 
 const sara: SearchableMember = {
   fullName: 'سارة عبدالرحمن القحطاني',
-  uniEmail: 's4401234@st.uqu.edu.sa',
+  uniEmail: 's4401234@uqu.edu.sa',
   phone: '+966512345678',
 };
 const noPhone: SearchableMember = { ...sara, phone: null };
@@ -24,7 +24,7 @@ describe('matchesMemberSearch', () => {
   });
 
   it('finds a university email in any case, whole or in part', () => {
-    expect(matchesMemberSearch(sara, 'S4401234@ST.UQU.EDU.SA')).toBe(true);
+    expect(matchesMemberSearch(sara, 'S4401234@UQU.EDU.SA')).toBe(true);
     expect(matchesMemberSearch(sara, 's44012')).toBe(true);
     expect(matchesMemberSearch(sara, ' s4401234 ')).toBe(true);
     expect(matchesMemberSearch(sara, 's9999')).toBe(false);
@@ -70,13 +70,10 @@ describe('phoneMatchesSearch', () => {
 
 describe('phone search and emails', () => {
   it('does not read the digits of an email or a name as a phone number', () => {
-    expect(phoneMatchesSearch('+966544012345', 's4401234@st.uqu.edu.sa')).toBe(false);
+    expect(phoneMatchesSearch('+966544012345', 's4401234@uqu.edu.sa')).toBe(false);
     expect(phoneMatchesSearch('+966544012345', 'سارة 44012')).toBe(false);
     expect(
-      matchesMemberSearch(
-        { ...sara, uniEmail: 'x@st.uqu.edu.sa', phone: '+966544012345' },
-        's44012',
-      ),
+      matchesMemberSearch({ ...sara, uniEmail: 'x@uqu.edu.sa', phone: '+966544012345' }, 's44012'),
     ).toBe(false);
   });
 });

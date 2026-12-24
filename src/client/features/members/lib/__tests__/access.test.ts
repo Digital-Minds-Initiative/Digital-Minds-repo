@@ -23,7 +23,7 @@ function me(overrides: Partial<Me> & { managed?: string[] }): Me {
     user: {
       id: '0192d000-0000-7000-8000-0000000000e1',
       fullName: 'شخص',
-      uniEmail: 's000000099@st.uqu.edu.sa',
+      uniEmail: 's000000099@uqu.edu.sa',
       isFullAdmin: false,
     },
     memberships: [],
@@ -106,7 +106,7 @@ describe('memberAccess: the account every club shares', () => {
       user: {
         id: '0192d000-0000-7000-8000-0000000000d2',
         fullName: 'عضو',
-        uniEmail: 's000000098@st.uqu.edu.sa',
+        uniEmail: 's000000098@uqu.edu.sa',
         isRegistered: overrides.registered ?? false,
       },
       profile: {

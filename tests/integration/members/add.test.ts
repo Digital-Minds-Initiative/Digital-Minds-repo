@@ -30,7 +30,7 @@ describe('adding a member', () => {
   let sequence = 0;
   const newPerson = (fullName = 'طالب جديد') => {
     sequence += 1;
-    return { uniEmail: `s72${String(sequence).padStart(7, '0')}@st.uqu.edu.sa`, fullName };
+    return { uniEmail: `s72${String(sequence).padStart(7, '0')}@uqu.edu.sa`, fullName };
   };
 
   beforeAll(async () => {

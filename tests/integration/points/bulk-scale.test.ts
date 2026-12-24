@@ -62,7 +62,7 @@ describe('the largest batches', () => {
         return {
           fullName,
           searchName: normalizeForSearch(fullName),
-          uniEmail: `s77${String(index).padStart(7, '0')}@st.uqu.edu.sa`,
+          uniEmail: `s77${String(index).padStart(7, '0')}@uqu.edu.sa`,
           registeredAt: new Date(),
         };
       }),

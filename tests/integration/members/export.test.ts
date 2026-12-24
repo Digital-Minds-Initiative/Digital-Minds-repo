@@ -446,7 +446,7 @@ describe('exporting members', () => {
           data: {
             fullName: evil,
             searchName: normalizeForSearch(evil),
-            uniEmail: `evil${String(Date.now())}@st.uqu.edu.sa`,
+            uniEmail: `evil${String(Date.now())}@uqu.edu.sa`,
           },
         });
         const membership = await db.membership.create({
@@ -524,7 +524,7 @@ describe('exporting members', () => {
       const users = Array.from({ length: 5001 }, (_, index) => ({
         fullName: `طالب ${String(index)}`,
         searchName: normalizeForSearch(`طالب ${String(index)}`),
-        uniEmail: `big${stamp}${String(index).padStart(5, '0')}@st.uqu.edu.sa`,
+        uniEmail: `big${stamp}${String(index).padStart(5, '0')}@uqu.edu.sa`,
       }));
       await db.user.createMany({ data: users });
       const created = await db.user.findMany({

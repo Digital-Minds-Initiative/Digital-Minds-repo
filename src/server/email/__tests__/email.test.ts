@@ -5,7 +5,7 @@ import { clearSentEmails, devEmailSender, maskEmail, sentEmails } from '../dev';
 import { createResendSender } from '../resend';
 
 const message = {
-  to: 's443001234@st.uqu.edu.sa',
+  to: 's443001234@uqu.edu.sa',
   subject: 'Subject',
   html: '<p>html</p>',
   text: 'text',
@@ -22,7 +22,7 @@ describe('dev email sender', () => {
   });
 
   it('masks addresses for the console', () => {
-    expect(maskEmail('s443001234@st.uqu.edu.sa')).toBe('s44***@st.uqu.edu.sa');
+    expect(maskEmail('s443001234@uqu.edu.sa')).toBe('s44***@uqu.edu.sa');
     expect(maskEmail('ab@uqu.edu.sa')).toBe('ab***@uqu.edu.sa');
     expect(maskEmail('not-an-email')).toBe('***');
   });
@@ -64,8 +64,8 @@ describe('EMAIL_ALLOWLIST', () => {
   });
 
   it('sends to listed addresses, whatever their case', async () => {
-    const sender = withEmailAllowlist(devEmailSender, ['S443001234@st.uqu.edu.sa']);
-    await sender.send({ ...message, to: 's443001234@ST.uqu.edu.sa' });
+    const sender = withEmailAllowlist(devEmailSender, ['S443001234@uqu.edu.sa']);
+    await sender.send({ ...message, to: 's443001234@UQU.edu.sa' });
     expect(sentEmails()).toHaveLength(1);
   });
 

@@ -50,7 +50,7 @@ describe('memberImportRowSchema', () => {
     const row = {
       line: 2,
       status: 'add' as const,
-      uniEmail: 's441@st.uqu.edu.sa',
+      uniEmail: 's441@uqu.edu.sa',
       fullName: 'أحمد علي',
       issues: [],
       warnings: [],
@@ -63,7 +63,7 @@ describe('memberImportRowSchema', () => {
     const parsed = memberImportRowSchema.parse({
       line: 9,
       status: 'invalid',
-      uniEmail: 's441@st.uqu.edu.sa',
+      uniEmail: 's441@uqu.edu.sa',
       fullName: 'أحمد علي',
       issues: [{ field: 'uniEmail', code: 'duplicate_in_file', at: 4 }],
       warnings: [],

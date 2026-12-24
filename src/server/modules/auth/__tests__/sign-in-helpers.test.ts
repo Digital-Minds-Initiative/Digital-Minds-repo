@@ -44,11 +44,11 @@ describe('sign-in crypto', () => {
 });
 
 describe('sign-in code email', () => {
-  const email = buildOtpEmail('s443001234@st.uqu.edu.sa', '042917', 10);
+  const email = buildOtpEmail('s443001234@uqu.edu.sa', '042917', 10);
   const strings = emailMessages.signInCode;
 
   it('is addressed, with an Arabic subject', () => {
-    expect(email.to).toBe('s443001234@st.uqu.edu.sa');
+    expect(email.to).toBe('s443001234@uqu.edu.sa');
     expect(email.subject).toBe(strings.subject);
   });
 

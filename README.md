@@ -150,20 +150,20 @@ Other things to try:
 | Persona                | Name                    | University email           | Role and scope                                                                                     |
 | ---------------------- | ----------------------- | -------------------------- | -------------------------------------------------------------------------------------------------- |
 | Full admin             | عبدالله محمد الغامدي    | `demo-staff-01@uqu.edu.sa` | Everything, in every club.                                                                         |
-| Officer — Computing    | سارة عبدالرحمن القحطاني | `s000000001@st.uqu.edu.sa` | Everything in نادي الحاسبات.                                                                       |
-| Officer — Tuwaiq       | فهد سعد العنزي          | `s000000002@st.uqu.edu.sa` | Everything in نادي طويق.                                                                           |
-| **Mixed roles**        | نورة خالد الحربي        | `s000000003@st.uqu.edu.sa` | Officer of نادي الحاسبات; plain member of نادي طويق (in التطوير and المحتوى). Sees only Computing. |
-| **Mixed roles**        | عبدالرحمن فيصل القرشي   | `s000000007@st.uqu.edu.sa` | Lead of Tuwaiq / التطوير; plain member of Computing / البرمجة.                                     |
-| Lead                   | محمد عبدالله العتيبي    | `s000000004@st.uqu.edu.sa` | Lead of Computing / البرمجة (also a member of التصميم).                                            |
-| Lead                   | ريم ناصر الشهري         | `s000000005@st.uqu.edu.sa` | Lead of Computing / التصميم.                                                                       |
-| Lead of two committees | خالد إبراهيم المالكي    | `s000000006@st.uqu.edu.sa` | Lead of Computing / الفعاليات and الإعلام.                                                         |
-| Co-lead                | إبراهيم يوسف الصاعدي    | `s000000010@st.uqu.edu.sa` | Second lead of Computing / البرمجة.                                                                |
-| Lead                   | جود سلطان الأحمدي       | `s000000008@st.uqu.edu.sa` | Lead of Tuwaiq / المحتوى.                                                                          |
-| Lead                   | ماجد حسن السلمي         | `s000000009@st.uqu.edu.sa` | Lead of Tuwaiq / العلاقات العامة.                                                                  |
-| Member of both clubs   | يوسف علي الشمراني       | `s000000015@st.uqu.edu.sa` | Plain member; no dashboard access.                                                                 |
-| Plain member           | فيصل أحمد الدوسري       | `s000000011@st.uqu.edu.sa` | Plain member of two committees; no dashboard access.                                               |
-| Removed                | منى سعيد الحازمي        | `s000000018@st.uqu.edu.sa` | Removed from Computing (was a design lead — rights gone); still a member of Tuwaiq.                |
-| No memberships         | مشاعل راشد اليامي       | `s000000027@st.uqu.edu.sa` | Registered, in no club.                                                                            |
+| Officer — Computing    | سارة عبدالرحمن القحطاني | `s000000001@uqu.edu.sa`    | Everything in نادي الحاسبات.                                                                       |
+| Officer — Tuwaiq       | فهد سعد العنزي          | `s000000002@uqu.edu.sa`    | Everything in نادي طويق.                                                                           |
+| **Mixed roles**        | نورة خالد الحربي        | `s000000003@uqu.edu.sa`    | Officer of نادي الحاسبات; plain member of نادي طويق (in التطوير and المحتوى). Sees only Computing. |
+| **Mixed roles**        | عبدالرحمن فيصل القرشي   | `s000000007@uqu.edu.sa`    | Lead of Tuwaiq / التطوير; plain member of Computing / البرمجة.                                     |
+| Lead                   | محمد عبدالله العتيبي    | `s000000004@uqu.edu.sa`    | Lead of Computing / البرمجة (also a member of التصميم).                                            |
+| Lead                   | ريم ناصر الشهري         | `s000000005@uqu.edu.sa`    | Lead of Computing / التصميم.                                                                       |
+| Lead of two committees | خالد إبراهيم المالكي    | `s000000006@uqu.edu.sa`    | Lead of Computing / الفعاليات and الإعلام.                                                         |
+| Co-lead                | إبراهيم يوسف الصاعدي    | `s000000010@uqu.edu.sa`    | Second lead of Computing / البرمجة.                                                                |
+| Lead                   | جود سلطان الأحمدي       | `s000000008@uqu.edu.sa`    | Lead of Tuwaiq / المحتوى.                                                                          |
+| Lead                   | ماجد حسن السلمي         | `s000000009@uqu.edu.sa`    | Lead of Tuwaiq / العلاقات العامة.                                                                  |
+| Member of both clubs   | يوسف علي الشمراني       | `s000000015@uqu.edu.sa`    | Plain member; no dashboard access.                                                                 |
+| Plain member           | فيصل أحمد الدوسري       | `s000000011@uqu.edu.sa`    | Plain member of two committees; no dashboard access.                                               |
+| Removed                | منى سعيد الحازمي        | `s000000018@uqu.edu.sa`    | Removed from Computing (was a design lead — rights gone); still a member of Tuwaiq.                |
+| No memberships         | مشاعل راشد اليامي       | `s000000027@uqu.edu.sa`    | Registered, in no club.                                                                            |
 
 Four more people (رهف، تركي، سلمان، ليان) were added by admins but have **not registered**, so they appear in member lists but cannot be selected as the current user — exactly like real unregistered accounts.
 
@@ -173,7 +173,7 @@ Four more people (رهف، تركي، سلمان، ليان) were added by admin
 - From the command line: send the `X-Dev-Actor` header with the university email:
 
   ```bash
-  curl -H "X-Dev-Actor: s000000001@st.uqu.edu.sa" "http://localhost:3000/api/v1/members?pageSize=5"
+  curl -H "X-Dev-Actor: s000000001@uqu.edu.sa" "http://localhost:3000/api/v1/members?pageSize=5"
   ```
 
 The switcher needs `DEV_ACTOR_SWITCHER=true` in `.env` (the default in `.env.example`) and only works with `pnpm dev` and in tests: it is compiled out of production builds, and a production server refuses to start with the flag set. A real session (below) always wins over the switcher.
@@ -197,11 +197,11 @@ Until the sign-in screens exist, use curl (any seeded email, or any other addres
 
 ```bash
 # 1. Ask for a code. Every POST needs an Origin equal to APP_ORIGIN (http://localhost:3000 by default).
-curl -X POST http://localhost:3000/api/v1/auth/otp/request   -H "Origin: http://localhost:3000" -H "Content-Type: application/json"   -d '{"email":"s000000001@st.uqu.edu.sa"}'
+curl -X POST http://localhost:3000/api/v1/auth/otp/request   -H "Origin: http://localhost:3000" -H "Content-Type: application/json"   -d '{"email":"s000000001@uqu.edu.sa"}'
 
-# 2. The pnpm dev terminal shows:  [dev email] to s44***@st.uqu.edu.sa — رمز الدخول إلى Digital Minds … رمز الدخول: 123456
+# 2. The pnpm dev terminal shows:  [dev email] to s44***@uqu.edu.sa — رمز الدخول إلى Digital Minds … رمز الدخول: 123456
 #    Send it back and keep the session cookie:
-curl -X POST http://localhost:3000/api/v1/auth/otp/verify -c cookies.txt   -H "Origin: http://localhost:3000" -H "Content-Type: application/json"   -d '{"email":"s000000001@st.uqu.edu.sa","code":"123456"}'
+curl -X POST http://localhost:3000/api/v1/auth/otp/verify -c cookies.txt   -H "Origin: http://localhost:3000" -H "Content-Type: application/json"   -d '{"email":"s000000001@uqu.edu.sa","code":"123456"}'
 # → {"step":"signed_in"}   (an unregistered persona gets "confirm_name", a new address "enter_name":
 #    finish with POST /api/v1/auth/profile/name {"fullName":"…"} using -b cookies.txt -c cookies.txt)
 
@@ -597,7 +597,7 @@ Vercel shows each domain as _Valid Configuration_ once DNS has propagated (minut
    try { pnpm admin:grant s44xxxxxxx@uqu.edu.sa --name "الاسم الكامل" } finally { Remove-Item Env:DIRECT_URL }
    ```
 
-   It prints the database (host and `app.environment`) and what it did: _Created and granted_, _Granted_ or _No change_. `--name` is needed only for an address with no account yet; it is the name you confirm at your first sign-in. Seeding dev again wipes this, so run it again after every seed. On dev your address must also be in `EMAIL_ALLOWLIST`, or the code is never sent. The demo personas cannot sign in on dev: their addresses (`s000000001@st.uqu.edu.sa`, `demo-staff-01@uqu.edu.sa`…) are deliberately ones no person has.
+   It prints the database (host and `app.environment`) and what it did: _Created and granted_, _Granted_ or _No change_. `--name` is needed only for an address with no account yet; it is the name you confirm at your first sign-in. Seeding dev again wipes this, so run it again after every seed. On dev your address must also be in `EMAIL_ALLOWLIST`, or the code is never sent. The demo personas cannot sign in on dev: their addresses (`s000000001@uqu.edu.sa`, `demo-staff-01@uqu.edu.sa`…) are deliberately ones no person has.
 
 5. Run the smoke test (§12.7) on dev, then on production.
 

@@ -70,12 +70,12 @@ describe('importing a members CSV into a committee', () => {
       where: { id: s.memberships.memberA2 },
     });
     const file = csv(
-      'طالبة جديدة,s750000001@st.uqu.edu.sa,0551112222,كلية العلوم,عضو فعال,',
+      'طالبة جديدة,s750000001@uqu.edu.sa,0551112222,كلية العلوم,عضو فعال,',
       `اسم آخر,${s.users.memberA2.uniEmail},0559999999,كلية أخرى,عضو فعال,لجنة أ1`,
       `مدير شؤون سابق,${s.users.removedOfficer.uniEmail},,,,`,
       `قائد سابق,${s.users.staleLead.uniEmail},,,,لجنة أ1`,
       `عضو أ1,${s.users.memberA1.uniEmail},,,,`,
-      'طالب آخر,s750000002@st.uqu.edu.sa,,,,لجنة أ1،لجنة أ2',
+      'طالب آخر,s750000002@uqu.edu.sa,,,,لجنة أ1،لجنة أ2',
       `عضو ب1,${s.users.memberB1.uniEmail},,,,`,
     );
 
@@ -114,7 +114,7 @@ describe('importing a members CSV into a committee', () => {
       skippedInvalid: 1,
     });
 
-    const fresh = await membershipOf('s750000001@st.uqu.edu.sa');
+    const fresh = await membershipOf('s750000001@uqu.edu.sa');
     expect(fresh).toMatchObject({ membershipTypeId: s.types.a, phone: '+966551112222' });
     expect(fresh.committeeMemberships.map((row) => row.committeeId)).toEqual([s.committees.a1.id]);
 
@@ -148,21 +148,21 @@ describe('importing a members CSV into a committee', () => {
     ).toMatchObject({ removedAt: null, role: 'MEMBER' });
 
     // The problem row wrote nothing; the other club's membership is untouched.
-    expect(await db.user.count({ where: { uniEmail: 's750000002@st.uqu.edu.sa' } })).toBe(0);
+    expect(await db.user.count({ where: { uniEmail: 's750000002@uqu.edu.sa' } })).toBe(0);
     const inB = await db.membership.findUniqueOrThrow({ where: { id: s.memberships.memberB1 } });
     expect(inB.removedAt).toBeNull();
   });
 
   it('writes nothing at all when one row has changed since the preview', async () => {
     const file = csv(
-      'أولى,s750000011@st.uqu.edu.sa,,,,',
-      'ثانية,s750000012@st.uqu.edu.sa,,,,',
-      'ثالثة,s750000013@st.uqu.edu.sa,,,,',
+      'أولى,s750000011@uqu.edu.sa,,,,',
+      'ثانية,s750000012@uqu.edu.sa,,,,',
+      'ثالثة,s750000013@uqu.edu.sa,,,,',
     );
     const preview = await previewCommitteeMemberImport(leadA1, s.committees.a1.id, { file });
     // Somebody adds the third person in between.
     await admitMember(officerA, s.committees.a1.id, {
-      person: { uniEmail: 's750000013@st.uqu.edu.sa', fullName: 'ثالثة' },
+      person: { uniEmail: 's750000013@uqu.edu.sa', fullName: 'ثالثة' },
       profile: {},
     });
     const before = await world();
@@ -178,7 +178,7 @@ describe('importing a members CSV into a committee', () => {
   });
 
   it('does not take a checksum from the club import, nor give one to it', async () => {
-    const file = csv('مستورد,s750000021@st.uqu.edu.sa,,,,');
+    const file = csv('مستورد,s750000021@uqu.edu.sa,,,,');
     const club = await previewMemberImport(officerA, s.clubA.id, { file });
     const committee = await previewCommitteeMemberImport(officerA, s.committees.a1.id, { file });
     const before = await world();
@@ -195,7 +195,7 @@ describe('importing a members CSV into a committee', () => {
   });
 
   describe('refused', () => {
-    const file = () => csv('مرفوض,s750000031@st.uqu.edu.sa,,,,');
+    const file = () => csv('مرفوض,s750000031@uqu.edu.sa,,,,');
 
     it('in a committee the lead does not lead, and for an ordinary member', async () => {
       const before = await world();
@@ -249,11 +249,11 @@ describe('importing a members CSV into a committee', () => {
   });
 
   it('gives the officer the same committee mode, and leaves the club import as it was', async () => {
-    const file = csv('بنوع محدد,s750000041@st.uqu.edu.sa,,,عضو فعال,لجنة أ2');
+    const file = csv('بنوع محدد,s750000041@uqu.edu.sa,,,عضو فعال,لجنة أ2');
     const club = await previewMemberImport(officerA, s.clubA.id, { file });
     expect(club.notices).toEqual([]);
     await confirmMemberImport(officerA, s.clubA.id, { file, checksum: club.checksum });
-    const member = await membershipOf('s750000041@st.uqu.edu.sa');
+    const member = await membershipOf('s750000041@uqu.edu.sa');
     expect(member.membershipTypeId).toBe(s.types.a2);
     expect(member.committeeMemberships.map((row) => row.committeeId)).toEqual([s.committees.a2.id]);
   });

@@ -27,7 +27,7 @@ describe('the member endpoints', () => {
   const newPerson = () => {
     sequence += 1;
     return {
-      uniEmail: `S76${String(sequence).padStart(7, '0')}@ST.UQU.EDU.SA`,
+      uniEmail: `S76${String(sequence).padStart(7, '0')}@UQU.EDU.SA`,
       fullName: '  لمى   السالم ',
     };
   };
@@ -54,7 +54,7 @@ describe('the member endpoints', () => {
     const member = memberSchema.parse(await response.json());
     expect(member).toMatchObject({
       club: { id: s.clubA.id },
-      user: { uniEmail: 's760000001@st.uqu.edu.sa', fullName: 'لمى السالم', isRegistered: false },
+      user: { uniEmail: 's760000001@uqu.edu.sa', fullName: 'لمى السالم', isRegistered: false },
       // Arabic-Indic digits, a local number and a messy email, all normalised by the contract.
       profile: { phone: '+966551234567', personalEmail: 'lama@example.com' },
       committees: [{ id: s.committees.a1.id, role: 'MEMBER' }],

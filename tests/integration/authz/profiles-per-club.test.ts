@@ -92,7 +92,7 @@ describe('member profiles are per club', () => {
         committeeIds: [s.committees.a1.id],
       });
 
-    const fresh = await add('s900000444@st.uqu.edu.sa');
+    const fresh = await add('s900000444@uqu.edu.sa');
     const linked = await add(s.users.officerB.uniEmail); // has a phone on record in club B
     expect(Object.keys(linked).sort()).toEqual(Object.keys(fresh).sort());
     expect(linked.profile).toEqual(fresh.profile);

@@ -13,7 +13,7 @@ import { auth, emailsTo, errorOf, lastCodeFor, sessionFrom, signIn } from '@test
 
 let s: Scenario;
 let sequence = 0;
-const newEmail = () => `s8${String((sequence += 1)).padStart(8, '0')}@st.uqu.edu.sa`;
+const newEmail = () => `s8${String((sequence += 1)).padStart(8, '0')}@uqu.edu.sa`;
 
 /** A person as an admin would add them: an account that has not registered yet. */
 async function addedByAdmin(fullName: string, registered = false) {
@@ -78,10 +78,16 @@ describe('requesting a code', () => {
     expect(await db.session.count({ where: { email } })).toBe(0);
   });
 
-  it('sends a code to an address at any domain', async () => {
-    for (const email of ['someone@example.com', 'someone@mail.gmail.com']) {
+  it('signs up and in with an address from any provider', async () => {
+    for (const email of [
+      'someone@gmail.com',
+      'someone@hotmail.com',
+      'someone@icloud.com',
+      'someone@yahoo.com',
+      'someone@example.com',
+    ]) {
       expect((await auth.request(email)).status).toBe(200);
-      expect(emailsTo(email)).toBe(1);
+      expect((await auth.verify(email, lastCodeFor(email))).status).toBe(200);
     }
   });
 

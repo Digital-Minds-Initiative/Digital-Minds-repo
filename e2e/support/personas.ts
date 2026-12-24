@@ -17,20 +17,20 @@ import { E2E_ORIGIN } from './database';
  */
 export const persona = {
   admin: 'demo-staff-01@uqu.edu.sa',
-  officerComputing: 's000000001@st.uqu.edu.sa',
-  officerTuwaiq: 's000000002@st.uqu.edu.sa',
+  officerComputing: 's000000001@uqu.edu.sa',
+  officerTuwaiq: 's000000002@uqu.edu.sa',
   /** Officer of Computing, plain member of Tuwaiq. */
-  mixedOfficer: 's000000003@st.uqu.edu.sa',
+  mixedOfficer: 's000000003@uqu.edu.sa',
   /** Lead of Tuwaiq / التطوير, plain member of Computing / البرمجة. */
-  mixedLead: 's000000007@st.uqu.edu.sa',
+  mixedLead: 's000000007@uqu.edu.sa',
   /** Lead of Computing / البرمجة. */
-  leadProgramming: 's000000004@st.uqu.edu.sa',
+  leadProgramming: 's000000004@uqu.edu.sa',
   /** Lead of Computing / الفعاليات and الإعلام. */
-  leadOfTwo: 's000000006@st.uqu.edu.sa',
-  plainMember: 's000000011@st.uqu.edu.sa',
+  leadOfTwo: 's000000006@uqu.edu.sa',
+  plainMember: 's000000011@uqu.edu.sa',
   /** Removed from Computing, where they were a design lead; still a member of Tuwaiq. */
-  removed: 's000000018@st.uqu.edu.sa',
-  noMemberships: 's000000027@st.uqu.edu.sa',
+  removed: 's000000018@uqu.edu.sa',
+  noMemberships: 's000000027@uqu.edu.sa',
 } as const;
 
 export const club = { computing: 'نادي الحاسبات', tuwaiq: 'نادي طويق' } as const;

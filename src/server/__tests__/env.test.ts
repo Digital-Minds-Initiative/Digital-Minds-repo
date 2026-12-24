@@ -151,8 +151,8 @@ describe('auth and email settings', () => {
       EMAIL_ALLOWLIST: null,
     });
     expect(
-      parseServerEnv({ ...valid, EMAIL_ALLOWLIST: ' A@St.UQU.edu.sa , b@uqu.edu.sa,' }),
-    ).toMatchObject({ EMAIL_ALLOWLIST: ['a@st.uqu.edu.sa', 'b@uqu.edu.sa'] });
+      parseServerEnv({ ...valid, EMAIL_ALLOWLIST: ' A@UQU.edu.sa , b@uqu.edu.sa,' }),
+    ).toMatchObject({ EMAIL_ALLOWLIST: ['a@uqu.edu.sa', 'b@uqu.edu.sa'] });
     expect(() => parseServerEnv({ ...valid, EMAIL_ALLOWLIST: 'a@uqu.edu.sa, nobody' })).toThrow(
       /EMAIL_ALLOWLIST/,
     );

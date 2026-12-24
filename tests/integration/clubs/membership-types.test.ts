@@ -174,7 +174,7 @@ describe('membership types', () => {
         data: {
           fullName: 'عضو الحذف',
           searchName: 'عضو الحذف',
-          uniEmail: `${crypto.randomUUID()}@st.uqu.edu.sa`,
+          uniEmail: `${crypto.randomUUID()}@uqu.edu.sa`,
           registeredAt: new Date(),
         },
       });

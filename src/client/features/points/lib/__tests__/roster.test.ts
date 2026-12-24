@@ -16,7 +16,7 @@ function member(
 ): Member {
   return {
     id,
-    user: { fullName, uniEmail: contact.uniEmail ?? `${id}@st.uqu.edu.sa` },
+    user: { fullName, uniEmail: contact.uniEmail ?? `${id}@uqu.edu.sa` },
     profile: { phone: contact.phone ?? null },
     committees,
   } as unknown as Member;
@@ -33,11 +33,11 @@ const members = [
 // Two people with one name, told apart by their email; only the first has a phone.
 const twins = [
   member('f', 'سالم الغامدي', [{ id: COMMITTEE, role: 'MEMBER', points: 10 }], {
-    uniEmail: 's4400001@st.uqu.edu.sa',
+    uniEmail: 's4400001@uqu.edu.sa',
     phone: '+966501234567',
   }),
   member('g', 'سالم الغامدي', [{ id: COMMITTEE, role: 'MEMBER', points: 20 }], {
-    uniEmail: 's4400002@st.uqu.edu.sa',
+    uniEmail: 's4400002@uqu.edu.sa',
   }),
 ];
 
@@ -61,8 +61,8 @@ describe('buildRoster', () => {
 
   it('carries the university email and the phone, which may be missing', () => {
     const [first, second] = buildRoster(twins, COMMITTEE);
-    expect(first).toMatchObject({ uniEmail: 's4400001@st.uqu.edu.sa', phone: '+966501234567' });
-    expect(second).toMatchObject({ uniEmail: 's4400002@st.uqu.edu.sa', phone: null });
+    expect(first).toMatchObject({ uniEmail: 's4400001@uqu.edu.sa', phone: '+966501234567' });
+    expect(second).toMatchObject({ uniEmail: 's4400002@uqu.edu.sa', phone: null });
   });
 });
 
@@ -83,8 +83,8 @@ describe('arrange', () => {
   });
 
   it('searches the university email in any case', () => {
-    expect(ids(arrange(rows, { search: 'S4400002@ST.UQU', sort: 'name' }))).toEqual(['g']);
-    expect(ids(arrange(rows, { search: ' b@st.uqu ', sort: 'name' }))).toEqual(['b']);
+    expect(ids(arrange(rows, { search: 'S4400002@UQU', sort: 'name' }))).toEqual(['g']);
+    expect(ids(arrange(rows, { search: ' b@uqu ', sort: 'name' }))).toEqual(['b']);
   });
 
   it('searches the phone in the formats people type', () => {

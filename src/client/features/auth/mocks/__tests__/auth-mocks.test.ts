@@ -82,7 +82,7 @@ describe('sign-in mocks', () => {
 
   it('ask a new address for a name', async () => {
     const { client } = browser();
-    const email = 's449999999@st.uqu.edu.sa';
+    const email = 's449999999@uqu.edu.sa';
     expect(await client.request(verifyOtpEndpoint, { body: { email, code: '123456' } })).toEqual({
       step: 'enter_name',
     });
@@ -101,7 +101,7 @@ describe('sign-in mocks', () => {
   ])('refuse code %s with %s', async (code, reason) => {
     const { client } = browser();
     const error = await client
-      .request(verifyOtpEndpoint, { body: { email: 's440000001@st.uqu.edu.sa', code } })
+      .request(verifyOtpEndpoint, { body: { email: 's440000001@uqu.edu.sa', code } })
       .catch((caught: unknown) => caught);
     expect(error).toMatchObject({
       status: 422,
@@ -115,7 +115,7 @@ describe('sign-in mocks', () => {
       client.request(requestOtpEndpoint, { body: { email: 'someone@company.co' } }),
     ).resolves.toMatchObject({ expiresInSeconds: 600 });
 
-    const email = 's440000002@st.uqu.edu.sa';
+    const email = 's440000002@uqu.edu.sa';
     await client.request(requestOtpEndpoint, { body: { email } });
     await expect(client.request(requestOtpEndpoint, { body: { email } })).rejects.toMatchObject({
       status: 429,

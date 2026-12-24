@@ -24,7 +24,7 @@ const BASE_URL = 'http://localhost:3000';
 /** سارة is an officer of the Computing club (README "Seeded accounts"). */
 const officer = createApiClient({
   baseUrl: BASE_URL,
-  headers: { cookie: `${DEV_ACTOR_COOKIE}=${encodeURIComponent('s000000001@st.uqu.edu.sa')}` },
+  headers: { cookie: `${DEV_ACTOR_COOKIE}=${encodeURIComponent('s000000001@uqu.edu.sa')}` },
 });
 
 const computing = demoClubs.find((club) => club.key === 'computing');

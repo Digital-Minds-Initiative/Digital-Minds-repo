@@ -20,7 +20,7 @@ describe('checkEmailAddress', () => {
 
   it('takes an address at any domain', () => {
     for (const email of [
-      's000000001@st.uqu.edu.sa',
+      's000000001@uqu.edu.sa',
       'someone@gmail.com',
       'someone@yahoo.com',
       'someone@company.co',

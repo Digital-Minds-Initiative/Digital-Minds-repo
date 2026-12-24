@@ -55,7 +55,7 @@ async function addMember(
     data: {
       fullName,
       searchName: normalizeForSearch(fullName),
-      uniEmail: `s8${String(sequence).padStart(8, '0')}@st.uqu.edu.sa`,
+      uniEmail: `s8${String(sequence).padStart(8, '0')}@uqu.edu.sa`,
       registeredAt: new Date(),
     },
     select: { id: true, publicId: true },

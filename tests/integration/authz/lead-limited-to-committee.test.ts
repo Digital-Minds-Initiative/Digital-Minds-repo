@@ -79,7 +79,7 @@ describe('committee lead scope', () => {
     // the role, which would otherwise answer 403.
     await expectNotFound(
       createMember(leadA1, s.clubA.id, {
-        person: { uniEmail: 's900000777@st.uqu.edu.sa', fullName: 'شخص جديد' },
+        person: { uniEmail: 's900000777@uqu.edu.sa', fullName: 'شخص جديد' },
         profile: {},
         committeeIds: [s.committees.a2.id],
       }),
@@ -122,7 +122,7 @@ describe('committee lead scope', () => {
 
     await expectForbidden(
       createMember(leadA1, s.clubA.id, {
-        person: { uniEmail: 's900000555@st.uqu.edu.sa', fullName: 'طالب جديد' },
+        person: { uniEmail: 's900000555@uqu.edu.sa', fullName: 'طالب جديد' },
         profile: {},
         committeeIds: [s.committees.a1.id],
       }),
@@ -137,7 +137,7 @@ describe('committee lead scope', () => {
       'club_management_required',
     );
     await expectForbidden(
-      updateMember(leadA1, s.memberships.memberA1, { uniEmail: 's900000556@st.uqu.edu.sa' }),
+      updateMember(leadA1, s.memberships.memberA1, { uniEmail: 's900000556@uqu.edu.sa' }),
       'club_management_required',
     );
     await expectForbidden(
@@ -156,7 +156,7 @@ describe('committee lead scope', () => {
       include: { user: true, committeeMemberships: true },
     });
     expect(after).toEqual(before);
-    expect(await db.user.count({ where: { uniEmail: 's900000555@st.uqu.edu.sa' } })).toBe(0);
+    expect(await db.user.count({ where: { uniEmail: 's900000555@uqu.edu.sa' } })).toBe(0);
   });
 
   it('may change the membership type of a member of its committee, and its points', async () => {

@@ -19,7 +19,7 @@ describe('member search', () => {
   let stored: string; // E.164, e.g. +966500000002
 
   let sequence = 0;
-  const newEmail = () => `s75${String((sequence += 1)).padStart(7, '0')}@st.uqu.edu.sa`;
+  const newEmail = () => `s75${String((sequence += 1)).padStart(7, '0')}@uqu.edu.sa`;
 
   const ids = (page: { items: Array<{ id: string }> }) => page.items.map((item) => item.id);
 

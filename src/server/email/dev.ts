@@ -31,7 +31,7 @@ export function clearSentEmails(): void {
   sent.length = 0;
 }
 
-/** `s443001234@st.uqu.edu.sa` → `s44***@st.uqu.edu.sa` */
+/** `s443001234@uqu.edu.sa` → `s44***@uqu.edu.sa` */
 export function maskEmail(email: string): string {
   const at = email.lastIndexOf('@');
   if (at <= 0) return '***';

@@ -36,9 +36,9 @@ vi.mock('@/i18n/navigation', () => ({
 }));
 
 /** Officer of نادي الحاسبات. */
-const OFFICER = 's000000001@st.uqu.edu.sa';
+const OFFICER = 's000000001@uqu.edu.sa';
 /** An active member of نادي الحاسبات, whose stored name differs from the one used below. */
-const EXISTING = 's000000010@st.uqu.edu.sa';
+const EXISTING = 's000000010@uqu.edu.sa';
 
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' });
@@ -54,7 +54,7 @@ beforeEach(() => resetMockDb());
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
-const NEW_EMAIL = 's999000001@st.uqu.edu.sa';
+const NEW_EMAIL = 's999000001@uqu.edu.sa';
 const HEADER = 'الاسم الكامل,البريد الجامعي,الجوال,نوع العضوية,اللجان';
 const FILE = [
   HEADER,
@@ -62,7 +62,7 @@ const FILE = [
   `اسم مختلف تماماً,${EXISTING},,,`,
   'بدون بريد صالح,not-an-email,,,',
   `سعد التجربة مكرر,${NEW_EMAIL},,,`,
-  's999000002@st.uqu.edu.sa,s999000002@st.uqu.edu.sa,,,لجنة غير موجودة',
+  's999000002@uqu.edu.sa,s999000002@uqu.edu.sa,,,لجنة غير موجودة',
 ].join('\n');
 
 function renderDialog() {
@@ -271,7 +271,7 @@ describe('ImportMembersDialog — confirming', { timeout: 30_000 }, () => {
 
 describe('ImportMembersDialog — into a committee', { timeout: 30_000 }, () => {
   /** Leads لجنة البرمجة in نادي الحاسبات. */
-  const LEAD = 's000000004@st.uqu.edu.sa';
+  const LEAD = 's000000004@uqu.edu.sa';
 
   function renderForLead(committees: Array<{ id: string; name: string; clubName: string }>) {
     actor.email = LEAD;
@@ -293,8 +293,8 @@ describe('ImportMembersDialog — into a committee', { timeout: 30_000 }, () => 
       user,
       [
         HEADER,
-        `منضم للجنة,s999000101@st.uqu.edu.sa,,عضو فعال,`,
-        `في لجنة أخرى,s999000102@st.uqu.edu.sa,,,لجنة التصميم`,
+        `منضم للجنة,s999000101@uqu.edu.sa,,عضو فعال,`,
+        `في لجنة أخرى,s999000102@uqu.edu.sa,,,لجنة التصميم`,
       ].join('\n'),
     );
     expect(screen.getByRole('note').textContent).toMatch(/تجاهلنا عمود «نوع العضوية»/);

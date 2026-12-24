@@ -171,7 +171,7 @@ test.describe('CSV import', () => {
   test('previews every row, writes nothing, then imports exactly what was previewed', async ({
     page,
   }) => {
-    const email = `s9${stamp()}@st.uqu.edu.sa`;
+    const email = `s9${stamp()}@uqu.edu.sa`;
     const dialog = await openImport(page);
     await upload(
       dialog,

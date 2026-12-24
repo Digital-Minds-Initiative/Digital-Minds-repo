@@ -161,7 +161,7 @@ describe('the club officer role', () => {
       });
       const member = await createMember(admin, club.id, {
         person: {
-          uniEmail: `${crypto.randomUUID().replaceAll('-', '')}@st.uqu.edu.sa`,
+          uniEmail: `${crypto.randomUUID().replaceAll('-', '')}@uqu.edu.sa`,
           fullName: 'عضو مؤرشف',
         },
         profile: {},
@@ -200,7 +200,7 @@ describe('the club officer role', () => {
   describe('a role cleared by removal', () => {
     it('leaves no history row, and the person comes back without the role', async () => {
       const person = {
-        uniEmail: `${crypto.randomUUID().replaceAll('-', '')}@st.uqu.edu.sa`,
+        uniEmail: `${crypto.randomUUID().replaceAll('-', '')}@uqu.edu.sa`,
         fullName: 'عضو عاد',
       };
       const member = await createMember(admin, s.clubA.id, {

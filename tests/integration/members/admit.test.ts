@@ -36,7 +36,7 @@ describe('bringing a person into a committee', () => {
   let sequence = 0;
   const newPerson = (fullName = 'طالب جديد') => {
     sequence += 1;
-    return { uniEmail: `s73${String(sequence).padStart(7, '0')}@st.uqu.edu.sa`, fullName };
+    return { uniEmail: `s73${String(sequence).padStart(7, '0')}@uqu.edu.sa`, fullName };
   };
 
   /** Everything an admission could write, so a refusal can prove it wrote nothing. */

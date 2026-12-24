@@ -24,7 +24,7 @@ describe('editing a member', () => {
   let officerA: Actor;
 
   let sequence = 0;
-  const newEmail = () => `s73${String((sequence += 1)).padStart(7, '0')}@st.uqu.edu.sa`;
+  const newEmail = () => `s73${String((sequence += 1)).padStart(7, '0')}@uqu.edu.sa`;
 
   /** A person this club added who has not signed in yet. */
   const added = async (fullName = 'مضاف من المسؤول') =>

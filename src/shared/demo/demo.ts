@@ -111,7 +111,7 @@ export const demoPeople: readonly DemoPerson[] = [
   {
     key: 'sara',
     fullName: 'سارة عبدالرحمن القحطاني',
-    uniEmail: 's000000001@st.uqu.edu.sa',
+    uniEmail: 's000000001@uqu.edu.sa',
     gender: 'FEMALE',
     personalEmail: 'sara.alqahtani@example.com',
     phone: '+966500000102',
@@ -132,7 +132,7 @@ export const demoPeople: readonly DemoPerson[] = [
   {
     key: 'fahad',
     fullName: 'فهد سعد العنزي',
-    uniEmail: 's000000002@st.uqu.edu.sa',
+    uniEmail: 's000000002@uqu.edu.sa',
     gender: 'MALE',
     personalEmail: 'fahad.alanazi@example.com',
     phone: '+966500000103',
@@ -148,7 +148,7 @@ export const demoPeople: readonly DemoPerson[] = [
   {
     key: 'noura',
     fullName: 'نورة خالد الحربي',
-    uniEmail: 's000000003@st.uqu.edu.sa',
+    uniEmail: 's000000003@uqu.edu.sa',
     gender: 'FEMALE',
     personalEmail: 'noura.alharbi@example.com',
     phone: '+966500000104',
@@ -165,7 +165,7 @@ export const demoPeople: readonly DemoPerson[] = [
   {
     key: 'mohammed',
     fullName: 'محمد عبدالله العتيبي',
-    uniEmail: 's000000004@st.uqu.edu.sa',
+    uniEmail: 's000000004@uqu.edu.sa',
     gender: 'MALE',
     personalEmail: 'mohammed.alotaibi@example.com',
     phone: '+966500000105',
@@ -185,7 +185,7 @@ export const demoPeople: readonly DemoPerson[] = [
   {
     key: 'reem',
     fullName: 'ريم ناصر الشهري',
-    uniEmail: 's000000005@st.uqu.edu.sa',
+    uniEmail: 's000000005@uqu.edu.sa',
     gender: 'FEMALE',
     personalEmail: 'reem.alshehri@example.com',
     phone: '+966500000106',
@@ -201,7 +201,7 @@ export const demoPeople: readonly DemoPerson[] = [
   {
     key: 'khalid',
     fullName: 'خالد إبراهيم المالكي',
-    uniEmail: 's000000006@st.uqu.edu.sa',
+    uniEmail: 's000000006@uqu.edu.sa',
     gender: 'MALE',
     personalEmail: 'khalid.almalki@example.com',
     phone: '+966500000107',
@@ -224,7 +224,7 @@ export const demoPeople: readonly DemoPerson[] = [
   {
     key: 'abdulrahman',
     fullName: 'عبدالرحمن فيصل القرشي',
-    uniEmail: 's000000007@st.uqu.edu.sa',
+    uniEmail: 's000000007@uqu.edu.sa',
     gender: 'MALE',
     personalEmail: 'abdulrahman.alqurashi@example.com',
     phone: '+966500000108',
@@ -241,7 +241,7 @@ export const demoPeople: readonly DemoPerson[] = [
   {
     key: 'jood',
     fullName: 'جود سلطان الأحمدي',
-    uniEmail: 's000000008@st.uqu.edu.sa',
+    uniEmail: 's000000008@uqu.edu.sa',
     gender: 'FEMALE',
     personalEmail: 'jood.alahmadi@example.com',
     phone: '+966500000109',
@@ -257,7 +257,7 @@ export const demoPeople: readonly DemoPerson[] = [
   {
     key: 'majed',
     fullName: 'ماجد حسن السلمي',
-    uniEmail: 's000000009@st.uqu.edu.sa',
+    uniEmail: 's000000009@uqu.edu.sa',
     gender: 'MALE',
     personalEmail: 'majed.alsulami@example.com',
     phone: '+966500000110',
@@ -271,7 +271,7 @@ export const demoPeople: readonly DemoPerson[] = [
   {
     key: 'ibrahim',
     fullName: 'إبراهيم يوسف الصاعدي',
-    uniEmail: 's000000010@st.uqu.edu.sa',
+    uniEmail: 's000000010@uqu.edu.sa',
     gender: 'MALE',
     personalEmail: 'ibrahim.alsaedi@example.com',
     phone: '+966500000111',
@@ -287,7 +287,7 @@ export const demoPeople: readonly DemoPerson[] = [
   {
     key: 'faisal',
     fullName: 'فيصل أحمد الدوسري',
-    uniEmail: 's000000011@st.uqu.edu.sa',
+    uniEmail: 's000000011@uqu.edu.sa',
     gender: 'MALE',
     personalEmail: 'faisal.aldosari@example.com',
     phone: '+966500000112',
@@ -303,7 +303,7 @@ export const demoPeople: readonly DemoPerson[] = [
   {
     key: 'lama',
     fullName: 'لمى عبدالعزيز السبيعي',
-    uniEmail: 's000000012@st.uqu.edu.sa',
+    uniEmail: 's000000012@uqu.edu.sa',
     gender: 'FEMALE',
     personalEmail: 'lama.alsubaie@example.com',
     phone: '+966500000113',
@@ -317,7 +317,7 @@ export const demoPeople: readonly DemoPerson[] = [
   {
     key: 'omar',
     fullName: 'عمر سالم باوزير',
-    uniEmail: 's000000013@st.uqu.edu.sa',
+    uniEmail: 's000000013@uqu.edu.sa',
     gender: 'MALE',
     personalEmail: 'omar.bawazir@example.com',
     phone: '+966500000114',
@@ -331,7 +331,7 @@ export const demoPeople: readonly DemoPerson[] = [
   {
     key: 'asma',
     fullName: 'أسماء محمد الثبيتي',
-    uniEmail: 's000000014@st.uqu.edu.sa',
+    uniEmail: 's000000014@uqu.edu.sa',
     gender: 'FEMALE',
     personalEmail: 'asma.althubaiti@example.com',
     phone: '+966500000115',
@@ -347,7 +347,7 @@ export const demoPeople: readonly DemoPerson[] = [
   {
     key: 'yousef',
     fullName: 'يوسف علي الشمراني',
-    uniEmail: 's000000015@st.uqu.edu.sa',
+    uniEmail: 's000000015@uqu.edu.sa',
     gender: 'MALE',
     personalEmail: 'yousef.alshamrani@example.com',
     phone: '+966500000116',
@@ -364,7 +364,7 @@ export const demoPeople: readonly DemoPerson[] = [
   {
     key: 'rahaf',
     fullName: 'رهف ماجد الجهني',
-    uniEmail: 's000000016@st.uqu.edu.sa',
+    uniEmail: 's000000016@uqu.edu.sa',
     gender: 'FEMALE',
     phone: '+966500000117',
     college: CS,
@@ -377,7 +377,7 @@ export const demoPeople: readonly DemoPerson[] = [
   {
     key: 'turki',
     fullName: 'تركي عبدالله العمري',
-    uniEmail: 's000000017@st.uqu.edu.sa',
+    uniEmail: 's000000017@uqu.edu.sa',
     gender: 'MALE',
     college: 'كلية الهندسة والعمارة الإسلامية',
     major: 'الهندسة الكهربائية',
@@ -389,7 +389,7 @@ export const demoPeople: readonly DemoPerson[] = [
   {
     key: 'mona',
     fullName: 'منى سعيد الحازمي',
-    uniEmail: 's000000018@st.uqu.edu.sa',
+    uniEmail: 's000000018@uqu.edu.sa',
     gender: 'FEMALE',
     personalEmail: 'mona.alhazmi@example.com',
     phone: '+966500000119',
@@ -407,7 +407,7 @@ export const demoPeople: readonly DemoPerson[] = [
   {
     key: 'bandar',
     fullName: 'بندر عادل الزهراني',
-    uniEmail: 's000000019@st.uqu.edu.sa',
+    uniEmail: 's000000019@uqu.edu.sa',
     gender: 'MALE',
     personalEmail: 'bandar.alzahrani@example.com',
     phone: '+966500000120',
@@ -421,7 +421,7 @@ export const demoPeople: readonly DemoPerson[] = [
   {
     key: 'shahad',
     fullName: 'شهد فهد المطيري',
-    uniEmail: 's000000020@st.uqu.edu.sa',
+    uniEmail: 's000000020@uqu.edu.sa',
     gender: 'FEMALE',
     personalEmail: 'shahad.almutairi@example.com',
     phone: '+966500000121',
@@ -437,7 +437,7 @@ export const demoPeople: readonly DemoPerson[] = [
   {
     key: 'waad',
     fullName: 'وعد حمد البقمي',
-    uniEmail: 's000000021@st.uqu.edu.sa',
+    uniEmail: 's000000021@uqu.edu.sa',
     gender: 'FEMALE',
     personalEmail: 'waad.albuqami@example.com',
     phone: '+966500000122',
@@ -453,7 +453,7 @@ export const demoPeople: readonly DemoPerson[] = [
   {
     key: 'rayan',
     fullName: 'ريان مشعل الحربي',
-    uniEmail: 's000000022@st.uqu.edu.sa',
+    uniEmail: 's000000022@uqu.edu.sa',
     personalEmail: 'rayan.alharbi@example.com',
     phone: '+966500000123',
     college: SCIENCE,
@@ -466,7 +466,7 @@ export const demoPeople: readonly DemoPerson[] = [
   {
     key: 'salman',
     fullName: 'سلمان جابر الفيفي',
-    uniEmail: 's000000023@st.uqu.edu.sa',
+    uniEmail: 's000000023@uqu.edu.sa',
     gender: 'MALE',
     phone: '+966500000124',
     college: CS,
@@ -479,7 +479,7 @@ export const demoPeople: readonly DemoPerson[] = [
   {
     key: 'ghadeer',
     fullName: 'غدير صالح المحمادي',
-    uniEmail: 's000000024@st.uqu.edu.sa',
+    uniEmail: 's000000024@uqu.edu.sa',
     personalEmail: 'ghadeer.almuhammadi@example.com',
     phone: '+966500000125',
     college: BUSINESS,
@@ -492,7 +492,7 @@ export const demoPeople: readonly DemoPerson[] = [
   {
     key: 'naif',
     fullName: 'نايف ثامر الرشيدي',
-    uniEmail: 's000000025@st.uqu.edu.sa',
+    uniEmail: 's000000025@uqu.edu.sa',
     gender: 'MALE',
     personalEmail: 'naif.alrashidi@example.com',
     phone: '+966500000126',
@@ -506,7 +506,7 @@ export const demoPeople: readonly DemoPerson[] = [
   {
     key: 'dana',
     fullName: 'دانة وليد الخزاعي',
-    uniEmail: 's000000026@st.uqu.edu.sa',
+    uniEmail: 's000000026@uqu.edu.sa',
     gender: 'FEMALE',
     personalEmail: 'dana.alkhuzai@example.com',
     phone: '+966500000127',
@@ -526,7 +526,7 @@ export const demoPeople: readonly DemoPerson[] = [
   {
     key: 'mashael',
     fullName: 'مشاعل راشد اليامي',
-    uniEmail: 's000000027@st.uqu.edu.sa',
+    uniEmail: 's000000027@uqu.edu.sa',
     gender: 'FEMALE',
     personalEmail: 'mashael.alyami@example.com',
     phone: '+966500000128',
@@ -540,7 +540,7 @@ export const demoPeople: readonly DemoPerson[] = [
   {
     key: 'hessa',
     fullName: 'حصة منصور العسيري',
-    uniEmail: 's000000028@st.uqu.edu.sa',
+    uniEmail: 's000000028@uqu.edu.sa',
     gender: 'FEMALE',
     personalEmail: 'hessa.alasiri@example.com',
     phone: '+966500000129',
@@ -557,7 +557,7 @@ export const demoPeople: readonly DemoPerson[] = [
   {
     key: 'layan',
     fullName: 'ليان طارق الغامدي',
-    uniEmail: 's000000029@st.uqu.edu.sa',
+    uniEmail: 's000000029@uqu.edu.sa',
     gender: 'FEMALE',
     college: DESIGN,
     major: 'التصميم الجرافيكي',
