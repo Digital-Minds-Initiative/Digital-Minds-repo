@@ -113,15 +113,15 @@ describe('editing a member', () => {
   });
 
   describe('the university email', () => {
-    it('is lower-cased, and must be a university address', async () => {
+    it('is lower-cased, and refuses a +tag at a listed provider', async () => {
       const member = await added();
       const upper = newEmail().toUpperCase();
       await expect(updateMember(officerA, member.id, { uniEmail: upper })).resolves.toMatchObject({
         user: { uniEmail: upper.toLowerCase() },
       });
       await expectInvalid(
-        updateMember(officerA, member.id, { uniEmail: 'someone@example.com' }),
-        'email_domain_not_allowed',
+        updateMember(officerA, member.id, { uniEmail: 'someone+club@gmail.com' }),
+        'email_alias_not_allowed',
       );
     });
 

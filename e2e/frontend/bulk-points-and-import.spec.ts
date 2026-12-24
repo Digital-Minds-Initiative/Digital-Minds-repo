@@ -1,13 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import type { ListMembersResponse, Member } from '@/shared/contracts/members';
+import { workbookBytes } from '@tests/utils/import-file';
 
 import { actAs, apiAs, club, ok, persona } from '../support/personas';
 import { loadWorld, type World } from '../support/world';
 
 /*
  * The two screens added for the batch endpoints, against the real API: giving many members points
- * at once, and importing members from a CSV. What the screen reports must be what the database
+ * at once, and importing members from a CSV or .xlsx file. What the screen reports must be what the database
  * then holds.
  */
 
@@ -153,7 +154,9 @@ test.describe('CSV import', () => {
     await actAs(page, persona.officerComputing);
     await page.goto('/dashboard/members');
     await page.getByRole('button', { name: 'استيراد من ملف' }).click();
-    await expect(page.getByRole('dialog', { name: 'استيراد أعضاء من ملف CSV' })).toBeVisible();
+    await expect(
+      page.getByRole('dialog', { name: 'استيراد أعضاء من ملف Excel أو CSV' }),
+    ).toBeVisible();
     // By role alone from here: the title (and so the accessible name) changes on the last step.
     return page.getByRole('dialog');
   }
@@ -200,6 +203,29 @@ test.describe('CSV import', () => {
     expect(found[0]?.committees.map((c) => c.name)).toEqual(['لجنة البرمجة']);
     // The list behind the dialog refreshed too.
     await expect(page.getByRole('button', { name: 'فتح ملف عضو من الملف' })).toBeVisible();
+  });
+
+  test('imports an .xlsx workbook, with an address outside the university', async ({ page }) => {
+    const email = `x${stamp()}@company.co`;
+    const dialog = await openImport(page);
+    await dialog.getByLabel('اختيار ملف').setInputFiles({
+      name: 'members.xlsx',
+      mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      buffer: Buffer.from(
+        await workbookBytes([
+          ['الاسم الكامل', 'البريد الجامعي', 'الجوال'],
+          ['عضو من ملف إكسل', email, 501234567],
+        ]),
+      ),
+    });
+    await dialog.getByRole('button', { name: 'معاينة الملف' }).click();
+    await expect(dialog.getByTestId('import-summary-add')).toHaveText('1');
+    await dialog.getByRole('button', { name: 'تأكيد استيراد شخص واحد' }).click();
+    await expect(dialog.getByText('تم الاستيراد')).toBeVisible();
+
+    const search = `/api/v1/members?q=${encodeURIComponent(email)}`;
+    const found = (await ok<ListMembersResponse>(await apiAs(page).get(search))).items;
+    expect(found.map((m) => [m.user.uniEmail, m.club.name])).toEqual([[email, club.computing]]);
   });
 
   test('a person already in the club is skipped and keeps their stored name', async ({ page }) => {

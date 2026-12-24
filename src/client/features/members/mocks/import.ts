@@ -27,14 +27,15 @@ import {
   type MemberImportSummary,
 } from '@/shared/contracts/members-import';
 import { toLatinDigits } from '@/shared/lib/arabic';
-import { isAllowedEmailDomain, normalizeEmail } from '@/shared/lib/email-domains';
+import { normalizeEmail } from '@/shared/lib/email-domains';
 import { parseGender } from '@/shared/lib/gender';
 import { normalizeEntityName, normalizePersonName } from '@/shared/lib/names';
 import { normalizePhone } from '@/shared/lib/phone';
 import { collapseWhitespace } from '@/shared/lib/text';
+import { isZip, readXlsxRows } from '@/shared/lib/xlsx';
 
 /*
- * The CSV import on mocks, so the upload and preview screens can be built before the backend is
+ * The member import on mocks, so the upload and preview screens can be built before the backend is
  * deployed: the same two steps, the same row states, the same refusals and the same 409 when the
  * import no longer matches the preview (docs/adr/0021-csv-member-import.md).
  *
@@ -45,9 +46,6 @@ import { collapseWhitespace } from '@/shared/lib/text';
  * The template endpoint is not mocked: it answers with a file, which the browser downloads from
  * the real API.
  */
-
-/** Matches ALLOWED_EMAIL_DOMAINS in .env.example. */
-const MOCK_EMAIL_DOMAINS = ['uqu.edu.sa'];
 
 const invalidFile = (code: string, field?: string) =>
   mockError('VALIDATION_FAILED', code, {
@@ -98,13 +96,13 @@ function previewOf(plan: MockPlan) {
 }
 
 export const memberImportHandlers = [
-  mockEndpoint(previewMemberImportEndpoint, ({ cookies, params, body }) => {
-    const plan = planOrError(cookies, { clubId: params.clubId }, body.file);
+  mockEndpoint(previewMemberImportEndpoint, async ({ cookies, params, body }) => {
+    const plan = await planOrError(cookies, { clubId: params.clubId }, body.file);
     return 'code' in plan ? plan : previewOf(plan);
   }),
 
-  mockEndpoint(previewCommitteeMemberImportEndpoint, ({ cookies, params, body }) => {
-    const plan = planOrError(cookies, { committeeId: params.committeeId }, body.file);
+  mockEndpoint(previewCommitteeMemberImportEndpoint, async ({ cookies, params, body }) => {
+    const plan = await planOrError(cookies, { committeeId: params.committeeId }, body.file);
     return 'code' in plan ? plan : previewOf(plan);
   }),
 
@@ -117,12 +115,12 @@ export const memberImportHandlers = [
   ),
 ];
 
-function confirm(
+async function confirm(
   cookies: Record<string, string>,
   target: ImportTarget,
   body: { file: string; checksum: string },
 ) {
-  const plan = planOrError(cookies, target, body.file);
+  const plan = await planOrError(cookies, target, body.file);
   if ('code' in plan) return plan;
   const clubId = plan.clubId;
   if (plan.checksum !== body.checksum) return conflict('import_changed');
@@ -150,11 +148,11 @@ function confirm(
   };
 }
 
-function planOrError(
+async function planOrError(
   cookies: Record<string, string>,
   target: ImportTarget,
   file: string,
-): (MockPlan & { clubId: string }) | MockError {
+): Promise<(MockPlan & { clubId: string }) | MockError> {
   const db = getMockDb();
   const actor = findMockActor(db, cookies[DEV_ACTOR_COOKIE]);
   if (!actor) return mockError('UNAUTHENTICATED');
@@ -185,9 +183,9 @@ function planOrError(
     if (committee.archivedAt) return conflict('committee_archived');
   }
 
-  const text = decode(file);
-  if (typeof text !== 'string') return text;
-  const plan = buildPlan(db, actor, clubId, text, committee);
+  const sheet = await decode(file);
+  if ('code' in sheet) return sheet;
+  const plan = buildPlan(db, actor, clubId, sheet, committee);
   return 'code' in plan ? plan : { ...plan, clubId };
 }
 
@@ -202,8 +200,14 @@ function canSee(db: MockDb, actor: MockActor, clubId: string): boolean {
   );
 }
 
-/** base64 → the file's text, refusing what is not UTF-8 — the real reason for sending bytes. */
-function decode(file: string): string | MockError {
+/** The file as cells, each row with the number the officer's spreadsheet gives it. */
+interface MockSheet {
+  rows: Array<{ cells: string[]; line: number }>;
+  delimiter: ',' | ';';
+}
+
+/** base64 → cells: an .xlsx as the server reads it, or a CSV refused when it is not UTF-8. */
+async function decode(file: string): Promise<MockSheet | MockError> {
   let bytes: Uint8Array;
   try {
     bytes = Uint8Array.from(atob(file), (character) => character.charCodeAt(0));
@@ -212,29 +216,46 @@ function decode(file: string): string | MockError {
   }
   if (bytes.byteLength === 0) return invalidFile('empty_file');
   if (bytes.byteLength > MEMBER_IMPORT_MAX_BYTES) return invalidFile('file_too_large');
+  if (isZip(bytes)) {
+    try {
+      const rows = await readXlsxRows(bytes);
+      return { rows: rows.map((cells, index) => ({ cells, line: index + 1 })), delimiter: ',' };
+    } catch {
+      return invalidFile('unparsable_xlsx');
+    }
+  }
   if ((bytes[0] === 0xff && bytes[1] === 0xfe) || (bytes[0] === 0xfe && bytes[1] === 0xff)) {
     return invalidFile('unsupported_encoding');
   }
   const body =
     bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf ? bytes.subarray(3) : bytes;
+  let text: string;
   try {
-    return new TextDecoder('utf-8', { fatal: true }).decode(body);
+    text = new TextDecoder('utf-8', { fatal: true }).decode(body);
   } catch {
     return invalidFile('unsupported_encoding');
   }
+  const lines = text.split(/\r?\n/);
+  const headerLine = lines[0] ?? '';
+  const delimiter = headerLine.includes(';') && !headerLine.includes(',') ? ';' : ',';
+  return {
+    rows: lines.map((line, index) => ({ cells: line.split(delimiter), line: index + 1 })),
+    delimiter,
+  };
 }
 
 function buildPlan(
   db: MockDb,
   actor: MockActor,
   clubId: string,
-  text: string,
+  sheet: MockSheet,
   committee: MockCommittee | null,
 ): MockPlan | MockError {
-  const lines = text.split(/\r?\n/);
-  const headerLine = lines[0] ?? '';
-  const delimiter = headerLine.includes(';') && !headerLine.includes(',') ? ';' : ',';
-  const header = headerLine.split(delimiter);
+  const { delimiter } = sheet;
+  const filled = sheet.rows.filter(({ cells }) =>
+    cells.some((cell) => collapseWhitespace(cell) !== ''),
+  );
+  const header = filled[0]?.cells ?? [];
 
   const columns: Partial<Record<MemberImportField, number>> = {};
   const ignoredColumns: string[] = [];
@@ -265,10 +286,7 @@ function buildPlan(
   const notices: MemberImportNotice[] = [];
   const committees = db.committees.filter((committee) => committee.clubId === clubId);
 
-  const dataLines = lines
-    .slice(1)
-    .map((line, index) => ({ cells: line.split(delimiter), line: index + 2 }))
-    .filter(({ cells }) => cells.some((cell) => collapseWhitespace(cell) !== ''));
+  const dataLines = filled.slice(1);
   if (dataLines.length > MEMBER_IMPORT_MAX_ROWS) return invalidFile('too_many_rows');
 
   const summary: MemberImportSummary = {
@@ -298,9 +316,7 @@ function buildPlan(
     let uniEmail: string | null = null;
     if (rawEmail === '') issues.push({ field: 'uniEmail', code: 'required' });
     else if (!rawEmail.includes('@')) issues.push({ field: 'uniEmail', code: 'invalid_email' });
-    else if (!isAllowedEmailDomain(normalizeEmail(rawEmail), MOCK_EMAIL_DOMAINS)) {
-      issues.push({ field: 'uniEmail', code: 'email_domain_not_allowed' });
-    } else uniEmail = normalizeEmail(rawEmail);
+    else uniEmail = normalizeEmail(rawEmail);
 
     // The order matters: the screen lists a row's problems as they come, so the mock reports
     // them in the same order as the server — the file's own cells first, then what the club

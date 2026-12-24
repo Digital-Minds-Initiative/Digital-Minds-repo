@@ -225,7 +225,7 @@ describe('previewing a members CSV', () => {
         '2:invalid', // no name, a phone that is not one, an impossible level, an unknown type
         '3:add',
         '4:invalid', // the same address as line 3
-        '5:invalid', // not an allowed address
+        '5:add', // another domain is welcome
         '6:invalid', // a committee of another club
         '7:invalid', // an archived committee
         '9:add', // line 8 is blank
@@ -238,17 +238,17 @@ describe('previewing a members CSV', () => {
       ]);
       expect(codes(result.rows[2])).toEqual(['uniEmail:duplicate_in_file']);
       expect(result.rows[2]?.issues[0]?.at).toBe(3);
-      expect(codes(result.rows[3])).toEqual(['uniEmail:email_domain_not_allowed']);
+      expect(codes(result.rows[3])).toEqual([]);
       expect(codes(result.rows[4])).toEqual(['committees:unknown_committee']);
       expect(result.rows[4]?.issues[0]?.value).toBe('لجنة ب1');
       expect(codes(result.rows[5])).toEqual(['committees:committee_archived']);
       expect(result.summary).toEqual({
         total: 7,
-        add: 2,
+        add: 3,
         restore: 0,
         join: 0,
         existing: 0,
-        invalid: 5,
+        invalid: 4,
       });
     });
 

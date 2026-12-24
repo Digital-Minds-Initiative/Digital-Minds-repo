@@ -269,7 +269,7 @@ describe('adding a member', () => {
     );
   });
 
-  it('refuses a committee of another club and an email of another domain', async () => {
+  it('refuses a committee of another club and a +tag at a listed provider', async () => {
     await expectNotFound(
       createMember(officerA, s.clubA.id, {
         person: newPerson(),
@@ -279,25 +279,22 @@ describe('adding a member', () => {
     );
     await expectInvalid(
       createMember(officerA, s.clubA.id, {
-        person: { uniEmail: 'someone@example.com', fullName: 'بريد خارجي' },
-        profile: {},
-        committeeIds: [],
-      }),
-      'email_domain_not_allowed',
-    );
-    await expectInvalid(
-      createMember(officerA, s.clubA.id, {
         person: { uniEmail: 'someone+club@outlook.com', fullName: 'بريد بوسم' },
         profile: {},
         committeeIds: [],
       }),
       'email_alias_not_allowed',
     );
-    expect(
-      await db.user.count({
-        where: { uniEmail: { in: ['someone@example.com', 'someone+club@outlook.com'] } },
-      }),
-    ).toBe(0);
+    expect(await db.user.count({ where: { uniEmail: 'someone+club@outlook.com' } })).toBe(0);
+  });
+
+  it('adds a person by an address at any domain', async () => {
+    const member = await createMember(officerA, s.clubA.id, {
+      person: { uniEmail: 'Someone@Example.com', fullName: 'بريد خارجي' },
+      profile: {},
+      committeeIds: [],
+    });
+    expect(member.user.uniEmail).toBe('someone@example.com');
   });
 
   it('adds a person by a Gmail address', async () => {

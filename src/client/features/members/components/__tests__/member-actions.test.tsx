@@ -174,19 +174,20 @@ describe('member actions — adding', { timeout: 30_000 }, () => {
     ).toEqual(['لجنة البرمجة']);
   });
 
-  it('refuses an address outside the university on the email field', async () => {
+  it('adds someone whose address is outside the university', async () => {
     const user = await renderTable(OFFICER);
     await user.click(screen.getByRole('button', { name: 'إضافة عضو' }));
     const dialog = await screen.findByRole('dialog', { name: 'إضافة عضو' });
-    await user.type(within(dialog).getByLabelText(/البريد الجامعي/), 'someone@gmail.com');
+    await user.type(within(dialog).getByLabelText(/البريد الجامعي/), 'someone@company.co');
     await user.type(within(dialog).getByLabelText(/الاسم الكامل/), 'شخص من الخارج');
     await user.click(within(dialog).getByRole('button', { name: 'إضافة العضو' }));
-    expect(
-      await within(dialog).findByText(/ينتهي بـ uqu\.edu\.sa/, undefined, { timeout: 8000 }),
-    ).toBeTruthy();
-    // Nothing was written, and the form stays open.
-    expect(getMockDb().users.some((candidate) => candidate.uniEmail === 'someone@gmail.com')).toBe(
-      false,
+    await waitFor(
+      () => {
+        expect(
+          getMockDb().users.some((candidate) => candidate.uniEmail === 'someone@company.co'),
+        ).toBe(true);
+      },
+      { timeout: 8000 },
     );
   });
 

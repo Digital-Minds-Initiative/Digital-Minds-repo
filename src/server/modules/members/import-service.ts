@@ -9,7 +9,7 @@ import {
   membershipTypesScope,
   type Actor,
 } from '@/server/authz';
-import { emailDomainPolicy } from '@/server/email-policy';
+import { aliasFreeEmailDomains } from '@/server/email-policy';
 import {
   clubArchived,
   clubHasNoMembershipTypes,
@@ -21,7 +21,7 @@ import type {
   PreviewMemberImportResponse,
 } from '@/shared/contracts/members-import';
 
-import { buildImportTemplate, decodeImportFile, parseImportFile } from './import-csv';
+import { buildImportTemplate, readImportFile } from './import-csv';
 import {
   admissionTypeId,
   buildImportPlan,
@@ -51,7 +51,7 @@ import {
 } from './repository';
 
 /*
- * Importing members from a CSV file (docs/adr/0021-csv-member-import.md), into a whole club or
+ * Importing members from a CSV or .xlsx file (docs/adr/0021-csv-member-import.md), into a whole club or
  * into one committee of it (docs/adr/0029-leads-add-members.md).
  *
  * Both steps do the same work: read the file, read what the club holds through the actor's
@@ -117,9 +117,7 @@ async function preview(
   target: ImportTarget,
   body: { file: string },
 ): Promise<PreviewMemberImportResponse> {
-  const file = parseImportFile(decodeImportFile(body.file), {
-    emailPolicy: emailDomainPolicy,
-  });
+  const file = await readImportFile(body.file, { aliasFreeDomains: aliasFreeEmailDomains });
   const plan = await planFor(actor, target, file.rows);
 
   return {
@@ -162,9 +160,7 @@ async function confirm(
   target: ImportTarget,
   body: { file: string; checksum: string },
 ): Promise<MemberImportResult> {
-  const file = parseImportFile(decodeImportFile(body.file), {
-    emailPolicy: emailDomainPolicy,
-  });
+  const file = await readImportFile(body.file, { aliasFreeDomains: aliasFreeEmailDomains });
   const plan = await planFor(actor, target, file.rows);
   if (plan.checksum !== body.checksum) throw importChanged();
   // A `join` row is adding an existing member to a committee, so it answers to that rule too.

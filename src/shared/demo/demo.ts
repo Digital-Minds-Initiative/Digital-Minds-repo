@@ -5,8 +5,8 @@
  * the key personas — update it when you change this file.
  *
  * Personal emails use the reserved example.com domain and phone numbers follow an obviously fake
- * pattern, so no real person's contact details appear in seed data. University addresses pass
- * ALLOWED_EMAIL_DOMAINS but cannot belong to anyone: students are s000000001… (real numbers start
+ * pattern, so no real person's contact details appear in seed data. University addresses here
+ * cannot belong to anyone: students are s000000001… (real numbers start
  * with the admission year, s44…), staff are demo-staff-NN. The hosted dev environment seeds these
  * and sends real email, so never give a demo person an address that could be someone's inbox.
  */

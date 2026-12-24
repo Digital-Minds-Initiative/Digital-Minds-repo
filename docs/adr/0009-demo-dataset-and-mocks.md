@@ -11,7 +11,7 @@ The frontend must run fully against mocks with one flag, and mock data must sati
 
 - `src/mocks/data/` holds the demo dataset as plain data: clubs, committees, membership types, 30 people with their roles, and a deterministic generator of point transactions relative to "today" (deductions, bulk entries, edits, cancellations).
 - Ids are derived deterministically from keys (`demoId`), so `prisma/seed.ts` and the mocks produce the same ids for the same people.
-- `prisma/seed.ts` writes the dataset to PostgreSQL (after truncating; it refuses to run in production and checks the emails against `ALLOWED_EMAIL_DOMAINS`).
+- `prisma/seed.ts` writes the dataset to PostgreSQL (after truncating; it refuses to run in production).
 - `src/mocks/db.ts` builds an in-memory model from the same data; module mock handlers (`mockEndpoint`) shape responses with the contracts. Mock scoping imitates the authorization rules so each persona sees a believable slice; it is not the security boundary.
 - A unit test validates every persona's mock responses against the contracts and checks the dataset's consistency.
 

@@ -20,7 +20,6 @@ import {
   removeMemberFromCommitteeEndpoint,
   updateMemberEndpoint,
 } from '@/shared/contracts/members';
-import { isAllowedEmailDomain } from '@/shared/lib/email-domains';
 import { normalizePersonName } from '@/shared/lib/names';
 
 import { toMemberFixture } from './fixtures';
@@ -32,9 +31,6 @@ import { toMemberFixture } from './fixtures';
  * restored with its history and its roles reset); the server and its integration tests are the
  * real boundary.
  */
-
-/** Matches ALLOWED_EMAIL_DOMAINS in .env.example. */
-const MOCK_EMAIL_DOMAINS = ['uqu.edu.sa'];
 
 const conflict = (reason: string, details?: Record<string, string>) =>
   mockError('CONFLICT', reason, { reason, ...(details ? { details } : {}) });
@@ -80,10 +76,6 @@ export const memberWriteHandlers = [
     const denied = requireClubManagement(actor, club.id);
     if (denied) return denied;
     if (club.archivedAt) return conflict('club_archived');
-    if (!isAllowedEmailDomain(body.person.uniEmail, MOCK_EMAIL_DOMAINS)) {
-      return invalid(['body', 'person', 'uniEmail'], 'email_domain_not_allowed');
-    }
-
     const types = db.membershipTypes
       .filter((type) => type.clubId === club.id)
       .sort((a, b) => a.order - b.order);
@@ -186,10 +178,6 @@ export const memberWriteHandlers = [
         candidate.clubId === club.id && candidate.name.trim() === COMMITTEE_ADMISSION_TYPE_NAME,
     );
     if (!type) return conflict('member_type_missing');
-    if (!isAllowedEmailDomain(body.person.uniEmail, MOCK_EMAIL_DOMAINS)) {
-      return invalid(['body', 'person', 'uniEmail'], 'email_domain_not_allowed');
-    }
-
     let user = db.users.find((candidate) => candidate.uniEmail === body.person.uniEmail);
     if (!user) {
       user = {
@@ -318,9 +306,6 @@ export const memberWriteHandlers = [
       }
     }
     if (next.uniEmail !== undefined) {
-      if (!isAllowedEmailDomain(next.uniEmail, MOCK_EMAIL_DOMAINS)) {
-        return invalid(['body', 'uniEmail'], 'email_domain_not_allowed');
-      }
       if (db.users.some((other) => other.id !== user.id && other.uniEmail === next.uniEmail)) {
         return conflict('already_exists');
       }

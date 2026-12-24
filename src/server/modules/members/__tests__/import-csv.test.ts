@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
+import { importWorkbook } from '@tests/utils/import-file';
+
 import {
   buildImportTemplate,
   decodeImportFile,
   parseImportFile,
+  readImportFile,
   sniffDelimiter,
 } from '../import-csv';
 
@@ -12,13 +15,13 @@ import {
  * cheap place to pin down the formats Excel actually produces (docs/adr/0021-csv-member-import.md).
  */
 
-const EMAIL_POLICY = { institutional: ['uqu.edu.sa'], personal: ['gmail.com'] };
+const ALIAS_FREE_DOMAINS = ['gmail.com'];
 const HEADER = 'الاسم الكامل,البريد الجامعي,رقم الجوال,الكلية,المستوى,نوع العضوية,اللجان';
 
 const base64 = (text: string, encoding: BufferEncoding = 'utf8') =>
   Buffer.from(text, encoding).toString('base64');
 
-const parse = (text: string) => parseImportFile(text, { emailPolicy: EMAIL_POLICY });
+const parse = (text: string) => parseImportFile(text, { aliasFreeDomains: ALIAS_FREE_DOMAINS });
 
 /** The issue codes of a row, which is what a caller acts on. */
 const codes = (row: { issues: Array<{ field: string; code: string }> } | undefined) =>
@@ -217,28 +220,30 @@ describe('parseImportFile', () => {
   });
 
   it('collects every problem in a row, not just the first', () => {
-    const file = parse([HEADER, ',s441000001@example.com,0abc,كلية,99,عضو,لجنة'].join('\n'));
+    const file = parse([HEADER, ',not-an-email,0abc,كلية,99,عضو,لجنة'].join('\n'));
     expect(codes(file.rows[0])).toEqual([
       'fullName:required',
-      'uniEmail:email_domain_not_allowed',
+      'uniEmail:invalid_email',
       'phone:invalid_phone',
       'level:invalid_level',
     ]);
     expect(file.rows[0]).toMatchObject({ fullName: null, uniEmail: null });
   });
 
-  it('reads a listed provider like a university address, and refuses its +tag', () => {
+  it('takes an address at any domain, and refuses a +tag only at a listed provider', () => {
     const file = parse(
       [
         'الاسم الكامل,البريد الجامعي',
         'أحمد علي,Ahmed.Ali@Gmail.com',
         'سارة علي,sara+club@gmail.com',
         'ريم علي,reem@mail.gmail.com',
+        'نور علي,Noor+club@Company.co',
       ].join('\n'),
     );
     expect(file.rows[0]).toMatchObject({ uniEmail: 'ahmed.ali@gmail.com', issues: [] });
     expect(codes(file.rows[1])).toEqual(['uniEmail:email_alias_not_allowed']);
-    expect(codes(file.rows[2])).toEqual(['uniEmail:email_domain_not_allowed']);
+    expect(file.rows[2]).toMatchObject({ uniEmail: 'reem@mail.gmail.com', issues: [] });
+    expect(file.rows[3]).toMatchObject({ uniEmail: 'noor+club@company.co', issues: [] });
   });
 
   it('reports each bad cell with its own code', () => {
@@ -349,3 +354,65 @@ function issueOf(run: () => unknown): { path: Array<string | number>; code: stri
   }
   throw new Error('Expected the file to be refused.');
 }
+
+describe('readImportFile', () => {
+  const read = (file: string) => readImportFile(file, { aliasFreeDomains: ALIAS_FREE_DOMAINS });
+  const refusal = (file: string) =>
+    read(file).then(
+      () => null,
+      (error: unknown) => (error as { issues: Array<{ code: string }> }).issues[0]?.code,
+    );
+
+  it('reads an .xlsx like the same rows in a CSV', async () => {
+    const file = await read(
+      await importWorkbook([
+        ['الاسم الكامل', 'البريد الجامعي', 'الجوال', 'المستوى', 'اللجان', 'عمود آخر'],
+        ['أحمد  علي', ' Ahmed@Company.co ', 501234567, 4, 'لجنة أ؛ لجنة ب', 'x'],
+        [null, null, null, null, null, null],
+        ['سارة علي', 's441000001@uqu.edu.sa', '0551234567', null, 'لجنة أ، لجنة ب', null],
+      ]),
+    );
+
+    expect(file.ignoredColumns).toEqual(['عمود آخر']);
+    expect(file.rows).toHaveLength(2);
+    expect(file.rows[0]).toMatchObject({
+      line: 2,
+      fullName: 'أحمد علي',
+      uniEmail: 'ahmed@company.co',
+      profile: { phone: '+966501234567', level: 4 },
+      issues: [],
+    });
+    // The blank row keeps its number, as the officer's spreadsheet shows it.
+    expect(file.rows[1]).toMatchObject({ line: 4, profile: { phone: '+966551234567' } });
+    expect(file.rows[1]?.committeeNames).toEqual(['لجنة أ', 'لجنة ب']);
+  });
+
+  it('takes the first row holding anything as the header', async () => {
+    const file = await read(
+      await importWorkbook([
+        [null, null],
+        ['الاسم الكامل', 'البريد الجامعي'],
+        ['أحمد علي', 'a@b.co'],
+      ]),
+    );
+    expect(file.rows).toMatchObject([{ line: 3, uniEmail: 'a@b.co' }]);
+  });
+
+  it('refuses a workbook with the codes a CSV is refused with', async () => {
+    const header = ['الاسم الكامل', 'البريد الجامعي'];
+    expect(await refusal(await importWorkbook([[null]]))).toBe('empty_file');
+    expect(await refusal(await importWorkbook([['الاسم الكامل']]))).toBe('missing_column');
+    const rows = Array.from({ length: 1001 }, (_, index) => ['أحمد', `a${String(index)}@b.co`]);
+    expect(await refusal(await importWorkbook([header, ...rows]))).toBe('too_many_rows');
+  });
+
+  it('refuses a zip that is not a workbook', async () => {
+    const zipHeader = Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00, 0x00, 0x00]);
+    expect(await refusal(zipHeader.toString('base64'))).toBe('unparsable_xlsx');
+  });
+
+  it('still reads a CSV', async () => {
+    const file = await read(base64('الاسم الكامل,البريد الجامعي\nأحمد علي,a@b.co'));
+    expect(file.rows).toMatchObject([{ line: 2, uniEmail: 'a@b.co' }]);
+  });
+});

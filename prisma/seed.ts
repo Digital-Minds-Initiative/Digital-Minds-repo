@@ -29,7 +29,6 @@ import { demoId, demoPublicId } from '../src/shared/demo/ids';
 import { demoPointBatches, generateDemoTransactions } from '../src/shared/demo/points';
 import { normalizeForSearch } from '../src/shared/lib/arabic';
 import { addDays, dateOnlyToDate, todayInAppTimeZone } from '../src/shared/lib/dates';
-import { isAllowedEmailDomain, parseEmailDomains } from '../src/shared/lib/email-domains';
 
 nextEnv.loadEnvConfig(process.cwd(), true, { info: () => {}, error: console.error });
 
@@ -52,15 +51,6 @@ function assertSafeToSeed(): string {
     throw new Error(
       `Refusing to seed ${describeDatabase(url)}: it is not a local database. The seed deletes all ` +
         'data; set ALLOW_SEED=true to seed the hosted dev database.',
-    );
-  }
-
-  const domains = parseEmailDomains(process.env.ALLOWED_EMAIL_DOMAINS ?? '');
-  const rejected = demoPeople.filter((person) => !isAllowedEmailDomain(person.uniEmail, domains));
-  if (rejected.length > 0) {
-    throw new Error(
-      `These demo emails are outside ALLOWED_EMAIL_DOMAINS (${domains.join(', ') || 'empty'}): ` +
-        rejected.map((person) => person.uniEmail).join(', '),
     );
   }
   return url;

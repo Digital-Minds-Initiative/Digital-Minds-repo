@@ -44,9 +44,9 @@ async function requestCode(email: string) {
 }
 
 describe('SignInFlow (against the MSW mocks)', () => {
-  it('shows the server refusal of a non-university address on the email field', async () => {
-    await requestCode('someone@gmail.com');
-    expect(await screen.findByText(/ينتهي بـ uqu\.edu\.sa/)).toBeTruthy();
+  it('sends a code to an address outside the university', async () => {
+    await requestCode('someone@company.co');
+    expect(await screen.findByLabelText(/رمز التأكيد/)).toBeTruthy();
   });
 
   it('signs a registered person in after the code and opens the dashboard', async () => {

@@ -7,7 +7,6 @@ import { listMembersQuerySchema, listMembersResponseSchema } from '@/shared/cont
 import { demoClubs, demoPeople } from '@/shared/demo/demo';
 import { generateDemoTransactions } from '@/shared/demo/points';
 import { isFutureDate } from '@/shared/lib/dates';
-import { isAllowedEmailDomain } from '@/shared/lib/email-domains';
 
 import { buildMockDb, findMockActor } from '../db';
 
@@ -26,7 +25,8 @@ describe('demo dataset', () => {
     const emails = demoPeople.map((person) => person.uniEmail);
     expect(new Set(emails).size).toBe(emails.length);
     for (const person of demoPeople) {
-      expect(isAllowedEmailDomain(person.uniEmail, ['uqu.edu.sa'])).toBe(true);
+      // University addresses nobody can have: dev seeds these and sends real email.
+      expect(person.uniEmail).toMatch(/@(st\.)?uqu\.edu\.sa$/);
       for (const membership of person.memberships) {
         const club = demoClubs.find((candidate) => candidate.key === membership.club);
         expect(club?.membershipTypes).toContain(membership.type);

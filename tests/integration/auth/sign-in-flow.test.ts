@@ -78,15 +78,10 @@ describe('requesting a code', () => {
     expect(await db.session.count({ where: { email } })).toBe(0);
   });
 
-  it('rejects addresses outside the allowed domains, sending nothing', async () => {
+  it('sends a code to an address at any domain', async () => {
     for (const email of ['someone@example.com', 'someone@mail.gmail.com']) {
-      const response = await auth.request(email);
-      expect(response.status).toBe(422);
-      expect((await errorOf(response)).issues?.[0]).toMatchObject({
-        path: ['body', 'email'],
-        code: 'email_domain_not_allowed',
-      });
-      expect(emailsTo(email)).toBe(0);
+      expect((await auth.request(email)).status).toBe(200);
+      expect(emailsTo(email)).toBe(1);
     }
   });
 

@@ -191,9 +191,9 @@ The switcher needs `DEV_ACTOR_SWITCHER=true` in `.env` (the default in `.env.exa
 
   With `resend` and no key the app refuses to start and names the missing variable, rather than failing on the first sign-in. The sender's domain must be verified in Resend, or Resend refuses the message (the request answers a 500 and the server log says `Resend refused the email (HTTP 403)`). Tests always use the console sender, whatever `.env.local` says.
 
-**Invite-only sign-in, locally.** `AUTH_SELF_SIGNUP` is `true` in development unless you set it, so any `@uqu.edu.sa` address can sign in and create an account. Production runs with `false` ([ADR 0027](docs/adr/0027-invite-only-sign-in.md)). To try that, put `AUTH_SELF_SIGNUP=false` in `.env.local` and restart `pnpm dev`. Then only full admins, club officers and committee leads get a code; any other address gets the same answer and nothing is printed. «إنشاء حساب» disappears and `/register` redirects to `/login`. Giving a role to someone who has never signed in prints their invitation email in the same terminal.
+**Invite-only sign-in, locally.** `AUTH_SELF_SIGNUP` is `true` in development unless you set it, so any email address can sign in and create an account. Production runs with `false` ([ADR 0027](docs/adr/0027-invite-only-sign-in.md)). To try that, put `AUTH_SELF_SIGNUP=false` in `.env.local` and restart `pnpm dev`. Then only full admins, club officers and committee leads get a code; any other address gets the same answer and nothing is printed. «إنشاء حساب» disappears and `/register` redirects to `/login`. Giving a role to someone who has never signed in prints their invitation email in the same terminal.
 
-Until the sign-in screens exist, use curl (any seeded email, or any `@uqu.edu.sa` address to try the new-person flow):
+Until the sign-in screens exist, use curl (any seeded email, or any other address to try the new-person flow):
 
 ```bash
 # 1. Ask for a code. Every POST needs an Origin equal to APP_ORIGIN (http://localhost:3000 by default).
@@ -222,7 +222,7 @@ Frontend work does not need PostgreSQL. Set one flag and every `/api/v1` request
 NEXT_PUBLIC_API_MOCKING=enabled
 ```
 
-Restart `pnpm dev` after changing it. Pick an account from **«حساب التجربة»** as usual. The sign-in endpoints are mocked too: code `123456` is accepted (`000000` → wrong code, `111111` → expired, `222222` → too many attempts); a seeded registered account is signed in, the unregistered ones are asked to confirm their name, any other `@uqu.edu.sa` address to enter one. Mock handlers live with each client feature (`src/client/features/<module>/mocks/`) and every response is validated against the module's contract, so a mock cannot drift from the real API. The flag is ignored by production builds.
+Restart `pnpm dev` after changing it. Pick an account from **«حساب التجربة»** as usual. The sign-in endpoints are mocked too: code `123456` is accepted (`000000` → wrong code, `111111` → expired, `222222` → too many attempts); a seeded registered account is signed in, the unregistered ones are asked to confirm their name, any other address to enter one. Mock handlers live with each client feature (`src/client/features/<module>/mocks/`) and every response is validated against the module's contract, so a mock cannot drift from the real API. The flag is ignored by production builds.
 
 ---
 
@@ -248,7 +248,7 @@ Restart `pnpm dev` after changing it. Pick an account from **«حساب التج
 | `pnpm db:generate`      | Regenerates the Prisma client (runs automatically after `pnpm install`).                                                             |
 | `pnpm db:backup`        | Encrypted `pg_dump` of a hosted database ([§12.9](#129-backups)).                                                                    |
 | `pnpm db:restore`       | Restores such a backup into a database, after you type its host ([§12.9](#129-backups)).                                             |
-| `pnpm admin:grant`      | Makes a university address a full admin, creating the account if needed ([§12.6](#126-first-deploy)).                                |
+| `pnpm admin:grant`      | Makes an email address a full admin, creating the account if needed ([§12.6](#126-first-deploy)).                                    |
 | `pnpm measure:bulk`     | Times concurrent full-size bulk-points batches against dev, before raising the limit ([§12.10](#1210-measuring-bulk-points-on-dev)). |
 | `pnpm storybook`        | Design system and components at http://localhost:6006. `pnpm storybook:build` builds it statically.                                  |
 
@@ -535,7 +535,6 @@ The same names in **Production** and **Preview**. The app refuses to start, nami
 | Variable                         | Production                                                         | Preview (dev)                                       |
 | -------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------- |
 | `DATABASE_URL`                   | production **pooled** URL, `digital_minds_app`                     | dev **pooled** URL, `digital_minds_app`             |
-| `ALLOWED_EMAIL_DOMAINS`          | `uqu.edu.sa`                                                       | `uqu.edu.sa`                                        |
 | `ALLOWED_PERSONAL_EMAIL_DOMAINS` | `gmail.com,outlook.com,hotmail.com,live.com,outlook.sa,hotmail.sa` | the same                                            |
 | `APP_ORIGIN`                     | `https://digitalmindsint.org`                                      | `https://dev.digitalmindsint.org`                   |
 | `AUTH_SECRET`                    | the production secret                                              | the dev secret                                      |

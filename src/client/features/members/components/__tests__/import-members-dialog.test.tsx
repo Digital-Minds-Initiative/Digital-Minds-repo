@@ -8,6 +8,7 @@ import type * as ApiClientModule from '@/client/lib/api-client';
 import { getMockDb, resetMockDb } from '@/client/mocks/db';
 import { server } from '@/client/mocks/node';
 import { MEMBER_IMPORT_MAX_BYTES } from '@/shared/contracts/members-import';
+import { workbookBytes } from '@tests/utils/import-file';
 import { renderWithProviders } from '@tests/utils/render';
 
 import { ImportMembersDialog } from '../import-members-dialog';
@@ -147,6 +148,23 @@ describe('ImportMembersDialog — the preview', { timeout: 30_000 }, () => {
     expect(screen.getByText(/عمود غريب/)).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'اختيار ملف آخر' }));
     expect(screen.getByRole('button', { name: 'معاينة الملف' })).toBeTruthy();
+  });
+});
+
+describe('ImportMembersDialog — an Excel workbook', { timeout: 30_000 }, () => {
+  it('takes an .xlsx file and previews its rows', async () => {
+    const { user } = renderDialog();
+    expect(fileInput().accept).toContain('.xlsx');
+    const bytes = await workbookBytes([
+      ['الاسم الكامل', 'البريد الجامعي', 'الجوال'],
+      ['سعد التجربة', 'saad@company.co', 501234567],
+    ]);
+    await user.upload(fileInput(), new File([new Uint8Array(bytes)], 'members.xlsx'));
+    await user.click(await screen.findByRole('button', { name: 'معاينة الملف' }));
+    const table = await screen.findByRole('table', { name: 'صفوف الملف' }, { timeout: 8000 });
+
+    expect(summary('add')).toBe('1');
+    expect(within(table).getByText('saad@company.co')).toBeTruthy();
   });
 });
 

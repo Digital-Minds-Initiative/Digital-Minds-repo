@@ -397,6 +397,19 @@ describe('exporting members', () => {
       expect(row?.[4]).toBeInstanceOf(Date);
     });
 
+    it('re-imports: the exported .xlsx itself passes the import preview', async () => {
+      const file = await exportMembers(
+        officerA,
+        s.clubA.id,
+        body({ columns: [...memberExportColumns] }),
+      );
+      const preview = await previewMemberImport(officerA, s.clubA.id, {
+        file: Buffer.from(file.data).toString('base64'),
+      });
+      expect(preview.summary.total).toBeGreaterThan(0);
+      expect(preview.summary).toMatchObject({ existing: preview.summary.total, invalid: 0 });
+    });
+
     it('re-imports: the first sheet saved as CSV UTF-8 passes the import preview', async () => {
       const file = await exportMembers(
         officerA,
